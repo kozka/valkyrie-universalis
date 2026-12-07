@@ -183,6 +183,7 @@ OPTIONS_ADVANCED_TEXT,ゲームの進め方の変更です。すべてオフな�
 CONFIRM_PHASE,探索者フェイズを終える前に確認する
 CONFIRM_PHASE_TEXT,探索者フェイズを終えて神話フェイズを始めますか？
 KEEP_ZOOM,シナリオがカメラを動かしても自分のズームを保つ
+CENTRE_FIRST,シナリオがカメラを動かすとき中央を優先する
 HIDE_CURSOR,マウスポインターを隠す
 LOG_COPIED,コピーしました
 READ_ALOUD,読み上げ

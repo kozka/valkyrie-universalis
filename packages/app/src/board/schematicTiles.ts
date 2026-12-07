@@ -11,7 +11,16 @@ export interface SchematicTile {
   w: number;
   h: number;
   edges: Record<'N' | 'E' | 'S' | 'W', EdgeGap[]>;
-  spaces: { outline: [number, number][]; anchor: [number, number]; en: string; es: string }[];
+  spaces: {
+    /** 's1', 's2'…, as the links name them. */
+    id: string;
+    outline: [number, number][];
+    anchor: [number, number];
+    en: string;
+    es: string;
+    /** The other spaces of the tile it meets, and how: a white line, an internal door or a coloured barrier line. */
+    links: [string, 'line' | 'door' | 'barrier'][];
+  }[];
   features: { box: [number, number, number, number]; kind: string }[];
 }
 

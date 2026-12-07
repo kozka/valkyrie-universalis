@@ -981,6 +981,17 @@ describe('QuestEditorTests', () => {
     qd.quest.hidden = true;
     ProblemFixes.fixOf({ level: 'wrong', code: 'hidden', where: '[Quest]', key: 'hidden' })!.apply();
     expect(qd.quest.hidden).toBe(false);
+    // A UI element's button down in the phase bar: raised to where the checks say it is clear
+    const button = new QuestData.UI('UIButton');
+    button.location.y = 0.462;
+    qd.components.set('UIButton', button);
+    const low: Problem = { level: 'wrong', code: 'ui-over-phase-bar', where: 'UIButton', key: 'yposition', params: { percent: '99', y: '0.371' } };
+    const raise = ProblemFixes.fixOf(low)!;
+    expect([raise.kind, raise.params]).toEqual(['raise', ['0.371']]);
+    raise.apply();
+    expect(button.location.y).toBe(0.371);
+    expect(button.toString().split(NL)).toContain('yposition=0.371');
+    expect(ProblemFixes.fixOf(low)).toBeNull();
     // What only the author can decide has none
     expect(ProblemFixes.fixOf({ level: 'wrong', code: 'event-missing', where: 'EventA', params: { target: 'EventX' }, key: 'event1' })).toBeNull();
   });

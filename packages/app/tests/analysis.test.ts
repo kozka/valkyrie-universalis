@@ -37,6 +37,34 @@ describe('analysis of a scenario', () => {
     expect(result.figures.some((f) => f.endings.end > 0)).toBe(true);
   });
 
+  // Two cabins side by side with a wall between them, and a hall and a bathroom joined by an internal door
+  it('joins two spaces of one tile only where its data links them, not through a wall', () => {
+    const events = `[EventStart]
+trigger=EventStart
+buttons=1
+event1=
+add=TileCabins TileBath
+
+[TileCabins]
+xposition=0
+yposition=0
+side=TileSideCabin1
+
+[TileBath]
+xposition=0
+yposition=14
+side=TileSideBathroom
+`;
+    const env = createEnvironment('MoM', join(root, 'packages/engine/data'), []);
+    env.vfs.writeFile('/Editor/Walls/quest.ini', () => new TextEncoder().encode(tiny), tiny.length);
+    env.vfs.writeFile('/Editor/Walls/events.ini', () => new TextEncoder().encode(events), events.length);
+    const map = buildMap(new QuestData('/Editor/Walls/quest.ini'));
+    const [cabinA, cabinB] = map.byTile.get('TileCabins')!;
+    const [hall, bath] = map.byTile.get('TileBath')!;
+    expect(map.near[cabinA!]).not.toContain(cabinB);
+    expect(map.near[hall!]).toContain(bath);
+  });
+
   // A door whose way on asks for a flag nothing sets, and a defeat that ends the game too, through the same end event
   const tiny = `[Quest]
 format=21

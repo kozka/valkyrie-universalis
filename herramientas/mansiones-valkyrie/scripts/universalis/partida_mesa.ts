@@ -343,7 +343,12 @@ while (game.currentQuest && guard++ < 300) {
   if (!game.currentQuest) break;
   if (q().phase === 0) continue;
   P(' — Fase de Horror');
-  for (const i of vivos()) { const m = [...mpos.entries()].find(([, p]) => p === i.pos || (adj[i.pos] ?? []).includes(p)); if (m) { const hv = HP[mname(m[0])]?.[2] ?? 2; P(`   😱 ${i.n} ve a ${mshort(m[0])} (Horror ${hv})`); hurt(i, 0, hv, 'will'); } }
+  // Alcance de Horror: hasta 3 espacios sin cruzar puertas ni paredes (reglas-mom.md §9.6); aproximado
+  // sin salir de la loseta, contra el monstruo de más Horror
+  const alcance = (pos: string) => { const vistos = new Set([pos]); let borde = [pos];
+    for (let k = 0; k < 3; k++) { const sig: string[] = []; for (const p of borde) for (const n of adj[p] ?? []) if (!vistos.has(n) && tileOf(n) === tileOf(pos)) { vistos.add(n); sig.push(n); } borde = sig; }
+    return vistos; };
+  for (const i of vivos()) { const al = alcance(i.pos); const m = [...mpos.entries()].filter(([, p]) => al.has(p)).sort((a, b) => (HP[mname(b[0])]?.[2] ?? 2) - (HP[mname(a[0])]?.[2] ?? 2))[0]; if (m) { const hv = HP[mname(m[0])]?.[2] ?? 2; P(`   😱 ${i.n} ve a ${mshort(m[0])} (Horror ${hv})`); hurt(i, 0, hv, 'will'); } }
   (game.stageUI as any).next(); drain();
 }
 P(`\nFIN. Finales: ${out.filter((l) => /\[Event(Final|Epilogo|Fin)/.test(l)).map((l) => l.match(/\[(\w+)\]/)![1]).join(', ')}`);

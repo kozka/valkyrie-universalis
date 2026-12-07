@@ -183,6 +183,7 @@ OPTIONS_ADVANCED_TEXT,Zmiany w sposobie gry. Gdy wszystko jest wyłączone, gra 
 CONFIRM_PHASE,Pytaj przed zakończeniem fazy badaczy
 CONFIRM_PHASE_TEXT,Zakończyć fazę badaczy i rozpocząć fazę Mitów?
 KEEP_ZOOM,Zachowaj moje przybliżenie, gdy scenariusz przesuwa kamerę
+CENTRE_FIRST,Preferuj środek, gdy scenariusz przesuwa kamerę
 HIDE_CURSOR,Ukryj wskaźnik myszy
 LOG_COPIED,Skopiowano
 READ_ALOUD,Czytaj na głos

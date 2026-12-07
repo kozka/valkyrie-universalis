@@ -60,6 +60,11 @@
   --graph-sets: #6fd3d8;
   --graph-ends: #c084fc;
   --graph-edge: #8d877b;
+  /* The minis of a test from the editor (editor/TestMinis.css): the ring round a hero's and round a monster's, and
+     what is written on their colour */
+  --mini-hero: #3d9df2;
+  --mini-monster: #e5493d;
+  --on-mini: #ffffff;
   /* The player's own rating of a scenario (EndGameScreen), next to the marks */
   --mark-rating: #e9b4ff;
   /* The game selection's buttons (screens/gameArt.ts): each game's name in the colours of its frame */

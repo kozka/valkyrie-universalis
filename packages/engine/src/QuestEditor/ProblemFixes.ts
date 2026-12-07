@@ -1,14 +1,15 @@
 // Not in Valkyrie, whose Validate does nothing: the problems the editor mends at a press, where the mend is certain
 // and leaves what Valkyrie reads: a picture's path written with \, which only Windows finds; a pack whose content the
-// scenario uses without asking for it; a main quest that is hidden. What only the author can decide has none.
+// scenario uses without asking for it; a main quest that is hidden; a UI element's button down in the phase bar. What
+// only the author can decide has none.
 import { QuestData } from '../Content/QuestData.ts';
 import { Game } from '../Game.ts';
 import type { Problem } from './checks/Problem.ts';
 import { EditorComponentQuest } from './EditorComponentQuest.ts';
 
 export interface ProblemFix {
-  /** What it does: slashes for \, add-pack (params: the pack), unhide. */
-  kind: 'slashes' | 'add-pack' | 'unhide';
+  /** What it does: slashes for \, add-pack (params: the pack), unhide, raise (params: the yposition). */
+  kind: 'slashes' | 'add-pack' | 'unhide' | 'raise';
   params: string[];
   apply: () => void;
 }
@@ -47,6 +48,20 @@ export const ProblemFixes = {
       case 'hidden':
         if (!quest.quest.hidden) return null;
         return { kind: 'unhide', params: [], apply: () => EditorComponentQuest.toggleHidden() };
+      // Up to where the checks say its bottom edge is clear of the bar (90% of the screen's height)
+      case 'ui-over-phase-bar':
+      case 'ui-near-phase-bar': {
+        const y = Number(problem.params?.['y']);
+        if (!(component instanceof QuestData.UI) || !Number.isFinite(y) || (component.locationSpecified && component.location.y === y)) return null;
+        return {
+          kind: 'raise',
+          params: [String(y)],
+          apply: () => {
+            component.location.y = y;
+            component.locationSpecified = true;
+          },
+        };
+      }
       default:
         return null;
     }

@@ -19,6 +19,7 @@ const LEVELS: { level: Problem['level']; title: string }[] = [
 /** What a fix does, as its button says it. */
 function fixText(fix: ProblemFix): string {
   if (fix.kind === 'add-pack') return edi('EDITOR_FIX_ADD_PACK', fix.params[0]!);
+  if (fix.kind === 'raise') return edi('EDITOR_FIX_RAISE', fix.params[0]!);
   return edi(fix.kind === 'slashes' ? 'EDITOR_FIX_SLASHES' : 'EDITOR_FIX_UNHIDE');
 }
 

@@ -44,8 +44,10 @@ Las cinco fases de `diseno-escenarios.md` §4 son el esqueleto; esto es lo que l
 - **Para leer en voz alta**: de 30 a 90 palabras por ventana; más de 110 empujan los botones fuera de
   la pantalla de un móvil y cansan al lector. Lo largo, en una UI de diario o carta que se lee con
   calma (`patrones.md` §14).
-- **Instrucciones de juego aparte de la narración**: primero lo que se ve, después, en una línea o en
-  cursiva, lo que hay que hacer («<i>Realiza una tirada de {lore} (2).</i>»).
+- **Instrucciones de juego aparte de la narración**: primero lo que se ve; después, tras el
+  separador y cada una en su línea, lo que hay que hacer, con el color de su clase («Realiza una
+  tirada de <color=#00BFFF><b>{lore}</b></color> (2).», `<color=#7CFC00>«Ganas 1{clue}»</color>`):
+  `formato-textos.md`.
 
 ## 3. Personajes
 

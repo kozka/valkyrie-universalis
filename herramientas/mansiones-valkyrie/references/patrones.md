@@ -37,8 +37,12 @@ componente). El significado exacto de cada clave está en `formato-escenario.md`
   `TokenExplorarTaller`, `TileTaller`). Agrupa por zona o acto: todo lo del taller lleva "Taller".
 - Un evento por pantalla de texto. 2-4 frases por diálogo: si el texto desborda, tapa los botones.
 - Etiqueta **siempre** cada botón (`EventX.button1`), aunque sea "Continuar".
-- `{action}` delante de la etiqueta = esa opción cuesta 1 acción (como en la app oficial). Las
-  opciones gratuitas (leer, cerrar, "no había nadie") no lo llevan.
+- `{action}` delante de la etiqueta = esa opción cuesta 1 acción (como en la app oficial), en violeta:
+  `<color=#7B68EE>{action}</color> Registrar`. Las opciones gratuitas (leer, cerrar, "no había nadie")
+  no lo llevan.
+- **Formato**: cada clase de cosa con su color (tiradas en azul, lo que se gana en verde, lo que se
+  pierde en carmesí, montaje en oro, notas en gris; `formato-textos.md`). Los ejemplos de este
+  recetario lo usan.
 - Narración en segunda persona con **vosotros** (o tú en cartas personales); los personajes pueden
   tratar de usted. Términos oficiales: "tirada de {observation}", "sufres 1 de Horror", "ficha de
   Búsqueda", "Objeto único", "ganas 1 Pista" (`reglas-mom.md` §17).
@@ -99,7 +103,7 @@ EventPrologo.text,"<i>Arkham, otoño de 1926.</i>\n\nUna carta sin remite os cit
 EventPrologo.button1,Continuar
 EventColocarInicio.text,Coloca {c:TileVestibulo}.
 EventColocarInicio.button1,Continuar
-EventColocarInvestigadores.text,Colocad a los investigadores en el espacio indicado.
+EventColocarInvestigadores.text,"Lo único que tenéis es la carta y lo que habéis averiguado por el camino.\n\n<color=#FFD700>⪻Colocad a los investigadores en el espacio indicado⪼</color>\n<color=#7CFC00>«Cada investigador empieza con 2{clue}»</color>"
 EventColocarInvestigadores.button1,Continuar
 EventColocarFichas.text,Coloca una ficha de Búsqueda y una de Exploración donde se indica.
 EventColocarFichas.button1,Empezar
@@ -107,10 +111,17 @@ EventColocarFichas.button1,Empezar
 
 - Cada evento "Coloca…" lleva la posición del componente: la cámara va ahí.
 - `TokenInvestigadores` se añade y se quita: solo marca dónde empiezan.
+- **Pistas iniciales**: dilo siempre al colocar a los investigadores, en verde: «Cada investigador
+  empieza con 2{clue}». Lo dicen más del 80 % de los escenarios de la tienda (144 de 170), y lo normal
+  es 2 por investigador (70 escenarios) o 1 (41); con 0, dilo igual («Empezáis sin Pistas»). Las
+  Pistas no son pertenencias: se reparten exactamente como diga la app (`reglas-mom.md` §3.2). Una
+  frase de ambiente delante (qué sabéis ya, qué traéis) explica de dónde salen. `validar.py` sugiere
+  añadirlo si no lo encuentra en el arranque: lo que lanza `EventStart` y lo que sigue, con las UI
+  que añade y sus botones (no las fichas, que se pulsan después).
 - `{c:TileX}` muestra el nombre oficial de la loseta en el idioma del jugador.
 - Objetos iniciales: QItem con `starting=True` (§12). Prólogo con imagen: §14.
-- `nuevo_escenario.py` genera un arranque como este (con el plazo calculado según `--duracion` y
-  `objetivo=1` provisional hasta que haya varias fuentes de progreso, §8).
+- `nuevo_escenario.py` genera un arranque como este, con las Pistas iniciales de `--pistas`, el plazo
+  calculado según `--duracion` y `objetivo=1` provisional hasta que haya varias fuentes de progreso (§8).
 
 ## 2. Explorar y revelar zonas
 
@@ -156,7 +167,8 @@ EventColocarFichasTaller.button1,Continuar
   abierto**, en el centro del lado de un espacio: el informe de `mapa.py` propone esos puntos
   ("Exploración en (x,y)"). Coordenadas de losetas y fichas: `mapa-losetas.md`.
 - Si una puerta de la loseta ya colocada da contra la pared de la nueva, tápala con
-  `TokenWallInside` (`rotation=0` en bordes horizontales, `90` en verticales, `clickeffect=false`).
+  `TokenWallInside` en el centro de la puerta, con `clickeffect=false` y el giro de su lado: 0 norte,
+  270 este, 180 sur, 90 oeste (el dibujo ocupa media ficha y va hacia dentro; `mapa-losetas.md` §3).
 - Si la zona tiene un lugar concreto para los Mitos, enciende su variable (`$mythosStudy`…, §10).
 - **Dos entradas a la misma habitación**: dos fichas que llevan al mismo evento, que retira ambas
   (`remove=TokenA TokenB`; retirar una ficha que no está en el tablero no hace nada). La segunda
@@ -217,7 +229,7 @@ xposition=5.25
 yposition=0
 ```
 ```text
-EventEntrarTaller.text,<i>Quien ha explorado puede moverse 1 espacio a través de esta puerta, a la zona que acaba de revelar.</i>
+EventEntrarTaller.text,<color=#7CFC00>«Quien ha explorado puede moverse gratis 1 espacio a la zona que acaba de revelar»</color>
 ```
   Si quien abre la puerta no puede entrar (le pasa algo que lo saca del tablero, la puerta se
   atasca), apaga la variable en ese evento. Las fichas de **Vistazo** (la otra cara) son distintas:
@@ -259,11 +271,11 @@ event1=
 ```
 ```text
 TokenPerchero.text,Un perchero del que cuelgan un gabán húmedo y un paraguas roto.
-TokenPerchero.button1,{action} Registrar los bolsillos
-EventPercheroTirada.text,Realiza una tirada de {observation} (1).
+TokenPerchero.button1,<color=#7B68EE>{action}</color> Registrar los bolsillos
+EventPercheroTirada.text,"El gabán todavía gotea.\n<color=#BDB76B>━━━━⊱⋆⊰━━━━</color>\nRealiza una tirada de <color=#00BFFF><b>{observation}</b></color> (1)."
 EventPercheroTirada.button1,Superada
 EventPercheroTirada.button2,Fallada
-EventPercheroExito.text,"En un bolsillo hay un recibo de una librería de viejo.\n\nGanas 1 Pista."
+EventPercheroExito.text,"En un bolsillo hay un recibo de una librería de viejo.\n\n<color=#7CFC00>«Ganas 1{clue}»</color>"
 EventPercheroExito.button1,Continuar
 EventPercheroFallo.text,Solo encuentras pelusa y un botón suelto.
 EventPercheroFallo.button1,Continuar
@@ -386,8 +398,9 @@ EventMargaretElias.button1,Continuar
 
 ## 6. Tiradas
 
-**Superada / fallada**: dos botones con colores. Escribe la dificultad entre paréntesis:
-"Realiza una tirada de {lore} (2)." (= hacen falta 2 Éxitos).
+**Superada / fallada**: dos botones con colores. Escribe la dificultad entre paréntesis, con el
+atributo en azul: "Realiza una tirada de <color=#00BFFF><b>{lore}</b></color> (2)." (= hacen falta 2
+Éxitos).
 
 **Acumulativa (cuota)**: un selector 0-10 y un solo botón. Los éxitos se suman entre intentos;
 al llegar a `quota` sigue por `event1` (y el contador vuelve a 0); si no, por `event2`.
@@ -401,7 +414,7 @@ event1=EventPuertaCede
 event2=EventPuertaAguanta
 ```
 ```text
-EventForzarPuerta.text,Embestís la puerta. Realiza una tirada de {strength} e indica tus éxitos. Se acumulan entre intentos: la puerta cede con 3.
+EventForzarPuerta.text,"Embestís la puerta.\n<color=#BDB76B>━━━━⊱⋆⊰━━━━</color>\nRealiza una tirada de <color=#00BFFF><b>{strength}</b></color> e indica tus éxitos.\n<color=#7D90A6>Nota: se acumulan entre intentos; la puerta cede con 3.</color>"
 EventForzarPuerta.button1,Confirmar
 EventForzarPuerta.button2,Confirmar
 ```
@@ -455,9 +468,10 @@ buttons=1
 event1=
 ```
 
-**Daño y Horror en el texto** (estilo oficial):
-- "Sufres 2 de Daño." / "Sufres 1 de Horror boca abajo."
-- "Realiza una tirada de {will}: sufres 3 de Horror (anulado por {will})." (cada Éxito evita 1).
+**Daño y Horror en el texto** (estilo oficial, en carmesí y con el atributo en azul):
+- `<color=#DC143C>«⚠ Sufres 2 de Daño»</color>` / `<color=#DC143C>«⚠ Sufres 1 de Horror boca abajo»</color>`.
+- `<color=#DC143C>«⚠ Sufres 3 de Horror (anulado por <color=#00BFFF><b>{will}</b></color>)»</color>` (cada
+  Éxito evita 1).
 - "Cada investigador en el sótano sufre…", "El investigador con menos {agility}…".
 - Estados: "quedas Aturdido", "quedas Desconcertado", "quedas Retenido", "ganas el Estado
   Concentrado". "Lanza 2 dados" no es una tirada (no admite Pistas).
@@ -682,7 +696,8 @@ SpawnSotanoSectario.button1,Continuar
   `trigger=DefeatedMonsterCultist` (cualquiera de ese tipo). Para saber si sigue vivo: bandera a 1
   al aparecer y a 0 en el evento de derrota.
 - Quitar sin derrotar (huye, se desvanece): `remove=SpawnSotanoSectario` (todos los de su tipo) o
-  `remove=#monsters` (todos). No dispara `Defeated`.
+  `remove=#monsters` (todos). No dispara `Defeated`. `remove=SpawnX` solo hace algo si ese Spawn ya
+  salió: si la criatura pudo llegar por varios Spawn, ponlos todos.
 - `activated=true`: aparece ya activado (no actúa esta ronda).
 - **No uses `unique=true`** en MoM (es de Descent): para un monstruo con nombre, CustomMonster.
 
@@ -854,7 +869,7 @@ textaspect=5
 textcolor=#E8C872
 border=true
 xposition=0
-yposition=0.39
+yposition=0.36
 display=false
 buttons=1
 event1=EventPrologoFin
@@ -881,6 +896,11 @@ UIPrologoSeguir.uitext,Continuar
   pulsen la UI-botón (`display=false` + `event1`).
 - **Retira siempre las UI** (o `remove=#uicomponents`): con una UI en pantalla no funciona "Fin de
   fase".
+- **El botón, por encima de la barra de fases**: en cuanto hay una loseta, Valkyrie ocupa el 8 % de
+  abajo de la pantalla con la barra (el nombre de la fase, desde el 94 %). Deja el borde de abajo de
+  botones y textos en el 90 % como mucho: centrada y con `vunits=true`, `0.5 + yposition + size/2`
+  (aquí, 0.5 + 0.36 + 0.035 = 0.895). Una pantalla de capítulo o de escena que sale a mitad de partida
+  con el botón más abajo se monta encima de «Fase de los Investigadores» (`mecanismos-ui.md` §1).
 - Orden de dibujo = orden en `add`: fondo, imagen, texto, botón.
 - Imágenes integradas útiles: `ImageCutsceneBG`, `ImageCutsceneFrame`, `ImageLeather`,
   `ImageMansionAtNight`, `ImageAlienClockwork`, `ImageBook`, `ImageClueFound`… (`catalogo.md`).
@@ -1005,6 +1025,18 @@ operations=@ruido,=,1
 trigger=Varruido
 buttons=1
 event1=
+```
+- **Contador que solo sube** (el capítulo de la historia): si varios eventos hacen `cap,=,N`, uno
+  tardío puede devolverlo a un capítulo anterior. Que cada evento pida subir con `@capN,=,1` y que
+  suba un evento por capítulo, que nunca baja:
+
+```ini
+[EventSubeCap3]
+trigger=Varcap3
+vartests=VarOperation:cap,<,3
+buttons=1
+event1=
+operations=cap,=,3
 ```
 - **Bucles** (puzles con UI, rondas de un ritual): inicialización → inicio del bucle → trabajo →
   evento de salida con condición → vuelta al inicio. **Siempre** con contador y condición de salida:

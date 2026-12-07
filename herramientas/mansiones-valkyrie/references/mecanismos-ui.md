@@ -28,6 +28,16 @@ mano. Este fichero recoge cómo, comprobado contra el código de Valkyrie (vía 
 - **Posición**: con `vunits=true` todo se mide en alturas de pantalla; sin `halign`/`valign` se centra
   y `xposition`/`yposition` la desplazan desde el centro (y positiva = hacia abajo). Una tecla de
   `size=0.045` en `x=-0.10, -0.05, 0, 0.05…` hace una fila.
+- **La barra de fases**: desde que se coloca la primera loseta hasta el final, Valkyrie dibuja abajo
+  los botones de Objetos, Ajustes y Registro, el nombre de la fase («Fase de los Investigadores», «Fase
+  de Mitos») y el botón de pasar de fase: los 2,5 de abajo de las 30 unidades de alto de la pantalla
+  (desde el 91,7 % del alto; el nombre, desde el 94 %). Un botón o un texto de una UI que pueda salir
+  con ella tiene que acabar por encima: deja su borde de abajo en el **90 %** como mucho (en
+  Universalis, con pantallas pequeñas, la barra sube hasta el 92 %). Con `vunits=true` y sin `valign`,
+  el borde de abajo está en `0.5 + yposition + size/2`: un botón de `size=0.058` va como mucho en
+  `yposition=0.371`; con `valign=bottom`, `yposition=0.1` o más. Lo que solo sale antes de la primera
+  loseta (el prólogo) no la encuentra, y los fondos de pantalla entera tampoco molestan. `validar.py`
+  avisa de los que se montan encima del nombre de la fase y sugiere subir los que solo la rozan.
 - **Orden dentro de un evento**: `operations` → `add` → `remove`. Si una UI ya está en pantalla, `add`
   no hace nada; si un evento la añade y la quita a la vez, se queda quitada. Para **cambiar** una UI
   (otra imagen, otro número), quítala en un evento y añade la nueva en el siguiente.

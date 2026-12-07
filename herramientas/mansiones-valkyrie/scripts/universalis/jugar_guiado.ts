@@ -22,11 +22,13 @@ for (let s = 1; s <= N; s++) {
         if (d.quotaButton) { d.quota = 3; d.onQuota(); continue; }
         const key = ev + '@' + V('#round'); const done = pressed.get(key) ?? new Set(); pressed.set(key, done);
         const en = d.buttons.filter(b => b.enabled); const L = (b: any) => strip(b.button.getLabel().translate());
-        if (!en.length) { problem = 'SIN BOTONES: ' + ev; break; }
+        if (!en.length) { if (d.eventData.qEvent.cancelable) { evs.push('CANCEL:' + ev); d.onCancel(); continue; } problem = 'SIN BOTONES: ' + ev; break; }
         let b: any; for (const p of PREF) { b = en.find(x => p.test(L(x)) && !(process.env.BADX && new RegExp(process.env.BADX, 'i').test(L(x)))); if (b) break; }
         if (!b && ev === 'EventPruebas') b = en.find(b => !done.has(L(b)) && !/Eso es todo/.test(L(b))) ?? en.find(b => /Eso es todo/.test(L(b)));
         if (!b) b = en.find(b => !BAD.test(L(b)) && !done.has(L(b)));
-        if (!b) b = en.find(b => /Despedirse|Cerrar|Continuar/.test(L(b))) ?? en.find(b => /Volver/.test(L(b))) ?? en[en.length - 1];
+        if (!b) b = en.find(b => /Despedirse|Cerrar|Continuar/.test(L(b))) ?? en.find(b => /Volver/.test(L(b)));
+        if (!b && d.eventData.qEvent.cancelable) { evs.push('CANCEL:' + ev); d.onCancel(); continue; }
+        if (!b) b = en[en.length - 1];
         done.add(L(b)); const before = d; d.onButton(b.num);
         if (ui.lastDialog === before) { problem = 'NO AVANZA: ' + ev; break; }
         continue;
@@ -40,7 +42,7 @@ for (let s = 1; s <= N; s++) {
       const name = (c: any) => c.c?.getEvent?.()?.sectionName;
       const toks = game.tokenBoard.tc.filter((c: any) => c.clickable && q()!.boardItems.has(name(c)));
       const tag = (c: any) => name(c) + '@' + V('#round');
-      const fresh = toks.filter((c: any) => !clicked.has(tag(c)) && !/^UI(Reinicio|Final)/.test(name(c)) || (/^UI(Reinicio|Final).*Seguir/.test(name(c)) && !clicked.has(tag(c))));
+      const fresh = toks.filter((c: any) => !clicked.has(tag(c)) && !/^UI(Reinicio|Final)/.test(name(c)) || (/^UI(Reinicio|Final).*Seguir/.test(name(c)) && !clicked.has(tag(c))) || /^UI\w*(Volver|Cerrar|Seguir)$/.test(name(c)));
       if (fresh.length) { const c: any = fresh.find((c: any) => /Seguir/.test(name(c))) ?? fresh[0]; clicked.add(tag(c)); evs.push('CLICK ' + name(c)); c.startEvent(); continue; }
       evs.push('NEXT'); (game.stageUI as any).next();
     } catch (e: any) { problem = 'EXCEPCIÓN ' + e.message; break; }

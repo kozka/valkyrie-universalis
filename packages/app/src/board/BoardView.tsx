@@ -1,6 +1,7 @@
-// The board on the quest screen: the PixiJS canvas (Board.ts) with the quest's UI elements over it. Not ported from
-// Valkyrie. In development it also answers the end-to-end tests, which need to know where the pieces are.
-import { useEffect, useRef, useState } from 'react';
+// The board on the quest screen: the PixiJS canvas (Board.ts) with the quest's UI elements over it, and between them
+// what the screen lays on the board (the editor's minis in a test). Not ported from Valkyrie. In development it also
+// answers the end-to-end tests, which need to know where the pieces are.
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Game } from '@universalis/engine';
 import { uni } from '../ui/text.ts';
 import { Board, controlOf, setBoardTilt } from './Board.ts';
@@ -44,7 +45,7 @@ export function probe(view: Board, stage: HTMLElement): BoardProbe {
   };
 }
 
-export function BoardView() {
+export function BoardView({ children }: { children?: ReactNode }) {
   const stage = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLDivElement>(null);
   const [noWebGL, setNoWebGL] = useState(false);
@@ -103,6 +104,7 @@ export function BoardView() {
           {uni('BOARD_LOST')}
         </p>
       )}
+      {children}
       <QuestUILayer />
     </div>
   );

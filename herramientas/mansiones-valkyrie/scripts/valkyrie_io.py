@@ -176,6 +176,9 @@ def write_ini(path: str, sections: "OrderedDict[str, OrderedDict[str, str]]",
                 continue
             if v == "" and k.endswith(".txt") or v == "" and k.endswith(".ini"):
                 out.write(k + newline)          # listas de ficheros de [QuestText]/[QuestData]
+            elif re.fullmatch(r"buttoncolor\d+", k):
+                # QuestButtonData.ToString: el único valor que el editor entrecomilla (al leer se quitan)
+                out.write(f'{k}="{v.strip(chr(34))}"' + newline)
             else:
                 out.write(f"{k}={v}" + newline)
     with open(path, "w", encoding="utf-8", newline="") as fh:

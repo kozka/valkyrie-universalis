@@ -1,7 +1,7 @@
 // A colour shown as a small square, which opens a palette to choose another: Valkyrie's named colours, the ones the
 // text already uses, and any other one. Buttons and the text tools take it. Not in Valkyrie, whose button colour is a
 // list of names and whose texts take their colour tags typed.
-import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type RefObject } from 'react';
 import { ColorUtil } from '@universalis/engine';
 import { edi } from './text.ts';
 
@@ -24,8 +24,11 @@ interface PaletteProps {
   onClose: () => void;
 }
 
-export function Palette({ label, anchor, value, extra = [], any = true, onPick, onClose }: PaletteProps) {
-  const box = useRef<HTMLDivElement>(null);
+/**
+ * Where a small box opens: under the element that opens it, or over it when there is no room below. It closes with
+ * Escape or a press anywhere else. The palette and the text formats (StyleMenu.tsx) open this way.
+ */
+export function usePopup(anchor: HTMLElement, box: RefObject<HTMLElement | null>, onClose: () => void): CSSProperties {
   const [at, setAt] = useState<CSSProperties>({ visibility: 'hidden' });
   useLayoutEffect(() => {
     const r = anchor.getBoundingClientRect();
@@ -34,7 +37,7 @@ export function Palette({ label, anchor, value, extra = [], any = true, onPick, 
     const left = Math.max(4, Math.min(r.left, window.innerWidth - w - 4));
     const top = r.bottom + h + 4 > window.innerHeight ? Math.max(4, r.top - h - 4) : r.bottom + 4;
     setAt({ left, top });
-  }, [anchor]);
+  }, [anchor, box]);
   useEffect(() => {
     const away = (e: PointerEvent) => {
       if (!box.current?.contains(e.target as Node) && !anchor.contains(e.target as Node)) onClose();
@@ -46,7 +49,13 @@ export function Palette({ label, anchor, value, extra = [], any = true, onPick, 
       document.removeEventListener('pointerdown', away, true);
       document.removeEventListener('keydown', key, true);
     };
-  }, [anchor, onClose]);
+  }, [anchor, box, onClose]);
+  return at;
+}
+
+export function Palette({ label, anchor, value, extra = [], any = true, onPick, onClose }: PaletteProps) {
+  const box = useRef<HTMLDivElement>(null);
+  const at = usePopup(anchor, box, onClose);
   const named = [...ColorUtil.lookUp().keys()].filter((n) => n !== 'transparent' && n !== 'cyan' && n !== 'fuchsia');
   const offered = [...new Set([...extra, ...named])];
   const [hex, setHex] = useState(/^#[0-9a-f]{6}/i.test(cssOf(value)) ? cssOf(value).slice(0, 7) : '#ffffff');

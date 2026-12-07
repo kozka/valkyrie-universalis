@@ -214,8 +214,11 @@ def fmt(v):
     return f"{v:g}"
 
 
-EN_BORDE = ("TokenExplore", "TokenWall", "TokenWallInside", "TokenWallOutside", "TokenBarricade",
-            "TokenBarricadeInside", "TokenBarricadeOutside")   # van en puertas y paredes a propósito
+EN_BORDE = ("TokenExplore", "TokenWall", "TokenWallInside", "TokenWallOutside", "TokenWallInsideGreen",
+            "TokenWallOutsideGreen", "TokenTempleWall", "TokenTempleWall2", "TokenFacilityWall", "TokenDesertWall",
+            "TokenDoorInside", "TokenDoorOutside", "TokenTempleDoor", "TokenTempleDoor2", "TokenFacilityDoor",
+            "TokenDesertDoor", "TokenBarricade", "TokenBarricadeInside",
+            "TokenBarricadeOutside")   # van en puertas y paredes a propósito
 
 
 def describir(r, tipo=""):

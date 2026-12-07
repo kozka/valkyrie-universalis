@@ -1214,8 +1214,8 @@
     7.0,
     7.0
    ],
-   "geometry": false,
-   "desc": ""
+   "geometry": true,
+   "desc": "Abandoned wooden shack among autumn trees"
   },
   "TileSideBarn": {
    "pack": "CotWT",
@@ -1231,8 +1231,8 @@
     10.5,
     7.0
    ],
-   "geometry": false,
-   "desc": ""
+   "geometry": true,
+   "desc": "Barn with a stove, hay bales and stalls"
   },
   "TileSideCampsite": {
    "pack": "CotWT",
@@ -1267,8 +1267,8 @@
     7.0,
     3.5
    ],
-   "geometry": false,
-   "desc": ""
+   "geometry": true,
+   "desc": "Cave passage bending from east to south"
   },
   "TileSideCaveEntrance": {
    "pack": "CotWT",
@@ -1283,8 +1283,8 @@
     7.0,
     3.5
    ],
-   "geometry": false,
-   "desc": ""
+   "geometry": true,
+   "desc": "Woods leading to a mine entrance in the rocks"
   },
   "TileSideCoveredBridge": {
    "pack": "CotWT",
@@ -1301,8 +1301,8 @@
     10.5,
     7.0
    ],
-   "geometry": false,
-   "desc": ""
+   "geometry": true,
+   "desc": "Covered bridge over a river"
   },
   "TileSideHillTop": {
    "pack": "CotWT",
@@ -1317,8 +1317,8 @@
     7.0,
     7.0
    ],
-   "geometry": false,
-   "desc": ""
+   "geometry": true,
+   "desc": "Hilltop clearing ringed by trees"
   },
   "TileSideMarshland": {
    "pack": "CotWT",
@@ -1335,8 +1335,8 @@
     7.0,
     7.0
    ],
-   "geometry": false,
-   "desc": ""
+   "geometry": true,
+   "desc": "Marsh with winding channels of water"
   },
   "TileSideOldForest": {
    "pack": "CotWT",
@@ -1351,8 +1351,8 @@
     10.5,
     7.0
    ],
-   "geometry": false,
-   "desc": ""
+   "geometry": true,
+   "desc": "Dense old forest with crossing paths"
   },
   "TileSideOldOak": {
    "pack": "CotWT",
@@ -1367,8 +1367,8 @@
     7.0,
     3.5
    ],
-   "geometry": false,
-   "desc": ""
+   "geometry": true,
+   "desc": "Huge gnarled oak among bushes"
   },
   "TileSideOldWell": {
    "pack": "CotWT",
@@ -1383,8 +1383,8 @@
     7.0,
     3.5
    ],
-   "geometry": false,
-   "desc": ""
+   "geometry": true,
+   "desc": "Field with an old stone well"
   },
   "TileSideOuthouse": {
    "pack": "CotWT",
@@ -1400,8 +1400,8 @@
     7.0,
     3.5
    ],
-   "geometry": false,
-   "desc": ""
+   "geometry": true,
+   "desc": "Wooden outhouse among trees"
   },
   "TileSidePigPen": {
    "pack": "CotWT",
@@ -1416,8 +1416,8 @@
     7.0,
     3.5
    ],
-   "geometry": false,
-   "desc": ""
+   "geometry": true,
+   "desc": "Muddy pig pen with a log fence and a trough"
   },
   "TileSidePond": {
    "pack": "CotWT",
@@ -1434,8 +1434,8 @@
     7.0,
     7.0
    ],
-   "geometry": false,
-   "desc": ""
+   "geometry": true,
+   "desc": "Large pond with a muddy shore"
   },
   "TileSideRitualSite": {
    "pack": "CotWT",
@@ -1450,8 +1450,8 @@
     7.0,
     7.0
    ],
-   "geometry": false,
-   "desc": ""
+   "geometry": true,
+   "desc": "Stone circle around an altar slab in the woods"
   },
   "TileSideRiverBend": {
    "pack": "CotWT",
@@ -1467,8 +1467,8 @@
     7.0,
     3.5
    ],
-   "geometry": false,
-   "desc": ""
+   "geometry": true,
+   "desc": "River bend through the woods"
   },
   "TileSideRiverRapids": {
    "pack": "CotWT",
@@ -1484,8 +1484,8 @@
     7.0,
     3.5
    ],
-   "geometry": false,
-   "desc": ""
+   "geometry": true,
+   "desc": "River rapids with rocks"
   },
   "TileSideRottedPorch": {
    "pack": "CotWT",
@@ -1501,8 +1501,8 @@
     7.0,
     3.5
    ],
-   "geometry": false,
-   "desc": ""
+   "geometry": true,
+   "desc": "Rotted wooden porch with a rocking chair"
   },
   "TileSideScarecrow": {
    "pack": "CotWT",
@@ -1517,8 +1517,8 @@
     7.0,
     3.5
    ],
-   "geometry": false,
-   "desc": ""
+   "geometry": true,
+   "desc": "Field of dry stalks with a fallen scarecrow"
   },
   "TileSideSpruceGrove": {
    "pack": "CotWT",
@@ -1533,8 +1533,8 @@
     7.0,
     3.5
    ],
-   "geometry": false,
-   "desc": ""
+   "geometry": true,
+   "desc": "Grove of spruce trees"
   },
   "TileSideTortureChamber": {
    "pack": "CotWT",
@@ -1550,8 +1550,8 @@
     7.0,
     7.0
    ],
-   "geometry": false,
-   "desc": ""
+   "geometry": true,
+   "desc": "Cave passage beside a torture chamber with a rack"
   },
   "TileSideWaterwheel": {
    "pack": "CotWT",
@@ -1568,8 +1568,8 @@
     10.5,
     7.0
    ],
-   "geometry": false,
-   "desc": ""
+   "geometry": true,
+   "desc": "Sawmill with a waterwheel on the river"
   },
   "TileSideCave3": {
    "pack": "FAT",
@@ -1585,8 +1585,8 @@
     7.0,
     3.5
    ],
-   "geometry": false,
-   "desc": ""
+   "geometry": true,
+   "desc": "Cave passage with a stream and two wooden doors"
   },
   "TileSideGeneratorRoom": {
    "pack": "FAT",
@@ -1601,8 +1601,8 @@
     7.0,
     7.0
    ],
-   "geometry": false,
-   "desc": ""
+   "geometry": true,
+   "desc": "Generator room with a big electric dynamo"
   },
   "TileSideGraveyard2": {
    "pack": "FAT",
@@ -1617,8 +1617,8 @@
     7.0,
     3.5
    ],
-   "geometry": false,
-   "desc": ""
+   "geometry": true,
+   "desc": "Graveyard with an open grave and a mound of dirt"
   },
   "TileSideGreenhouse": {
    "pack": "FAT",
@@ -1634,8 +1634,8 @@
     7.0,
     7.0
    ],
-   "geometry": false,
-   "desc": ""
+   "geometry": true,
+   "desc": "Glass greenhouse with plant beds in a lawn"
   },
   "TileSideHallway5": {
    "pack": "FAT",
@@ -1651,8 +1651,8 @@
     7.0,
     3.5
    ],
-   "geometry": false,
-   "desc": ""
+   "geometry": true,
+   "desc": "Hallway with a blue rug, turning north"
   },
   "TileSideHiddenLaboratory": {
    "pack": "FAT",
@@ -1667,8 +1667,8 @@
     7.0,
     7.0
    ],
-   "geometry": false,
-   "desc": ""
+   "geometry": true,
+   "desc": "Hidden laboratory with machines and a surgery chair"
   },
   "TileSideMedicalStorage": {
    "pack": "FAT",
@@ -1684,8 +1684,8 @@
     7.0,
     3.5
    ],
-   "geometry": false,
-   "desc": ""
+   "geometry": true,
+   "desc": "Medical storage with shelves of jars and supplies"
   },
   "TileSideMorgue": {
    "pack": "FAT",
@@ -1700,8 +1700,8 @@
     7.0,
     7.0
    ],
-   "geometry": false,
-   "desc": ""
+   "geometry": true,
+   "desc": "Morgue with slabs, a body and a side room"
   },
   "TileSideObservationRoom": {
    "pack": "FAT",
@@ -1716,8 +1716,8 @@
     7.0,
     3.5
    ],
-   "geometry": false,
-   "desc": ""
+   "geometry": true,
+   "desc": "Observation room next to a tiled examination room"
   },
   "TileSideOfficeFA": {
    "pack": "FAT",
@@ -1732,8 +1732,8 @@
     7.0,
     3.5
    ],
-   "geometry": false,
-   "desc": ""
+   "geometry": true,
+   "desc": "Office with a desk, an armchair and a rug"
   },
   "TileSideOperatingTheater": {
    "pack": "FAT",
@@ -1748,8 +1748,8 @@
     7.0,
     7.0
    ],
-   "geometry": false,
-   "desc": ""
+   "geometry": true,
+   "desc": "Operating theater with benches around a central table"
   },
   "TileSideRooftop": {
    "pack": "FAT",
@@ -1764,8 +1764,8 @@
     7.0,
     7.0
    ],
-   "geometry": false,
-   "desc": ""
+   "geometry": true,
+   "desc": "Flat rooftop with an iron railing and sloped roof edges"
   },
   "TileSideAtticLoft": {
    "pack": "MoM1ET",
@@ -1781,8 +1781,8 @@
     7.0,
     7.0
    ],
-   "geometry": false,
-   "desc": ""
+   "geometry": true,
+   "desc": "Attic loft with beams, crates and a stairwell in the corner"
   },
   "TileSideBasementLanding": {
    "pack": "MoM1ET",
@@ -1800,8 +1800,8 @@
     7.0,
     7.0
    ],
-   "geometry": false,
-   "desc": ""
+   "geometry": true,
+   "desc": "Basement landing with a stair room and a pantry off the cellar"
   },
   "TileSideCave1": {
    "pack": "MoM1ET",
@@ -1817,8 +1817,8 @@
     7.0,
     3.5
    ],
-   "geometry": false,
-   "desc": ""
+   "geometry": true,
+   "desc": "Cave passage with wooden doors on both long walls"
   },
   "TileSideCave2": {
    "pack": "MoM1ET",
@@ -1834,8 +1834,8 @@
     7.0,
     3.5
    ],
-   "geometry": false,
-   "desc": ""
+   "geometry": true,
+   "desc": "Cave passage ending in a wooden door, open to the west"
   },
   "TileSideCeremonyRoom": {
    "pack": "MoM1ET",
@@ -1850,8 +1850,8 @@
     7.0,
     3.5
    ],
-   "geometry": false,
-   "desc": ""
+   "geometry": true,
+   "desc": "Ritual chamber with a stone altar ringed by candles"
   },
   "TileSideChapel": {
    "pack": "MoM1ET",
@@ -1866,8 +1866,8 @@
     7.0,
     7.0
    ],
-   "geometry": false,
-   "desc": ""
+   "geometry": true,
+   "desc": "Chapel with pews, an altar and stained-glass windows"
   },
   "TileSideChasm": {
    "pack": "MoM1ET",
@@ -1883,8 +1883,8 @@
     7.0,
     3.5
    ],
-   "geometry": false,
-   "desc": ""
+   "geometry": true,
+   "desc": "Cavern crossed by a plank bridge over a dark chasm"
   },
   "TileSideCornerHallway": {
    "pack": "MoM1ET",
@@ -1901,8 +1901,8 @@
     7.0,
     7.0
    ],
-   "geometry": false,
-   "desc": ""
+   "geometry": true,
+   "desc": "Angled hallway with a bathroom in the corner"
   },
   "TileSideCrypt": {
    "pack": "MoM1ET",
@@ -1918,8 +1918,8 @@
     7.0,
     3.5
    ],
-   "geometry": false,
-   "desc": ""
+   "geometry": true,
+   "desc": "Stone crypt with open coffins and skull carvings"
   },
   "TileSideDiningRoom1E": {
    "pack": "MoM1ET",
@@ -1936,8 +1936,8 @@
     7.0,
     7.0
    ],
-   "geometry": false,
-   "desc": ""
+   "geometry": true,
+   "desc": "Dining room with a kitchen and a storeroom behind it"
   },
   "TileSideFoyer": {
    "pack": "MoM1ET",
@@ -1953,8 +1953,8 @@
     10.5,
     7.0
    ],
-   "geometry": false,
-   "desc": ""
+   "geometry": true,
+   "desc": "Grand foyer with twin staircases and a checkered floor"
   },
   "TileSideFrontPorch": {
    "pack": "MoM1ET",
@@ -1970,8 +1970,8 @@
     7.0,
     7.0
    ],
-   "geometry": false,
-   "desc": ""
+   "geometry": true,
+   "desc": "Wooden front porch with a bench, beside the front lawn"
   },
   "TileSideFrontYard": {
    "pack": "MoM1ET",
@@ -1987,8 +1987,8 @@
     10.5,
     7.0
    ],
-   "geometry": false,
-   "desc": ""
+   "geometry": true,
+   "desc": "Front lawn with a dirt path and the corner of the porch"
   },
   "TileSideFurnaceRoom": {
    "pack": "MoM1ET",
@@ -2003,8 +2003,8 @@
     7.0,
     3.5
    ],
-   "geometry": false,
-   "desc": ""
+   "geometry": true,
+   "desc": "Basement furnace room with a boiler and a coal bin"
   },
   "TileSideGallery": {
    "pack": "MoM1ET",
@@ -2019,8 +2019,8 @@
     7.0,
     7.0
    ],
-   "geometry": false,
-   "desc": ""
+   "geometry": true,
+   "desc": "Gallery with armchairs, a round rug and a closet"
   },
   "TileSideGarden": {
    "pack": "MoM1ET",
@@ -2036,8 +2036,8 @@
     7.0,
     7.0
    ],
-   "geometry": false,
-   "desc": ""
+   "geometry": true,
+   "desc": "Garden with flower beds and a stone path next to a small room"
   },
   "TileSideGraveyard": {
    "pack": "MoM1ET",
@@ -2052,8 +2052,8 @@
     7.0,
     7.0
    ],
-   "geometry": false,
-   "desc": ""
+   "geometry": true,
+   "desc": "Graveyard with headstones around a fenced tomb"
   },
   "TileSideGuestBedroom": {
    "pack": "MoM1ET",
@@ -2070,8 +2070,8 @@
     7.0,
     3.5
    ],
-   "geometry": false,
-   "desc": ""
+   "geometry": true,
+   "desc": "Guest bedroom with a sitting room next door"
   },
   "TileSideHallway1": {
    "pack": "MoM1ET",
@@ -2087,8 +2087,8 @@
     7.0,
     3.5
    ],
-   "geometry": false,
-   "desc": ""
+   "geometry": true,
+   "desc": "Hallway with a rug, a side table and chairs"
   },
   "TileSideHallway2": {
    "pack": "MoM1ET",
@@ -2104,8 +2104,8 @@
     7.0,
     3.5
    ],
-   "geometry": false,
-   "desc": ""
+   "geometry": true,
+   "desc": "Hallway ending in a door, with a red rug"
   },
   "TileSideHallway3": {
    "pack": "MoM1ET",
@@ -2121,8 +2121,8 @@
     7.0,
     3.5
    ],
-   "geometry": false,
-   "desc": ""
+   "geometry": true,
+   "desc": "Hallway with a rug, chairs and a dresser"
   },
   "TileSideHallway4": {
    "pack": "MoM1ET",
@@ -2138,8 +2138,8 @@
     7.0,
     3.5
    ],
-   "geometry": false,
-   "desc": ""
+   "geometry": true,
+   "desc": "Hallway with a blue rug, open at both ends"
   },
   "TileSideLaboratory": {
    "pack": "MoM1ET",
@@ -2154,8 +2154,8 @@
     7.0,
     7.0
    ],
-   "geometry": false,
-   "desc": ""
+   "geometry": true,
+   "desc": "Laboratory with a workbench and an operating room"
   },
   "TileSideLibrary1E": {
    "pack": "MoM1ET",
@@ -2170,8 +2170,8 @@
     7.0,
     7.0
    ],
-   "geometry": false,
-   "desc": ""
+   "geometry": true,
+   "desc": "Library with a reading room above and a study below"
   },
   "TileSideMasterBedroom": {
    "pack": "MoM1ET",
@@ -2187,8 +2187,8 @@
     7.0,
     3.5
    ],
-   "geometry": false,
-   "desc": ""
+   "geometry": true,
+   "desc": "Master bedroom with a large bed and dressers"
   },
   "TileSideNursery": {
    "pack": "MoM1ET",
@@ -2204,8 +2204,8 @@
     7.0,
     3.5
    ],
-   "geometry": false,
-   "desc": ""
+   "geometry": true,
+   "desc": "Nursery with toys, a crib and a tiled bathroom"
   },
   "TileSideRootCellar1E": {
    "pack": "MoM1ET",
@@ -2221,8 +2221,8 @@
     7.0,
     7.0
    ],
-   "geometry": false,
-   "desc": ""
+   "geometry": true,
+   "desc": "Root cellar under a stone patio, with an outside hatch"
   },
   "TileSideSecretPassage": {
    "pack": "MoM1ET",
@@ -2237,8 +2237,8 @@
     7.0,
     3.5
    ],
-   "geometry": false,
-   "desc": ""
+   "geometry": true,
+   "desc": "Small room with a narrow secret passage leading east"
   },
   "TileSideStorageShed": {
    "pack": "MoM1ET",
@@ -2255,8 +2255,8 @@
     7.0,
     7.0
    ],
-   "geometry": false,
-   "desc": ""
+   "geometry": true,
+   "desc": "Ruined storage shed in an overgrown lawn"
   },
   "TileSideTowerRoom": {
    "pack": "MoM1ET",
@@ -2273,8 +2273,8 @@
     7.0,
     7.0
    ],
-   "geometry": false,
-   "desc": ""
+   "geometry": true,
+   "desc": "Tower room with a staircase and small chambers"
   },
   "TileSideBaggageCar": {
    "pack": "HJ",

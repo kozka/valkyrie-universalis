@@ -343,8 +343,9 @@ def write_md(cat, path):
     L.append("## Losetas (TileSide)\n")
     L.append("Tamaño en unidades de Valkyrie (1 espacio de MoM ≈ 3,5 unidades) a rotación 0. Aberturas: lado "
              "N/E/S/O, `P`=puerta (centro medido desde el extremo oeste en N/S y desde el norte en E/O), "
-             "`A`=borde abierto (tramo). Datos de geometría de ValkyrieMCP (MIT); `?` = sin geometría "
-             "(1ª edición). Qué hay dibujado en cada cara (zonas y objetos, en español): "
+             "`A`=borde abierto (tramo). Aberturas de ValkyrieMCP (MIT), corregidas y completadas mirando el arte "
+             "de cada cara, también las de 1ª edición (`references/mapa-losetas.md`, «Aberturas»); en blanco, sin "
+             "datos (losetas de packs de la comunidad). Qué hay dibujado en cada cara (zonas y objetos, en español): "
              "`python scripts/losetas.py ver <TileSide>`; buscar caras por lo que tienen: "
              "`python scripts/losetas.py buscar <palabras>`.\n")
     by_pack = defaultdict(list)

@@ -183,6 +183,7 @@ OPTIONS_ADVANCED_TEXT,Des changements dans la façon de jouer. Tout désactivé,
 CONFIRM_PHASE,Demander avant de terminer la phase des investigateurs
 CONFIRM_PHASE_TEXT,Terminer la phase des investigateurs et commencer la phase du Mythe ?
 KEEP_ZOOM,Garder mon zoom quand le scénario déplace la caméra
+CENTRE_FIRST,Privilégier le centre quand le scénario déplace la caméra
 HIDE_CURSOR,Masquer le pointeur de la souris
 LOG_COPIED,Copié
 READ_ALOUD,Lire à voix haute

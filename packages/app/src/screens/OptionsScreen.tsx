@@ -1,7 +1,8 @@
 // Ported from Valkyrie (Apache-2.0), modified: unity/Assets/Scripts/UI/Screens/OptionsScreen.cs
 // Partial: the language (OpenLanguageSelection and SelectLang) and the sound (CreateAudioElements, UpdateMusic,
-// UpdateEffects and PlayTestSound), and the advanced options' camera lock (AdvancedOptionsScreen.cs). Fallback language,
-// resolution and the user folder come later. The drawing is the app's, and so are the languages' names
+// UpdateEffects and PlayTestSound), the fallback language (CreateFallbackLanguageElements, OpenFallbackLangSelection
+// and SelectFallbackLang) and the advanced options' camera lock (AdvancedOptionsScreen.cs). Resolution and the user
+// folder come later. The drawing is the app's, and so are the languages' names
 // (ui/languages.ts), the app's own options (ui/preferences.ts) and the backup (host/backup.ts).
 import { useEffect, useState, type ReactNode } from 'react';
 import { CommonStringKeys, Destroyer, Game, GameStateManager, LocalizationRead, NewLine, ValkyrieDebug, floatToString, floatTryParse } from '@universalis/engine';
@@ -59,6 +60,13 @@ export function openOptions(): void {
 // Valkyrie: OptionsScreen.cs OptionsScreen.OpenLanguageSelection
 const LANGUAGES = 'English,Spanish,French,German,Italian,Portuguese,Polish,Russian,Chinese,Korean,Czech,Japanese,Ukrainian'.split(',').sort();
 
+/** The languages for a drop-down list: each in the language being read, and in its own, in that language's order. */
+function languageChoices(current: string): { value: string; label: string }[] {
+  return LANGUAGES.map((lang) => ({ lang, name: languageName(lang, current), own: languageName(lang, lang) }))
+    .sort((a, b) => a.name.localeCompare(b.name, languageCode(current)))
+    .map(({ lang, name, own }) => ({ value: lang, label: own !== name ? `${name} · ${own}` : name }));
+}
+
 /** Select current language to specified */
 // Valkyrie: OptionsScreen.cs OptionsScreen.SelectLang (exported: a scenario's translation offers its language too)
 export function selectLang(lang: string): void {
@@ -82,6 +90,21 @@ export function selectLang(lang: string): void {
 
   // clear list of local quests to make sure we take the latest changes
   Game.get().questsList.unloadLocalQuests();
+}
+
+/** The language a scenario's text is read in when it is missing in the current one, or '' for none. */
+// Valkyrie: OptionsScreen.cs OptionsScreen.SelectFallbackLang
+export function selectFallbackLang(lang: string): void {
+  const game = Game.get();
+  game.fallbackLang = lang;
+  game.config.data.add('UserConfig', 'fallbackLang', lang);
+  game.config.save();
+
+  // new OptionsScreen() draws it again
+  update();
+
+  // Not in Valkyrie: the scenarios' list keeps the dictionaries it read with the old one, as selectLang
+  game.questsList.unloadLocalQuests();
 }
 
 /** A volume as the options read it from the user's config: 1 when it was never set. */
@@ -139,11 +162,22 @@ export function OptionsScreen() {
           <Choices
             id="language"
             title={val('LANGUAGE')}
-            choices={LANGUAGES.map((lang) => ({ lang, name: languageName(lang, current), own: languageName(lang, lang) }))
-              .sort((a, b) => a.name.localeCompare(b.name, languageCode(current)))
-              .map(({ lang, name, own }) => ({ value: lang, label: own !== name ? `${name} · ${own}` : name }))}
+            choices={languageChoices(current)}
             chosen={current}
             choose={(lang) => selectLang(lang)}
+          />
+
+          {/* Valkyrie: OptionsScreen.cs OptionsScreen.CreateFallbackLanguageElements and OpenFallbackLangSelection ("None"
+              first, then all the languages); here a drop-down list as the language's */}
+          <Choices
+            id="fallback-language"
+            title={val('FALLBACK_LANG')}
+            choices={[
+              { value: '', label: val('NONE') },
+              ...languageChoices(current),
+            ]}
+            chosen={Game.get().fallbackLang ?? ''}
+            choose={(lang) => selectFallbackLang(lang)}
           />
 
           {/* Not in Valkyrie: the size of the app's text (Valkyrie issue 1222) */}
@@ -194,6 +228,7 @@ function Advanced() {
         <PieceSizeChoice />
         <OnOff id="view-lock" title={val('VIEW_LOCK')} on={viewLocked()} choose={setViewLock} />
         <OnOff id="keep-zoom" title={uni('KEEP_ZOOM')} on={switchOn('keepZoom')} choose={(on) => setSwitch('keepZoom', on)} />
+        <OnOff id="centre-first" title={uni('CENTRE_FIRST')} on={switchOn('centreFirst')} choose={(on) => setSwitch('centreFirst', on)} />
         <OnOff id="confirm-phase" title={uni('CONFIRM_PHASE')} on={switchOn('confirmPhase')} choose={(on) => setSwitch('confirmPhase', on)} />
         <OnOff id="hide-cursor" title={uni('HIDE_CURSOR')} on={switchOn('hideCursor')} choose={(on) => setSwitch('hideCursor', on)} />
         <OnOff id="horror-reminder" title={uni('HORROR_REMINDER')} on={switchOn('horrorReminder')} choose={(on) => setSwitch('horrorReminder', on)} />

@@ -31,7 +31,10 @@ de `src/catalogs/data/tile-content.ts` y `feature-vocabulary.ts`, versión 2.6.0
 proyecto ValkyrieMCP (https://github.com/thijs-hakkenberg/ValkyrieMCP). Las traducciones al español
 (campos `*_es` y el vocabulario en español) se han añadido para esta skill; `scripts/losetas.py`,
 `scripts/construir_losetas.py` y los cambios de `scripts/mapa.py` son propios, aunque las fórmulas de
-paso de coordenadas siguen las de ValkyrieMCP (`src/map/layout.ts`). Licencia de ValkyrieMCP:
+paso de coordenadas siguen las de ValkyrieMCP (`src/map/layout.ts`). En diciembre de 2026 se revisaron
+las aberturas de cada cara sobre su arte y se corrigieron 13; las 63 caras de 1ª edición del kit de
+conversión que trae también el fichero se midieron y revisaron así para esta skill, no vienen de
+ValkyrieMCP (`references/mapa-losetas.md`, §2 y §7). Licencia de ValkyrieMCP:
 
 ```
 MIT License

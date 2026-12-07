@@ -268,7 +268,8 @@ Especiales de `remove=` (formato 20+ salvo `#monsters`, `#boardcomponents`, `#sh
 `#monsters` (quita todos los monstruos **sin** disparar `Defeated`), `#boardcomponents` (losetas,
 fichas, puertas y UI), `#tiles`, `#tokens`, `#doors`, `#uicomponents`, `#qitems` (quita del inventario
 los objetos dados por QItem). Quitar un **Spawn** quita todos los monstruos de su tipo sin
-`Defeated`. Quitar un **QItem** lo retira del inventario.
+`Defeated`, pero solo si ese Spawn ya ha salido: el tipo se decide al aparecer. Si el monstruo pudo
+venir de varios Spawn (ramas, eventos al azar), pon todos en `remove=`. Quitar un **QItem** lo retira del inventario.
 
 ### 6.1 Cómo se ejecuta (modelo mental imprescindible)
 
@@ -373,7 +374,7 @@ TokenBuscarEscritorio.button1,{action} Registrar el escritorio
 | Clave | Valores | Notas |
 |---|---|---|
 | `type` | ID de ficha o de monstruo | `TokenSearch`, `TokenExplore`, `TokenInteract`, `TokenSight`, `TokenInvestigators`, `TokenWallInside`, `TokenDoorInside`, `TokenDarkness`, personajes (`TokenWhiteMan`…), monstruos (`MonsterCultist`)… Lista completa en `catalogo.md`. Tipo inexistente → se dibuja como `TokenSearch`. |
-| `rotation` | grados | Gira alrededor de su centro (paredes y puertas: 90 para lados verticales). |
+| `rotation` | grados | Gira alrededor de su centro, en sentido antihorario. Paredes y puertas, según el lado de la puerta: Pared 0 norte, 270 este, 180 sur, 90 oeste; Puerta al revés (`mapa-losetas.md` §3). |
 | `tokensize` | `small` (1×1), `medium` (2×1), `huge` (2×2), `massive` (3×2), `Original`, número | **En minúsculas `tokensize`** (la wiki dice `tokenSize`). `Original` con mayúscula. Vacío = tamaño nativo (1×1 en las fichas estándar). |
 | `customImage` | ruta .png/.jpg | Formato 21. Imagen propia en lugar de `type`. |
 | `clickeffect` | `false` | Formato 21. No se puede pulsar (decoración). |
@@ -456,6 +457,10 @@ UIPrologoTexto.uitext,"<b>Arkham, 1926.</b>\nLa carta llegó sin remitente..."
 - Se dibujan en el orden en que se añaden: fondo primero, luego imagen, luego texto, luego botón.
 - Pulsar una UI ejecuta su evento (con botón Cancelar). Una UI con `display=false` y `event1`
   sirve de "botón invisible" que avanza al pulsarla.
+- **Abajo del todo está la barra de fases** en cuanto hay una loseta (desde el 91,7 % del alto de la
+  pantalla; el nombre de la fase, desde el 94 %): los botones y textos de una UI que salga durante la
+  partida acaban en el 90 % como mucho. Con `vunits=true` y centrada, su borde de abajo es
+  `0.5 + yposition + size/2` (`mecanismos-ui.md` §1). `validar.py` avisa.
 
 ## 10. Spawn
 
@@ -660,8 +665,9 @@ vartests=VarOperation:pistas,>=,3 VarTestsLogicalOperator:AND VarOperation:#roun
 vartests=VarTestsParenthesis:( VarOperation:a,==,1 VarTestsLogicalOperator:OR VarOperation:b,==,1 VarTestsParenthesis:) VarTestsLogicalOperator:AND VarOperation:c,==,0
 ```
 
-Operadores: `==`, `!=`, `>=`, `<=`, `>`, `<`. Se evalúa de izquierda a derecha (sin precedencia
-entre AND y OR: usa paréntesis). Cada `VarOperation` necesita exactamente 3 partes no vacías: una
+Operadores: `==`, `!=`, `>=`, `<=`, `>`, `<`. Se evalúa de izquierda a derecha, **sin precedencia**
+entre AND y OR: `A OR B AND C` es `(A OR B) AND C`, no `A OR (B AND C)`. En cuanto mezcles los dos,
+pon paréntesis alrededor de cada grupo (`validar.py` avisa). Cada `VarOperation` necesita exactamente 3 partes no vacías: una
 mal formada puede bloquear Valkyrie. Tras divisiones compara con `>=`/`<=`, nunca `==` con decimales.
 
 `{var:nombre}` en un texto muestra el valor (las `#` normales también; `#randN` no).
@@ -721,7 +727,7 @@ Se procesa en este orden: búsquedas de diccionario → `{c:}` → `{rnd:hero}` 
 | `{strength}` `{agility}` `{observation}` `{lore}` `{influence}` `{will}` | Iconos de atributo. |
 | `{success}` `{clue}` `{action}` | Iconos de Éxito, Pista y Acción. |
 | `{MAD01}` `{MAD06}` `{MAD09}` `{MAD20}`…`{MAD23}` `{MAD25}`…`{MAD28}` | Icono de producto (no existe `{MAD24}`). |
-| `<b>`, `<i>`, `<color=#RRGGBB>…</color>`, `<size=…>` | Texto enriquecido de Unity. |
+| `<b>`, `<i>`, `<color=#RRGGBB>…</color>`, `<size=…>` | Texto enriquecido de Unity. Colores como `#RRGGBB` o con los nombres de Unity (`red`, `green`, `blue`, `yellow`, `orange`, `purple`, `cyan`, `white`…). Qué color lleva cada cosa: `formato-textos.md`. |
 | `\n` | Salto de línea. |
 
 - Diccionarios que puede buscar un texto: `qst` (el escenario), `ffg` (la importación), `val` (Valkyrie),

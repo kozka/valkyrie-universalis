@@ -96,6 +96,10 @@ describe("the editor's texts", () => {
     expect(problemText({ level: 'wrong', code: 'text-mark-unclosed', where: 'texts English', params: { key: 'EventA.text', dict: 'qst' } })).toBe(
       'EventA.text opens a {qst: lookup that is never closed: Valkyrie stops when it shows the text.',
     );
+    // Rich text tags are said as they are written
+    expect(problemText({ level: 'wrong', code: 'text-tag-crossed', where: 'texts English', params: { key: 'EventA.text', tag: 'b', inner: 'color' } })).toBe(
+      'EventA.text closes </b> before <color>, which was opened inside it: close the inner one first.',
+    );
     // A crash in a component no game reaches yet (Descent): said as not happening today, with how many more like it
     expect(problemText({ level: 'wrong', code: 'add-missing-unreached', where: 'EventA', params: { target: 'TokenX', more: 2 } })).toBe(
       'It adds TokenX, which does not exist: Valkyrie stops when the event runs. Today nothing reaches it, so it does not happen yet. And 2 more like it.',

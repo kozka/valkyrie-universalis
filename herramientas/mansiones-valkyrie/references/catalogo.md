@@ -50,7 +50,7 @@ En `packs=` usa los IDs desglosados del kit de conversión (`MoM1ET`, `CotWM`...
 
 ## Losetas (TileSide)
 
-Tamaño en unidades de Valkyrie (1 espacio de MoM ≈ 3,5 unidades) a rotación 0. Aberturas: lado N/E/S/O, `P`=puerta (centro medido desde el extremo oeste en N/S y desde el norte en E/O), `A`=borde abierto (tramo). Datos de geometría de ValkyrieMCP (MIT); `?` = sin geometría (1ª edición). Qué hay dibujado en cada cara (zonas y objetos, en español): `python scripts/losetas.py ver <TileSide>`; buscar caras por lo que tienen: `python scripts/losetas.py buscar <palabras>`.
+Tamaño en unidades de Valkyrie (1 espacio de MoM ≈ 3,5 unidades) a rotación 0. Aberturas: lado N/E/S/O, `P`=puerta (centro medido desde el extremo oeste en N/S y desde el norte en E/O), `A`=borde abierto (tramo). Aberturas de ValkyrieMCP (MIT), corregidas y completadas mirando el arte de cada cara, también las de 1ª edición (`references/mapa-losetas.md`, «Aberturas»); en blanco, sin datos (losetas de packs de la comunidad). Qué hay dibujado en cada cara (zonas y objetos, en español): `python scripts/losetas.py ver <TileSide>`; buscar caras por lo que tienen: `python scripts/losetas.py buscar <palabras>`.
 
 
 ### Juego base (MAD20) (`MoMBase`)
@@ -89,7 +89,7 @@ Tamaño en unidades de Valkyrie (1 espacio de MoM ≈ 3,5 unidades) a rotación 
 | `TileSideLobby` | Lobby | 7×7 | inside medium | ToolShed | N:P3.51 E:P1.75,P5.25 S:P1.75,P5.25 W:P1.75,P5.25 | Grand lobby with red walls, checkered floor, and chandelier |
 | `TileSideLounge` | Lounge | 7×7 | inside medium | Pier | E:P1.75 S:P5.25 | Elegant lounge with sofas, armchairs, and herringbone parquet floors |
 | `TileSideOffice` | Office | 7×3.5 | inside small | HouseBoat | N:P5.24 W:P1.74 | Cluttered office with desk, chair, stairs, and filing cabinets |
-| `TileSideParkPond` | Park Pond | 7×7 | outside medium water | Attic | N:A0-7 E:A0-7 S:A0-7 W:A0-3.23,A3.64-7 | Dark park pond surrounded by grass, trees, and a gravel path |
+| `TileSideParkPond` | Park Pond | 7×7 | outside medium water | Attic | N:A0-7 E:A0-7 S:A0-7 W:A0-7 | Dark park pond surrounded by grass, trees, and a gravel path |
 | `TileSidePier` | Pier | 7×7 | inside outside medium dock water | Lounge | N:A0-7 E:A0-7 S:A0-7 W:A0-7 | Wooden pier shed with green tiled dock area and water access |
 | `TileSideRentalDock` | Rental Dock | 7×3.5 | inside outside small dock | Study | N:A0-7 E:A0-3.5 S:A0-7 W:A0-3.5 | Boat rental dock with shack, rowboats, and rope pilings |
 | `TileSideRootCellar` | Root Cellar | 7×7 | inside outside medium | InteriorHall | N:P1.75 E:A3.72-7 S:A0-7 W:P1.75,A3.72-7 | Root cellar with barrels, shelves, and stairs leading to grassy yard |
@@ -111,7 +111,7 @@ Tamaño en unidades de Valkyrie (1 espacio de MoM ≈ 3,5 unidades) a rotación 
 | ID | EN | Tamaño | Rasgos | Reverso | Aberturas | Descripción |
 |---|---|---|---|---|---|---|
 | `TileSideAtticStorage` | Attic Storage | 7×3.5 | inside small | LibraryMAD23 | S:P5.25 | Cluttered attic storage room with crates and old equipment |
-| `TileSideBalcony` | Balcony | 7×3.5 | outside small | BasementStorage | N:P5.25 E:A0.22-3.5 S:A0-7 W:A0.22-3.5 | Outdoor balcony with ornate circular tile pattern and railing |
+| `TileSideBalcony` | Balcony | 7×3.5 | outside small | BasementStorage | N:P5.25 | Outdoor balcony with ornate circular tile pattern and railing |
 | `TileSideBasementStorage` | Basement Storage | 7×3.5 | inside small | Balcony | N:P1.75 S:P1.75 | Dark basement filled with crates, barrels, and old junk |
 | `TileSideBedroom` | Bedroom | 7×3.5 | inside small bedroom storage | Kitchen | S:P5.25 | Small bedroom with bed, round rug, and frosted window |
 | `TileSideDiningRoomMAD23` | Dining Room | 7×3.5 | inside small | HallCorner | N:P5.25 S:P1.76 W:P1.75 | Formal dining room with large round table and herringbone floor |
@@ -127,93 +127,93 @@ Tamaño en unidades de Valkyrie (1 espacio de MoM ≈ 3,5 unidades) a rotación 
 
 | ID | EN | Tamaño | Rasgos | Reverso | Aberturas | Descripción |
 |---|---|---|---|---|---|---|
-| `TileSideAbandonedShack` | Abandoned Shack | 7×7 | inside outside medium | HillTop |  |  |
-| `TileSideBarn` | Barn | 10.5×7 | inside outside big | CoveredBridge |  |  |
+| `TileSideAbandonedShack` | Abandoned Shack | 7×7 | inside outside medium | HillTop | N:A0-7 E:A0-7 S:A0-7 W:A0-7 | Abandoned wooden shack among autumn trees |
+| `TileSideBarn` | Barn | 10.5×7 | inside outside big | CoveredBridge | N:A0-10.5 E:A0-7 S:A0-10.5 W:A0-7 | Barn with a stove, hay bales and stalls |
 | `TileSideCampsite` | Campsite (también en PotS) | 7×3.5 | outside small | Scarecrow | N:A0-7 E:A0-3.5 S:A0-7 W:A0-3.5 | Rocky campsite with boulders, mushrooms, and scattered supplies |
-| `TileSideCaveBend` | Cave Bend | 7×3.5 | inside small cave | OldOak |  |  |
-| `TileSideCaveEntrance` | Cave Entrance | 7×3.5 | outside small | PigPen |  |  |
-| `TileSideCoveredBridge` | Covered Bridge | 10.5×7 | inside outside big river | Barn |  |  |
-| `TileSideHillTop` | Hilltop | 7×7 | outside medium | AbandonedShack |  |  |
-| `TileSideMarshland` | Marshland | 7×7 | outside medium river water | RitualSite |  |  |
-| `TileSideOldForest` | Old Forest | 10.5×7 | outside big | Waterwheel |  |  |
-| `TileSideOldOak` | Old Oak | 7×3.5 | outside small | CaveBend |  |  |
-| `TileSideOldWell` | Old Well | 7×3.5 | outside small | RiverBend |  |  |
-| `TileSideOuthouse` | Outhouse | 7×3.5 | inside outside small | RiverRapids |  |  |
-| `TileSidePigPen` | Pigpen | 7×3.5 | outside small | CaveEntrance |  |  |
-| `TileSidePond` | Pond | 7×7 | outside medium river water | TortureChamber |  |  |
-| `TileSideRitualSite` | Ritual Site | 7×7 | outside medium | Marshland |  |  |
-| `TileSideRiverBend` | River Bend 1 | 7×3.5 | outside small river | OldWell |  |  |
-| `TileSideRiverRapids` | River Rapids 1 | 7×3.5 | outside small river | Outhouse |  |  |
-| `TileSideRottedPorch` | Rotted Porch | 7×3.5 | inside outside small | SpruceGrove |  |  |
-| `TileSideScarecrow` | Scarecrow | 7×3.5 | outside small | Campsite |  |  |
-| `TileSideSpruceGrove` | Spruce Grove | 7×3.5 | outside small | RottedPorch |  |  |
-| `TileSideTortureChamber` | Torture Chamber | 7×7 | inside medium cave | Pond |  |  |
-| `TileSideWaterwheel` | Waterwheel | 10.5×7 | inside outside big river | OldForest |  |  |
+| `TileSideCaveBend` | Cave Bend | 7×3.5 | inside small cave | OldOak | E:A0.88-2.58 S:A0.9-2.6 | Cave passage bending from east to south |
+| `TileSideCaveEntrance` | Cave Entrance | 7×3.5 | outside small | PigPen | N:A0-6.8 E:P1.75 S:A0-6.9 W:A0-3.5 | Woods leading to a mine entrance in the rocks |
+| `TileSideCoveredBridge` | Covered Bridge | 10.5×7 | inside outside big river | Barn | N:A0-10.5 E:A0-7 S:A0-10.5 W:A0-7 | Covered bridge over a river |
+| `TileSideHillTop` | Hilltop | 7×7 | outside medium | AbandonedShack | N:A0-7 E:A0-7 S:A0-7 W:A0-7 | Hilltop clearing ringed by trees |
+| `TileSideMarshland` | Marshland | 7×7 | outside medium river water | RitualSite | N:A0-7 E:A0-7 S:A0-7 W:A0-7 | Marsh with winding channels of water |
+| `TileSideOldForest` | Old Forest | 10.5×7 | outside big | Waterwheel | N:A0-10.5 E:A0-7 S:A0-10.5 W:A0-7 | Dense old forest with crossing paths |
+| `TileSideOldOak` | Old Oak | 7×3.5 | outside small | CaveBend | N:A0-7 E:A0-3.5 S:A0-7 W:A0-3.5 | Huge gnarled oak among bushes |
+| `TileSideOldWell` | Old Well | 7×3.5 | outside small | RiverBend | N:A0-7 E:A0-3.5 S:A0-7 W:A0-3.5 | Field with an old stone well |
+| `TileSideOuthouse` | Outhouse | 7×3.5 | inside outside small | RiverRapids | N:A0-7 E:A0-3.5 S:A0-7 W:A0-3.5 | Wooden outhouse among trees |
+| `TileSidePigPen` | Pigpen | 7×3.5 | outside small | CaveEntrance | N:A0-7 E:A0-3.5 S:A0-7 W:A0-3.5 | Muddy pig pen with a log fence and a trough |
+| `TileSidePond` | Pond | 7×7 | outside medium river water | TortureChamber | N:A0-7 E:A0-7 S:A0-7 W:A0-7 | Large pond with a muddy shore |
+| `TileSideRitualSite` | Ritual Site | 7×7 | outside medium | Marshland | N:A0-7 E:A0-7 S:A0-7 W:A0-7 | Stone circle around an altar slab in the woods |
+| `TileSideRiverBend` | River Bend 1 | 7×3.5 | outside small river | OldWell | N:A0-7 E:A0-3.5 S:A0-7 W:A0-3.5 | River bend through the woods |
+| `TileSideRiverRapids` | River Rapids 1 | 7×3.5 | outside small river | Outhouse | N:A0-7 E:A0-3.5 S:A0-7 W:A0-3.5 | River rapids with rocks |
+| `TileSideRottedPorch` | Rotted Porch | 7×3.5 | inside outside small | SpruceGrove | N:A0-7 E:A0-3.27 S:P1.79 W:A0-3.21 | Rotted wooden porch with a rocking chair |
+| `TileSideScarecrow` | Scarecrow | 7×3.5 | outside small | Campsite | N:A0-7 E:A0-3.5 S:A0-7 W:A0-3.5 | Field of dry stalks with a fallen scarecrow |
+| `TileSideSpruceGrove` | Spruce Grove | 7×3.5 | outside small | RottedPorch | N:A0-7 E:A0-3.5 S:A0-7 W:A0-3.5 | Grove of spruce trees |
+| `TileSideTortureChamber` | Torture Chamber | 7×7 | inside medium cave | Pond | N:A0.33-3.27 S:A0.33-3.27 | Cave passage beside a torture chamber with a rack |
+| `TileSideWaterwheel` | Waterwheel | 10.5×7 | inside outside big river | OldForest | N:A0-10.5 E:A0-7 S:A0-10.5 W:A0-7 | Sawmill with a waterwheel on the river |
 
 ### Forbidden Alchemy: losetas (`FAT`)
 
 | ID | EN | Tamaño | Rasgos | Reverso | Aberturas | Descripción |
 |---|---|---|---|---|---|---|
-| `TileSideCave3` | Cave 3 | 7×3.5 | inside small cave | OfficeFA |  |  |
-| `TileSideGeneratorRoom` | Generator Room | 7×7 | inside medium | OperatingTheater |  |  |
-| `TileSideGraveyard2` | Graveyard 2 | 7×3.5 | outside small | Hallway5 |  |  |
-| `TileSideGreenhouse` | Greenhouse | 7×7 | inside outside medium | HiddenLaboratory |  |  |
-| `TileSideHallway5` | Hallway 5 | 7×3.5 | inside small hallway | Graveyard2 |  |  |
-| `TileSideHiddenLaboratory` | Hidden Laboratory | 7×7 | inside medium | Greenhouse |  |  |
-| `TileSideMedicalStorage` | Medical Storage | 7×3.5 | inside small storage | ObservationRoom |  |  |
-| `TileSideMorgue` | Morgue | 7×7 | inside medium | Rooftop |  |  |
-| `TileSideObservationRoom` | Observation Room | 7×3.5 | inside small | MedicalStorage |  |  |
-| `TileSideOfficeFA` | Office | 7×3.5 | inside small | Cave3 |  |  |
-| `TileSideOperatingTheater` | Operating Theater | 7×7 | inside medium | GeneratorRoom |  |  |
-| `TileSideRooftop` | Rooftop | 7×7 | outside medium | Morgue |  |  |
+| `TileSideCave3` | Cave 3 | 7×3.5 | inside small cave | OfficeFA | N:P5.26 E:A0.9-2.61 S:P1.72 W:A0.88-2.6 | Cave passage with a stream and two wooden doors |
+| `TileSideGeneratorRoom` | Generator Room | 7×7 | inside medium | OperatingTheater | N:P1.75 S:P5.25 | Generator room with a big electric dynamo |
+| `TileSideGraveyard2` | Graveyard 2 | 7×3.5 | outside small | Hallway5 | N:A0-7 E:A0-3.5 S:A0-7 W:A0-3.5 | Graveyard with an open grave and a mound of dirt |
+| `TileSideGreenhouse` | Greenhouse | 7×7 | inside outside medium | HiddenLaboratory | N:A0-7 E:A0-7 S:A0-7 W:A0-7 | Glass greenhouse with plant beds in a lawn |
+| `TileSideHallway5` | Hallway 5 | 7×3.5 | inside small hallway | Graveyard2 | N:A0.38-3.08,P5.25 E:A0.38-3.08 | Hallway with a blue rug, turning north |
+| `TileSideHiddenLaboratory` | Hidden Laboratory | 7×7 | inside medium | Greenhouse | N:P5.25 W:P1.75 | Hidden laboratory with machines and a surgery chair |
+| `TileSideMedicalStorage` | Medical Storage | 7×3.5 | inside small storage | ObservationRoom | E:P1.75 S:P5.25 | Medical storage with shelves of jars and supplies |
+| `TileSideMorgue` | Morgue | 7×7 | inside medium | Rooftop | N:P1.75 E:P5.25 W:P5.25 | Morgue with slabs, a body and a side room |
+| `TileSideObservationRoom` | Observation Room | 7×3.5 | inside small | MedicalStorage | N:P1.73 S:P1.73 | Observation room next to a tiled examination room |
+| `TileSideOfficeFA` | Office | 7×3.5 | inside small | Cave3 | N:P1.75 E:P1.75 | Office with a desk, an armchair and a rug |
+| `TileSideOperatingTheater` | Operating Theater | 7×7 | inside medium | GeneratorRoom | N:P1.74 S:P5.27 | Operating theater with benches around a central table |
+| `TileSideRooftop` | Rooftop | 7×7 | outside medium | Morgue | N:A0-7 E:A0-6.79 S:P5.25 W:A0-6.79 | Flat rooftop with an iron railing and sloped roof edges |
 
 ### 1ª ed. base: losetas (`MoM1ET`)
 
 | ID | EN | Tamaño | Rasgos | Reverso | Aberturas | Descripción |
 |---|---|---|---|---|---|---|
-| `TileSideAtticLoft` | Attic Loft | 7×7 | inside medium stairs | Chapel |  |  |
-| `TileSideBasementLanding` | Basement Landing | 7×7 | inside medium storage basement stairs | TowerRoom |  |  |
-| `TileSideCave1` | Cave 1 | 7×3.5 | inside small cave | Hallway4 |  |  |
-| `TileSideCave2` | Cave 2 | 7×3.5 | inside small cave | Hallway3 |  |  |
-| `TileSideCeremonyRoom` | Ceremony Room | 7×3.5 | inside small | Nursery |  |  |
-| `TileSideChapel` | Chapel | 7×7 | inside medium | AtticLoft |  |  |
-| `TileSideChasm` | Chasm | 7×3.5 | inside small cave | Hallway2 |  |  |
-| `TileSideCornerHallway` | Corner Hallway 1 | 7×7 | inside medium hallway bathroom | RootCellar1E |  |  |
-| `TileSideCrypt` | Crypt | 7×3.5 | inside small cave | Hallway1 |  |  |
-| `TileSideDiningRoom1E` | Dining Room | 7×7 | inside medium storage kitchen | Graveyard |  |  |
-| `TileSideFoyer` | Foyer | 10.5×7 | inside big stairs | FrontYard |  |  |
-| `TileSideFrontPorch` | Front Porch | 7×7 | inside outside medium | Laboratory |  |  |
-| `TileSideFrontYard` | Front Yard | 10.5×7 | inside outside big | Foyer |  |  |
-| `TileSideFurnaceRoom` | Furnace Room | 7×3.5 | inside small | MasterBedroom |  |  |
-| `TileSideGallery` | Gallery | 7×7 | inside medium | StorageShed |  |  |
-| `TileSideGarden` | Garden | 7×7 | inside outside medium | Library1E |  |  |
-| `TileSideGraveyard` | Graveyard | 7×7 | outside medium | DiningRoom1E |  |  |
-| `TileSideGuestBedroom` | Guest Bedroom | 7×3.5 | inside small bedroom storage | SecretPassage |  |  |
-| `TileSideHallway1` | Hallway 1 | 7×3.5 | inside small hallway | Crypt |  |  |
-| `TileSideHallway2` | Hallway 2 | 7×3.5 | inside small hallway | Chasm |  |  |
-| `TileSideHallway3` | Hallway 3 | 7×3.5 | inside small hallway | Cave2 |  |  |
-| `TileSideHallway4` | Hallway 4 | 7×3.5 | inside small hallway | Cave1 |  |  |
-| `TileSideLaboratory` | Laboratory | 7×7 | inside medium | FrontPorch |  |  |
-| `TileSideLibrary1E` | Library | 7×7 | inside medium | Garden |  |  |
-| `TileSideMasterBedroom` | Master Bedroom | 7×3.5 | inside small bedroom | FurnaceRoom |  |  |
-| `TileSideNursery` | Nursery | 7×3.5 | inside small bathroom | CeremonyRoom |  |  |
-| `TileSideRootCellar1E` | Root Cellar | 7×7 | inside outside medium | CornerHallway |  |  |
-| `TileSideSecretPassage` | Secret Passage | 7×3.5 | inside small | GuestBedroom |  |  |
-| `TileSideStorageShed` | Storage Shed | 7×7 | inside outside medium storage | Gallery |  |  |
-| `TileSideTowerRoom` | Tower Room | 7×7 | inside medium stairs storage | BasementLanding |  |  |
+| `TileSideAtticLoft` | Attic Loft | 7×7 | inside medium stairs | Chapel | N:P5.25 E:P5.25 | Attic loft with beams, crates and a stairwell in the corner |
+| `TileSideBasementLanding` | Basement Landing | 7×7 | inside medium storage basement stairs | TowerRoom | E:P1.75 S:P5.25 W:P1.75 | Basement landing with a stair room and a pantry off the cellar |
+| `TileSideCave1` | Cave 1 | 7×3.5 | inside small cave | Hallway4 | N:P1.75 E:A0.86-2.61 S:P1.75 W:A0.86-2.61 | Cave passage with wooden doors on both long walls |
+| `TileSideCave2` | Cave 2 | 7×3.5 | inside small cave | Hallway3 | N:P1.75 E:P1.75 W:A0.82-2.58 | Cave passage ending in a wooden door, open to the west |
+| `TileSideCeremonyRoom` | Ceremony Room | 7×3.5 | inside small | Nursery | E:P1.75 S:P1.75 W:P1.75 | Ritual chamber with a stone altar ringed by candles |
+| `TileSideChapel` | Chapel | 7×7 | inside medium | AtticLoft | N:P5.25 E:P1.75 S:P1.75 | Chapel with pews, an altar and stained-glass windows |
+| `TileSideChasm` | Chasm | 7×3.5 | inside small cave | Hallway2 | E:A0.87-2.62 W:P1.76 | Cavern crossed by a plank bridge over a dark chasm |
+| `TileSideCornerHallway` | Corner Hallway 1 | 7×7 | inside medium hallway bathroom | RootCellar1E | S:A3.92-6.6 W:A0.42-3.1 | Angled hallway with a bathroom in the corner |
+| `TileSideCrypt` | Crypt | 7×3.5 | inside small cave | Hallway1 | E:A0.88-2.62 W:A0.89-2.63 | Stone crypt with open coffins and skull carvings |
+| `TileSideDiningRoom1E` | Dining Room | 7×7 | inside medium storage kitchen | Graveyard | E:P1.75 W:P1.75 | Dining room with a kitchen and a storeroom behind it |
+| `TileSideFoyer` | Foyer | 10.5×7 | inside big stairs | FrontYard | N:P1.75,P8.75 E:P1.75 S:P5.25 W:P5.25 | Grand foyer with twin staircases and a checkered floor |
+| `TileSideFrontPorch` | Front Porch | 7×7 | inside outside medium | Laboratory | N:A0.9-7 E:A0-7 S:A3.53-7 W:P1.75 | Wooden front porch with a bench, beside the front lawn |
+| `TileSideFrontYard` | Front Yard | 10.5×7 | inside outside big | Foyer | N:P1.73,A3.42-10.5 E:A0-7 S:A0-10.5 W:A3.51-7 | Front lawn with a dirt path and the corner of the porch |
+| `TileSideFurnaceRoom` | Furnace Room | 7×3.5 | inside small | MasterBedroom | N:P1.75 E:P1.75 W:P1.75 | Basement furnace room with a boiler and a coal bin |
+| `TileSideGallery` | Gallery | 7×7 | inside medium | StorageShed | E:P1.75 S:P1.75 | Gallery with armchairs, a round rug and a closet |
+| `TileSideGarden` | Garden | 7×7 | inside outside medium | Library1E | N:A3.49-7 E:A0-7 S:A0-7 W:P1.76,A3.5-7 | Garden with flower beds and a stone path next to a small room |
+| `TileSideGraveyard` | Graveyard | 7×7 | outside medium | DiningRoom1E | N:A0-7 E:A0-7 S:A0-7 W:A0-7 | Graveyard with headstones around a fenced tomb |
+| `TileSideGuestBedroom` | Guest Bedroom | 7×3.5 | inside small bedroom storage | SecretPassage | S:P1.75 | Guest bedroom with a sitting room next door |
+| `TileSideHallway1` | Hallway 1 | 7×3.5 | inside small hallway | Crypt | N:P5.24 E:A0.42-3.09 S:P1.76 W:A0.42-3.09 | Hallway with a rug, a side table and chairs |
+| `TileSideHallway2` | Hallway 2 | 7×3.5 | inside small hallway | Chasm | N:P1.75 E:P1.76 S:P5.25 W:A0.42-3.09 | Hallway ending in a door, with a red rug |
+| `TileSideHallway3` | Hallway 3 | 7×3.5 | inside small hallway | Cave2 | N:P5.25 E:A0.42-3.09 W:P1.76 | Hallway with a rug, chairs and a dresser |
+| `TileSideHallway4` | Hallway 4 | 7×3.5 | inside small hallway | Cave1 | N:P1.75 E:A0.42-3.09 S:P5.25 W:A0.42-3.09 | Hallway with a blue rug, open at both ends |
+| `TileSideLaboratory` | Laboratory | 7×7 | inside medium | FrontPorch | S:P5.25 W:P1.76 | Laboratory with a workbench and an operating room |
+| `TileSideLibrary1E` | Library | 7×7 | inside medium | Garden | N:P5.25 S:P5.25 | Library with a reading room above and a study below |
+| `TileSideMasterBedroom` | Master Bedroom | 7×3.5 | inside small bedroom | FurnaceRoom | N:P5.25 E:P1.76 S:P1.76 W:P1.76 | Master bedroom with a large bed and dressers |
+| `TileSideNursery` | Nursery | 7×3.5 | inside small bathroom | CeremonyRoom | N:P5.25 S:P5.25 W:P1.75 | Nursery with toys, a crib and a tiled bathroom |
+| `TileSideRootCellar1E` | Root Cellar | 7×7 | inside outside medium | CornerHallway | N:A0-7 E:A0-7 S:P1.75,A3.72-7 W:A0-3.29 | Root cellar under a stone patio, with an outside hatch |
+| `TileSideSecretPassage` | Secret Passage | 7×3.5 | inside small | GuestBedroom | N:P1.76 E:P1.76 S:P1.76 | Small room with a narrow secret passage leading east |
+| `TileSideStorageShed` | Storage Shed | 7×7 | inside outside medium storage | Gallery | N:A0-7 E:A0-7 S:A0-7 W:A0-7 | Ruined storage shed in an overgrown lawn |
+| `TileSideTowerRoom` | Tower Room | 7×7 | inside medium stairs storage | BasementLanding | S:P5.25 | Tower room with a staircase and small chambers |
 
 ### Horrific Journeys (MAD27) (`HJ`)
 
 | ID | EN | Tamaño | Rasgos | Reverso | Aberturas | Descripción |
 |---|---|---|---|---|---|---|
 | `TileSideBaggageCar` | Baggage Car | 7×3.5 | inside train ship storage small | LifeBoat | N:P5.26 E:P1.75 W:P1.75 | Train baggage car packed with crates and luggage |
-| `TileSideBridge` | Bridge | 7×3.5 | inside ship small | SleeperCar | N:A3.88-6.69 E:A0.41-3.09 S:A3.88-6.69 W:P1.75 | Ship bridge with helm station and skylights on starboard side |
+| `TileSideBridge` | Bridge | 7×3.5 | inside ship small | SleeperCar | W:P1.75 | Ship bridge with helm station and skylights on starboard side |
 | `TileSideCabin1` | Cabin 1 | 7×3.5 | inside train ship small | LoungeCar | S:P1.75,P5.25 | Two small passenger cabins with herringbone parquet flooring |
 | `TileSideCabin3` | Cabin 3 | 7×3.5 | inside train ship small | PassengerCar2 | S:P1.75,P5.25 | Two cabins with ornate rug and washtub on wooden floor |
 | `TileSideCarboose` | Caboose | 7×3.5 | inside outside train storage small | ShipDeck4 | N:A0-2.57 E:P1.78 S:A0-2.68 W:A0-3.5 | Train caboose with corrugated exterior section and stored equipment |
 | `TileSideChartRoom` | Chart Room | 7×3.5 | inside train ship small | DiningCar1 | N:P5.26 S:P5.26 | Navigation chart room with large map table and bookshelf |
 | `TileSideCrewBedroom` | Crew Bedroom | 7×3.5 | inside train ship small | Tracks | E:P1.75 | Crew sleeping quarters with three hammock bunks and pipes |
-| `TileSideDiningCar1` | Dining Car 1 | 7×3.5 | inside train ship small | ChartRoom | N:A0.9-6.06 E:A0.21-3.29 S:A0.9-6.06 W:P1.75 | Elegant dining car with six white-clothed tables and red seats |
+| `TileSideDiningCar1` | Dining Car 1 | 7×3.5 | inside train ship small | ChartRoom | E:A0.21-3.29 W:P1.75 | Elegant dining car with six white-clothed tables and red seats |
 | `TileSideDiningCar2` | Dining Car 2 | 7×3.5 | inside train ship kitchen small | ShipDeck6 | N:P1.75 E:P1.75 W:A0-3.5 | Dining car kitchen with checkered tile floor and cooking station |
 | `TileSideDiningRoomMAD27` | Dining Room | 7×7 | inside ship medium | Pool | N:P1.75 E:P1.75 S:P1.75 | Grand ship dining room with four round tables on herringbone floor |
 | `TileSideEngine` | Engine | 7×3.5 | inside outside train small | ShipDeck3 | N:A1.76-7 E:A0-3.5 S:A1.82-7 W:P1.75 | Train engine with large boiler and open cab with controls |
@@ -224,7 +224,7 @@ Tamaño en unidades de Valkyrie (1 espacio de MoM ≈ 3,5 unidades) a rotación 
 | `TileSideLoungeCar` | Lounge Car | 7×3.5 | inside train ship small | Cabin1 | E:P1.75 W:P1.75 | Ornate lounge car with cushioned seating and decorative carpet |
 | `TileSideMedicalOffice` | Medical Office | 7×3.5 | inside storage small | ObservationCar | N:P1.75 W:P1.75 | Medical office with tiled floor, exam table, and cabinets |
 | `TileSideObservationCar` | Observation Car | 7×3.5 | outside train small | MedicalOffice | N:A0-7 E:A0-3.5 S:A0-7 W:A0-3.5 | Open observation car with wooden bench and railing at rear of train |
-| `TileSidePassengerCar1` | Passenger Car 1 | 7×3.5 | inside train ship small | Spa | N:A4.18-6.23 E:A0.4-3.09 S:A0.71-2.76 W:P1.75 | Luxurious dining car with long table and red oriental rug |
+| `TileSidePassengerCar1` | Passenger Car 1 | 7×3.5 | inside train ship small | Spa | E:A0.4-3.09 W:P1.75 | Luxurious dining car with long table and red oriental rug |
 | `TileSidePassengerCar2` | Passenger Car 2 | 7×3.5 | inside train ship small | Cabin3 | N:P1.84 E:P1.76 W:P1.75 | Passenger sleeper car with bunk compartments and red carpet aisle |
 | `TileSidePool` | Pool | 7×7 | inside bathroom medium | DiningRoomMAD27 | N:P5.25 E:P1.75 W:P5.25 | Indoor swimming pool room with tiled walls and ladder |
 | `TileSideProw` | Prow | 7×7 | outside ship medium | ViewingRoom2 | N:A0-7 E:A0-7 S:A0-7 W:A0-7 | Ship prow deck with raised platform and railing over water |
@@ -239,9 +239,9 @@ Tamaño en unidades de Valkyrie (1 espacio de MoM ≈ 3,5 unidades) a rotación 
 | `TileSideStation` | Station | 7×7 | inside outside train ship dock medium | EngineRoom | N:P1.75 E:A3.77-7 S:A0-7 W:A3.72-7 | Train station interior with ticket counter, benches, and cargo area |
 | `TileSideStorageHold` | Storage Hold | 7×3.5 | inside storage train ship small | FreightCar2 | N:P1.75 E:P1.75 | Cluttered ship storage hold packed with crates and luggage |
 | `TileSideTracks` | Tracks | 7×3.5 | outside train small | CrewBedroom | N:A0-7 E:A0-3.5 S:A0-7 W:A0-3.5 | Outdoor railroad tracks on gravel bed between platforms |
-| `TileSideViewingRoom1` | Viewing Room 1 | 7×3.5 | inside ship small | ShipDeck1 | N:A0.22-1.83,A2.43-4.06,A4.72-6.32 E:A1.05-2.67 S:A0-6.82 W:A0.21-3.5 | Ship viewing room with cushioned seats and windows along walls |
-| `TileSideViewingRoom2` | Viewing Room 2 | 7×7 | inside ship medium | Prow | N:A0.22-1.8,A2.73-4.32,A5.2-6.77 E:A0.21-7 S:A0-7 W:A0.21-7 | Large ornate viewing room with velvet chairs and globe decorations |
-| `TileSideViewingRoom3` | Viewing Room 3 | 7×3.5 | inside ship small | ShipDeck2 | N:A0.71-2.3,A2.95-4.55,A5.15-6.77 E:A0.22-3.5 S:A0.21-7 W:A1.05-2.67 | Sunlit ship viewing room with wooden crates and bench seating |
+| `TileSideViewingRoom1` | Viewing Room 1 | 7×3.5 | inside ship small | ShipDeck1 | S:A0-6.82 W:A0.21-3.5 | Ship viewing room with cushioned seats and windows along walls |
+| `TileSideViewingRoom2` | Viewing Room 2 | 7×7 | inside ship medium | Prow | E:A0.21-7 S:A0-7 W:A0.21-7 | Large ornate viewing room with velvet chairs and globe decorations |
+| `TileSideViewingRoom3` | Viewing Room 3 | 7×3.5 | inside ship small | ShipDeck2 | E:A0.22-3.5 S:A0.21-7 | Sunlit ship viewing room with wooden crates and bench seating |
 
 ### Path of the Serpent (MAD28) (`PotS`)
 
@@ -253,9 +253,9 @@ Tamaño en unidades de Valkyrie (1 espacio de MoM ≈ 3,5 unidades) a rotación 
 | `TileSideVerdantChamber` | Verdant Chamber | 7×3.5 | inside small temple | Clearing1 | E:P1.75 S:P1.75 | Overgrown chamber with lush vegetation and mossy stone floor |
 | `TileSidePit` | Pit | 7×7 | inside medium temple | Clearing2 | N:P1.75 S:P1.75 W:P1.75 | Half-collapsed chamber with deep rocky pit and carved walls |
 | `TileSideTunnel` | Tunnel | 7×3.5 | inside small cave | Ravine | E:P1.75 W:P1.75 | Narrow rocky cave tunnel with rough uneven stone walls |
-| `TileSideRopeBridge` | Rope Bridge | 7×7 | outside medium | MosaicChamber | N:A0-3.6,A4.07-7 E:A0-7 S:A0-7 W:A0-7 | Wooden rope bridge spanning a rocky gorge between cliff edges |
+| `TileSideRopeBridge` | Rope Bridge | 7×7 | outside medium | MosaicChamber | N:A0-7 E:A0-7 S:A0-7 W:A0-7 | Wooden rope bridge spanning a rocky gorge between cliff edges |
 | `TileSideHollowGrove` | Hollow Grove | 7×3.5 | outside small | SunlitChamber | N:A0-7 E:A0-3.5 S:A0-7 W:A0-3.5 | Forest clearing with three large hollow tree trunk pools |
-| `TileSideCrumblingPlaza` | Crumbling Plaza | 7×7 | outside medium | PoolChamber | N:A0-4.48,P5.12,P6.38 E:A0-7 S:A0-7 W:A0-7 | Overgrown circular stone plaza with crumbling mosaic pattern |
+| `TileSideCrumblingPlaza` | Crumbling Plaza | 7×7 | outside medium | PoolChamber | N:A0-7 E:A0-7 S:A0-7 W:A0-7 | Overgrown circular stone plaza with crumbling mosaic pattern |
 | `TileSideShrine` | Shrine | 7×3.5 | outside small | HallChamber1 | N:A0-7 E:A0-3.5 S:A0-7 W:A0-3.5 | Jungle clearing with ancient carved stone shrine disc |
 | `TileSideJungleRuins1` | Jungle Ruins 1 | 7×3.5 | outside small | BedChamber | N:A0-7 E:A0-3.5 S:A0-7 W:A0-3.5 | Jungle path winding through crumbled stone building ruins |
 | `TileSideJungleRuins2` | Jungle Ruins 2 | 7×3.5 | outside small | StorageChamber | N:A0-7 E:A0-3.5 S:A0-7 W:A0-3.5 | Dense jungle with scattered broken stone walls and carvings |
@@ -265,13 +265,13 @@ Tamaño en unidades de Valkyrie (1 espacio de MoM ≈ 3,5 unidades) a rotación 
 | `TileSideRiverEdge` | River Edge | 7×7 | outside medium river | ThroneChamber | N:A0-7 E:A0-7 S:A0-7 W:A0-7 | River corner with wooden bridge crossing to forested clearing |
 | `TileSideClearing1` | Clearing 1 | 7×3.5 | outside small | VerdantChamber | N:A0-7 E:A0-3.5 S:A0-7 W:A0-3.5 | Forest clearing with winding path and fallen autumn leaves |
 | `TileSideClearing2` | Abandoned Hut | 7×7 | outside medium | Pit | N:A0-7 E:A0-7 S:A0-7 W:A0-7 | Circular stone ruins in an overgrown forest clearing with debris |
-| `TileSideTempleStairs` | Temple Stairs | 7×7 | outside medium | CrackedChamber | N:A0-7 E:A0-7 S:A0-7 W:A0-4.87,P5.72,P6.78 | Broad stone staircase leading up to walled temple entrance |
+| `TileSideTempleStairs` | Temple Stairs | 7×7 | outside medium | CrackedChamber | N:A0-7 E:A0-7 S:A0-7 W:A0-7 | Broad stone staircase leading up to walled temple entrance |
 | `TileSideThroneChamber` | Throne Chamber | 7×7 | inside medium temple | RiverEdge | N:P1.75 E:P1.75 W:P1.75 | Grand throne chamber with ornate floor patterns and two south doors |
 | `TileSideOvergrownPath` | Overgrown Path | 7×3.5 | outside small | BurialChamber | N:A0-7 E:A0-3.5 S:A0-7 W:A0-3.5 | Dirt path winding through dense overgrown autumn foliage |
 | `TileSideAltarChamber` | Altar Chamber | 7×3.5 | inside small | River1 | S:P1.75 | Stone altar chamber with carved relief, rubble, and west door |
 | `TileSideSunlitChamber` | Sunlit Chamber | 7×3.5 | inside small temple | HollowGrove | E:P1.75 S:P1.75 | Stone chamber with glowing orbs and arcane floor circles |
-| `TileSideRuinedHut` | Ruined Hut | 7×7 | outside medium | StatueChamber | N:A3.53-7 E:A0-7 S:P1.75,A3.51-7 W:A0.92-2.58 | Overgrown ruined hut with muddy ground and vegetation |
-| `TileSideHallChamber1` | Hall Chamber 1 | 7×3.5 | inside small temple | Shrine | N:P1.75 E:P0.47,P1.80,P2.96 S:P5.25 W:P1.75 | Temple hall with scattered rubble and green idol statue |
+| `TileSideRuinedHut` | Ruined Hut | 7×7 | outside medium | StatueChamber | N:A3.53-7 E:A0-7 S:P1.75,A3.51-7 W:P1.75 | Overgrown ruined hut with muddy ground and vegetation |
+| `TileSideHallChamber1` | Hall Chamber 1 | 7×3.5 | inside small temple | Shrine | N:P1.75 S:P5.25 W:P1.75 | Temple hall with scattered rubble and green idol statue |
 | `TileSideHallChamber2` | Hall Chamber 2 | 7×3.5 | inside small temple | Campsite | N:A0-3.27 E:P1.83 S:A0-3.28 W:A0-3.5 | Cracked stone chamber with bookshelf alcove on east side |
 | `TileSideStorageChamber` | Storage Chamber | 7×3.5 | inside small temple | JungleRuins2 | N:P5.25 E:P1.75 | Temple storage room with shelves, crates, and cracked floor |
 | `TileSidePoolChamber` | Pool Chamber | 7×7 | inside medium cave water | CrumblingPlaza | N:P5.25 E:P1.75 S:P5.25 | Flooded cave chamber with large turquoise pool and island |

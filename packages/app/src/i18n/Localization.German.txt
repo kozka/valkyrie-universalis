@@ -183,6 +183,7 @@ OPTIONS_ADVANCED_TEXT,Änderungen am Spielablauf. Ist alles aus, spielt es sich 
 CONFIRM_PHASE,Vor dem Ende der Ermittlerphase nachfragen
 CONFIRM_PHASE_TEXT,Die Ermittlerphase beenden und die Mythosphase beginnen?
 KEEP_ZOOM,Meinen Zoom behalten, wenn das Szenario die Kamera bewegt
+CENTRE_FIRST,Die Mitte bevorzugen, wenn das Szenario die Kamera bewegt
 HIDE_CURSOR,Mauszeiger ausblenden
 LOG_COPIED,Kopiert
 READ_ALOUD,Vorlesen

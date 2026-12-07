@@ -183,6 +183,7 @@ OPTIONS_ADVANCED_TEXT,Mudanças na forma de jogar. Com tudo desativado, joga-se 
 CONFIRM_PHASE,Perguntar antes de terminar a fase dos investigadores
 CONFIRM_PHASE_TEXT,Terminar a fase dos investigadores e começar a fase dos Mitos?
 KEEP_ZOOM,Manter o meu zoom quando o cenário move a câmara
+CENTRE_FIRST,Preferir o centro quando o cenário move a câmara
 HIDE_CURSOR,Ocultar o ponteiro do rato
 LOG_COPIED,Copiado
 READ_ALOUD,Ler em voz alta

@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { Application, Directory, File, ValkyrieDebug } from '@universalis/engine';
 import { checkPackage } from '../packages/engine/src/QuestEditor/checks/PackageChecks.ts';
-import { checkQuest, lookups, readQuestForChecks } from '../packages/engine/src/QuestEditor/checks/QuestChecks.ts';
+import { checkQuest, lookups, readQuestForChecks, richTagProblems } from '../packages/engine/src/QuestEditor/checks/QuestChecks.ts';
 import { QuestGraph } from '../packages/engine/src/QuestEditor/checks/QuestGraph.ts';
 import type { Problem } from '../packages/engine/src/QuestEditor/checks/Problem.ts';
 import { createEnvironment, type Environment } from '../tools/battery/environment.ts';
@@ -209,6 +209,19 @@ describe('QuestChecksTests', () => {
     expect(found).toContainEqual({ level: 'hint', code: 'var-never-set', where: '', params: { variable: 'flag', where: 'EventLook' } });
   });
 
+  it('Variables_AndAndOrWithoutBrackets', () => {
+    // VarManager.Test reads them from left to right with no precedence: "a OR b AND c" is "(a OR b) AND c"
+    const mixed = 'VarOperation:alpha,==,1 VarTestsLogicalOperator:OR VarOperation:beta,==,1 VarTestsLogicalOperator:AND VarOperation:gamma,==,1';
+    const grouped = 'VarTestsParenthesis:( VarOperation:alpha,==,1 VarTestsLogicalOperator:OR VarOperation:beta,==,1 VarTestsParenthesis:) VarTestsLogicalOperator:AND VarOperation:gamma,==,1';
+    const inside = 'VarOperation:gamma,==,1 VarTestsLogicalOperator:AND VarTestsParenthesis:( VarOperation:alpha,==,1 VarTestsLogicalOperator:OR VarOperation:beta,==,1 VarTestsLogicalOperator:AND VarOperation:gamma,==,2 VarTestsParenthesis:)';
+    const events = [...GOOD_EVENTS, '[EventA]', 'vartests=' + mixed, '', '[EventB]', 'vartests=' + grouped, '', '[EventC]', 'vartests=' + inside, ''];
+    const found = problems(write({ 'events.ini': events, 'tiles.ini': TILES }, GOOD_TEXTS)).filter((p) => p.code === 'test-and-or-mixed');
+    expect(found).toEqual([
+      { level: 'wrong', code: 'test-and-or-mixed', where: 'EventA', key: 'vartests' },
+      { level: 'wrong', code: 'test-and-or-mixed', where: 'EventC', key: 'vartests' },
+    ]);
+  });
+
   it('Texts_LookupsAsValkyrieReadsThem', () => {
     const dictionaries = ['ffg', 'val', 'qst'];
     // DictQuery: with brackets inside, the key is what comes before the first ':' outside them
@@ -225,6 +238,100 @@ describe('QuestChecksTests', () => {
     expect(found).toContainEqual({ level: 'breaks', code: 'text-mark-unclosed', where: 'texts English', key: 'EventTime.text', params: { key: 'EventTime.text', dict: 'qst' } });
     expect(found.filter((p) => p.code === 'text-key-missing')).toEqual([
       { level: 'hint', code: 'text-key-missing', where: 'texts English', key: 'EventNothing.text', params: { key: 'EventNothing.text', name: 'EventNope.text' } },
+    ]);
+  });
+
+  it('Texts_RichTextTagsOutOfPlace', () => {
+    // As the skill's validator reads them, in any letter case: a close with nothing open to close, one that closes
+    // before a tag opened inside it (which is closed with it, so its own close has nothing left), tags never closed,
+    // colours that are neither #RGB(A), #RRGGBB(AA) nor one of Unity's names, and good ones in quotes
+    expect(richTagProblems('<b>Margaret</b> <color=#7CFC00>«Ganas 1{clue}»</color> <COLOR=Red><i>x</i></color> <color=#BDB76B>━━━━⊱⋆⊰━━━━</color>')).toEqual([]);
+    expect(richTagProblems('<B>A</b> </i> <b><i>B</b></i> <color=crimson>C</color> <color="#FFD700">D</color> <size=30>E')).toEqual([
+      { kind: 'stray', tag: 'i', detail: '' },
+      { kind: 'crossed', tag: 'b', detail: 'i' },
+      { kind: 'stray', tag: 'i', detail: '' },
+      { kind: 'colour', tag: 'color', detail: 'crimson' },
+      { kind: 'quoted', tag: 'color', detail: '"#FFD700"' },
+      { kind: 'unclosed', tag: 'size', detail: '' },
+    ]);
+    const texts = [...GOOD_TEXTS.filter((t) => !t.startsWith('EventWin.text')), 'EventWin.text,<i>You win</b> <color=crimson>now'];
+    const found = problems(write({ 'events.ini': GOOD_EVENTS, 'tiles.ini': TILES }, texts)).filter((p) => /^text-(tag|colour)-/.test(p.code));
+    const where = { where: 'texts English', key: 'EventWin.text' };
+    expect(found).toEqual([
+      { level: 'wrong', code: 'text-tag-stray', ...where, params: { key: 'EventWin.text', tag: 'b' } },
+      { level: 'wrong', code: 'text-colour-unknown', ...where, params: { key: 'EventWin.text', colour: 'crimson' } },
+      { level: 'hint', code: 'text-tag-unclosed', ...where, params: { key: 'EventWin.text', tag: 'i' } },
+      { level: 'hint', code: 'text-tag-unclosed', ...where, params: { key: 'EventWin.text', tag: 'color' } },
+    ]);
+  });
+
+  it('Explore_SaysThatWhoExploredMayMoveIn', () => {
+    // As the official app ends its explorations, and the skill's validator looks for it in what follows the token
+    const explore = ['[TokenDoor]', 'type=TokenExplore', 'xposition=0', 'yposition=0', 'buttons=1', 'event1=EventReveal', '', '[EventReveal]', 'buttons=1', 'event1=EventSetUp', '', '[EventSetUp]', 'buttons=1', ''];
+    const events = [...GOOD_EVENTS.map((l) => (l === 'add=TileHall TokenLook' ? 'add=TileHall TokenLook TokenDoor' : l)), ...explore];
+    const texts = [...GOOD_TEXTS, 'TokenDoor.text,A door', 'TokenDoor.button1,Explore', 'EventReveal.text,The study', 'EventReveal.button1,Go on', 'EventSetUp.button1,Go on'];
+    const silent = problems(write({ 'events.ini': events, 'tiles.ini': TILES }, [...texts, 'EventSetUp.text,<color=#FFD700>⪻Place a search token⪼</color>']));
+    expect(silent.filter((p) => p.code === 'explore-no-move')).toEqual([{ level: 'hint', code: 'explore-no-move', where: '', params: { count: 1, tokens: 'TokenDoor' } }]);
+    const said = problems(write({ 'events.ini': events, 'tiles.ini': TILES }, [...texts, 'EventSetUp.text,<color=#7CFC00>«The investigator who explored may move 1 space into the revealed area for free»</color>']));
+    expect(said.filter((p) => p.code === 'explore-no-move')).toEqual([]);
+  });
+
+  it('Start_SaysHowManyCluesEachInvestigatorBeginsWith', () => {
+    // As nearly every scenario does when it places the investigators, and the skill's validator looks for it in what
+    // EventStart starts and what follows it: events, the UI elements they add and those elements' buttons, in any
+    // language and through a {qst:} lookup, but not tokens, which are pressed later
+    const hint = (events: string[], texts: string[]) =>
+      problems(write({ 'events.ini': events, 'tiles.ini': TILES }, texts)).filter((p) => p.code === 'start-no-clues');
+    expect(hint(GOOD_EVENTS, GOOD_TEXTS)).toEqual([{ level: 'hint', code: 'start-no-clues', where: '' }]);
+    const intro = (text: string) => GOOD_TEXTS.map((t) => (t.startsWith('EventIntro.text,') ? 'EventIntro.text,' + text : t));
+    expect(hint(GOOD_EVENTS, intro('Welcome. Each investigator begins with two Clues.'))).toEqual([]);
+    expect(hint(GOOD_EVENTS, intro('<color=#7CFC00>«Cada investigador empieza con 2{clue}»</color>'))).toEqual([]);
+    expect(hint(GOOD_EVENTS, intro('Empezáis sin Pistas.'))).toEqual([]);
+    expect(hint(GOOD_EVENTS, intro('{qst:StartClues}'))).toEqual([{ level: 'hint', code: 'start-no-clues', where: '' }]);
+    expect(hint(GOOD_EVENTS, [...intro('{qst:StartClues}'), 'StartClues,You begin with 1 Clue'])).toEqual([]);
+    // Words about clues with no number are not the clues they begin with
+    expect(hint(GOOD_EVENTS, intro('You follow the clue of the killer.'))).toEqual([{ level: 'hint', code: 'start-no-clues', where: '' }]);
+    // Through a UI element the start adds, and the event its button goes on to
+    const ui = GOOD_EVENTS.map((l) => (l === 'event1=EventIntro' ? 'event1=' : l === 'add=TileHall TokenLook' ? 'add=TileHall TokenLook UISplash' : l));
+    const splash = [...ui, '[UISplash]', 'xposition=0', 'yposition=0', 'buttons=1', 'event1=EventIntro', ''];
+    expect(hint(splash, [...GOOD_TEXTS, 'UISplash.uitext,Go on'])).toEqual([{ level: 'hint', code: 'start-no-clues', where: '' }]);
+    expect(hint(splash, [...intro('Each investigator starts with 1 Clue.'), 'UISplash.uitext,Go on'])).toEqual([]);
+    expect(hint(splash, [...GOOD_TEXTS, 'UISplash.uitext,Each investigator starts with 3 {clue}'])).toEqual([]);
+    // A token's text is pressed later: it does not count
+    expect(hint(GOOD_EVENTS, GOOD_TEXTS.map((t) => (t.startsWith('TokenLook.text,') ? 'TokenLook.text,You gain 2 Clues' : t)))).toEqual([
+      { level: 'hint', code: 'start-no-clues', where: '' },
+    ]);
+  });
+
+  it('UI_ClearOfThePhaseBar', () => {
+    // Mansions' phase bar takes the bottom 2.5 of the screen's 30 units from the first tile on, the phase's name from
+    // 28.2 (NextStageButton): a button or a text that goes down there, as the skill's validator measures it
+    const ui = (name: string, lines: string[]) => [`[${name}]`, 'buttons=1', 'event1=EventWin', ...lines, ''];
+    const events = [
+      ...GOOD_EVENTS.map((l) => (l === 'add=TileHall TokenLook' ? 'add=TileHall TokenLook UILow UIEdge UIHigh UIBack UIWide UIBottom UIPicture' : l)),
+      // centred, in screen heights: 0.5 + 0.462 ± 0.029, over the name; 0.5 + 0.39 ± 0.029, into the bar; 0.37, clear
+      ...ui('UILow', ['image=', 'vunits=true', 'size=0.058', 'yposition=0.462', 'textaspect=4.4']),
+      ...ui('UIEdge', ['image=', 'vunits=true', 'size=0.058', 'yposition=0.4', 'textaspect=4.4']),
+      ...ui('UIHigh', ['image=', 'vunits=true', 'size=0.058', 'yposition=0.37', 'textaspect=4.4']),
+      // a background as high as the screen is not in the way
+      ...ui('UIBack', ['image=', 'vunits=true', 'size=1']),
+      // in screen widths (16:9): 0.2 wide and 0.2 / 5 high, its centre at 0.5 + 0.25 · 16/9
+      ...ui('UIWide', ['image=', 'size=0.2', 'textaspect=5', 'yposition=0.25']),
+      // from the bottom edge: 0.02 above it
+      ...ui('UIBottom', ['image=', 'vunits=true', 'size=0.05', 'valign=bottom', 'yposition=0.02']),
+      // a picture measured in widths: its height depends on its pixels
+      ...ui('UIPicture', ['image=img/button.png', 'size=0.1', 'yposition=0.45']),
+      // Only before the first tile: the prologue's button never meets the bar
+      '[EventPrologue]', 'trigger=EventStart', 'buttons=0', 'add=UIPrologue', '',
+      ...ui('UIPrologue', ['image=', 'vunits=true', 'size=0.058', 'yposition=0.462', 'textaspect=4.4']),
+    ];
+    const texts = [...GOOD_TEXTS, ...['UILow', 'UIEdge', 'UIHigh', 'UIBack', 'UIWide', 'UIBottom', 'UIPicture', 'UIPrologue'].map((n) => `${n}.uitext,Go on`)];
+    const found = problems(write({ 'events.ini': events, 'tiles.ini': TILES }, texts)).filter((p) => p.code.includes('phase-bar'));
+    expect(found).toEqual([
+      { level: 'wrong', code: 'ui-over-phase-bar', where: 'UILow', key: 'yposition', params: { percent: '99', y: '0.371' } },
+      { level: 'hint', code: 'ui-near-phase-bar', where: 'UIEdge', key: 'yposition', params: { percent: '93', y: '0.371' } },
+      { level: 'wrong', code: 'ui-over-phase-bar', where: 'UIWide', key: 'yposition', params: { percent: '98', y: '0.205' } },
+      { level: 'wrong', code: 'ui-over-phase-bar', where: 'UIBottom', key: 'yposition', params: { percent: '98', y: '0.1' } },
     ]);
   });
 

@@ -43,6 +43,7 @@ export function QuickOptions() {
           <Volumes />
           <OnOff id="quick-confirm-phase" title={uni('CONFIRM_PHASE')} on={switchOn('confirmPhase')} choose={(on) => setSwitch('confirmPhase', on)} />
           <OnOff id="quick-keep-zoom" title={uni('KEEP_ZOOM')} on={switchOn('keepZoom')} choose={(on) => setSwitch('keepZoom', on)} />
+          <OnOff id="quick-centre-first" title={uni('CENTRE_FIRST')} on={switchOn('centreFirst')} choose={(on) => setSwitch('centreFirst', on)} />
           <OnOff id="quick-horror-reminder" title={uni('HORROR_REMINDER')} on={switchOn('horrorReminder')} choose={(on) => setSwitch('horrorReminder', on)} />
           <OnOff id="quick-auto-read" title={uni('AUTO_READ')} on={switchOn('autoRead')} choose={(on) => setSwitch('autoRead', on)} />
           <OnOff id="quick-button-hints" title={uni('BUTTON_HINTS')} on={switchOn('buttonHints')} choose={(on) => setSwitch('buttonHints', on)} />

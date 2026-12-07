@@ -183,6 +183,7 @@ OPTIONS_ADVANCED_TEXT,Změny v průběhu hry. Když je vše vypnuto, hraje se ja
 CONFIRM_PHASE,Zeptat se před koncem fáze vyšetřovatelů
 CONFIRM_PHASE_TEXT,Ukončit fázi vyšetřovatelů a začít fázi Mýtů?
 KEEP_ZOOM,Zachovat mé přiblížení, když scénář pohne kamerou
+CENTRE_FIRST,Upřednostnit střed, když scénář pohne kamerou
 HIDE_CURSOR,Skrýt ukazatel myši
 LOG_COPIED,Zkopírováno
 READ_ALOUD,Přečíst nahlas

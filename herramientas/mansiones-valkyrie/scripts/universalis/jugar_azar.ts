@@ -26,7 +26,7 @@ for (let s = Number(process.env.S0 ?? 1); s <= seeds; s++) {
         }
         if (ev.maxHeroes > 0) { const hs = q()!.heroes.filter(h => h.heroData); hs[r(hs.length)].selected = true; }
         const en = d.buttons.filter(b => b.enabled);
-        if (en.length === 0) { problem = 'SIN BOTONES ACTIVOS: ' + ev.sectionName; break; }
+        if (en.length === 0) { if (ev.cancelable) { evs.push('CANCEL:' + ev.sectionName); d.onCancel(); continue; } problem = 'SIN BOTONES ACTIVOS: ' + ev.sectionName; break; }
         const recent = evs.slice(-30).filter(x => x.startsWith(ev.sectionName + '@')).length;
         const en2 = en.filter((b: any) => !/Es otr/.test(b.button.getLabel().translate())); const b = recent >= 3 ? en2[en2.length - 1] ?? en[0] : en[r(en.length)]; const before = d; d.onButton(b.num);
         if (ui.lastDialog === before) { problem = 'BOTÓN NO AVANZA: ' + ev.sectionName; break; }

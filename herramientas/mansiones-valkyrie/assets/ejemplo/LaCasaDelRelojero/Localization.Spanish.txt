@@ -1,152 +1,152 @@
 .,Spanish
 UIPrologoTexto.uitext,"<i>Muy señores míos:</i>\n\nMi tío, Elias Thorne, relojero de French Hill, no responde a mis cartas desde hace una semana. Ayer me atreví a entrar en su casa: todos los relojes estaban parados a las 3:33... y aun así se oía un tic-tac. Se lo ruego, vengan esta noche. Les esperaré en el vestíbulo.\n\n<i>Margaret Thorne</i>"
 UIPrologoSeguir.uitext,Continuar
-EventColocarVestibulo.text,Coloca {c:TileVestibulo}. La puerta de la calle se cierra a vuestra espalda con un chasquido que suena demasiado definitivo.
+EventColocarVestibulo.text,"La puerta de la calle se cierra a vuestra espalda con un chasquido que suena demasiado definitivo.\n\n<color=#FFD700>⪻Coloca {c:TileVestibulo}⪼</color>"
 EventColocarVestibulo.button1,Continuar
-EventColocarInvestigadores.text,Colocad a los investigadores en el espacio indicado.
+EventColocarInvestigadores.text,"Lo único que tenéis es la carta de Margaret y lo que habéis averiguado por el camino.\n\n<color=#FFD700>⪻Colocad a los investigadores en el espacio indicado⪼</color>\n<color=#7CFC00>«Cada investigador empieza con 2{clue}»</color>"
 EventColocarInvestigadores.button1,Continuar
-EventColocarMargaret.text,Coloca una ficha de Personaje en el lugar indicado: es Margaret Thorne, que os esperaba con un candil en la mano.
+EventColocarMargaret.text,"<b>Margaret Thorne</b> os esperaba con un candil en la mano.\n\n<color=#FFD700>⪻Coloca una ficha de Personaje en el lugar indicado⪼</color>"
 EventColocarMargaret.button1,Continuar
-EventColocarFichasVestibulo.text,"Coloca una ficha de Búsqueda y tres de Exploración donde se indica.\n\n<i>La casa está en silencio. Demasiado silencio para la casa de un relojero.</i>"
+EventColocarFichasVestibulo.text,"La casa está en silencio. Demasiado silencio para la casa de un relojero.\n\n<color=#FFD700>⪻Coloca una ficha de Búsqueda y tres de Exploración donde se indica⪼</color>"
 EventColocarFichasVestibulo.button1,Empezar
-TokenMargaret.text,Margaret Thorne retuerce un pañuelo entre las manos. «Por favor, encuéntrenlo.»
-TokenMargaret.button1,{action} Preguntar por Elias
-TokenMargaret.button2,{action} Enseñarle el diario
-TokenMargaret.button3,{action} Preguntar por Eleanor
+TokenMargaret.text,<b>Margaret Thorne</b> retuerce un pañuelo entre las manos. «Por favor, encuéntrenlo.»
+TokenMargaret.button1,<color=#7B68EE>{action}</color> Preguntar por Elias
+TokenMargaret.button2,<color=#7B68EE>{action}</color> Enseñarle el diario
+TokenMargaret.button3,<color=#7B68EE>{action}</color> Preguntar por Eleanor
 EventMargaretElias.text,«Desde que murió la tía Eleanor, hace un año, mi tío apenas salía del sótano. Decía que estaba <i>arreglando un error</i>. La semana pasada vendió todo lo que tenía de valor para comprar un libro.»
 EventMargaretElias.button1,Continuar
-EventMargaretDiario.text,Margaret palidece al leer las últimas páginas. «El sótano... La tía guardaba la llave en su joyero, pero él la cambió de sitio. Yo tengo una copia.»
+EventMargaretDiario.text,<b>Margaret</b> palidece al leer las últimas páginas. «El sótano... La tía guardaba la llave en su joyero, pero él la cambió de sitio. Yo tengo una copia.»
 EventMargaretDiario.button1,Continuar
-EventMargaretLlave.text,Margaret os tiende una llave de latón. Quien haya hablado con ella gana el Objeto único {c:QItemLlave}.
+EventMargaretLlave.text,"<b>Margaret</b> os tiende una llave de latón.\n\n<color=#7CFC00>«Quien haya hablado con ella gana el Objeto único {c:QItemLlave}»</color>"
 EventMargaretLlave.button1,Continuar
 EventMargaretSinLlave.text,«Ah, ya la tienen. Entonces no pierdan más tiempo, se lo ruego.»
 EventMargaretSinLlave.button1,Continuar
-EventMargaretEleanor.text,"«Era su mundo entero. Murió a las tres y treinta y tres de la madrugada, y él paró todos los relojes a esa hora... Ahora se han parado solos.»\n\nSu calma os reconforta: cada investigador en este espacio puede descartar 1 carta de Horror boca abajo."
+EventMargaretEleanor.text,"«Era su mundo entero. Murió a las tres y treinta y tres de la madrugada, y él paró todos los relojes a esa hora... Ahora se han parado solos.»\n\nSu calma os reconforta.\n<color=#7CFC00>«Cada investigador en este espacio puede descartar 1 carta de Horror boca abajo»</color>"
 EventMargaretEleanor.button1,Continuar
 TokenPerchero.text,Un perchero de hierro forjado del que cuelgan un gabán húmedo y un paraguas roto.
-TokenPerchero.button1,{action} Registrar los bolsillos
-EventPercheroTirada.text,Realiza una tirada de {observation} (1).
+TokenPerchero.button1,<color=#7B68EE>{action}</color> Registrar los bolsillos
+EventPercheroTirada.text,Realiza una tirada de <color=#00BFFF><b>{observation}</b></color> (1).
 EventPercheroTirada.button1,Superada
 EventPercheroTirada.button2,Fallada
-EventPercheroExito.text,"En un bolsillo del gabán hay un recibo de la librería Ye Olde Magick Shoppe: <i>«Horologium Aeternum, edición de 1662. Pagado al contado.»</i>\n\nGanas 1 Pista."
+EventPercheroExito.text,"En un bolsillo del gabán hay un recibo de la librería Ye Olde Magick Shoppe: <i>«Horologium Aeternum, edición de 1662. Pagado al contado.»</i>\n\n<color=#7CFC00>«Ganas 1{clue}»</color>"
 EventPercheroExito.button1,Continuar
 EventPercheroFallo.text,Solo encuentras pelusa y un botón suelto. Quizá con más calma...
 EventPercheroFallo.button1,Continuar
 TokenExplorarTaller.text,Una puerta entornada. Por la rendija se ve el resplandor anaranjado de una lámpara.
-TokenExplorarTaller.button1,{action} Explorar
-EventRevelarTaller.text,"<b>El taller</b>\nColoca {c:TileTaller} y una ficha de Pared donde se indica. Cientos de relojes desmontados cubren cada superficie. Todos marcan las 3:33."
+TokenExplorarTaller.button1,<color=#7B68EE>{action}</color> Explorar
+EventRevelarTaller.text,"<b>El taller</b>\nCientos de relojes desmontados cubren cada superficie. Todos marcan las 3:33.\n\n<color=#FFD700>⪻Coloca {c:TileTaller} y una ficha de Pared donde se indica⪼</color>"
 EventRevelarTaller.button1,Continuar
-EventColocarFichasTaller.text,Coloca una ficha de Búsqueda y una de Interacción donde se indica.
+EventColocarFichasTaller.text,"<color=#FFD700>⪻Coloca una ficha de Búsqueda y una de Interacción donde se indica⪼</color>\n<color=#7CFC00>«Quien ha explorado puede moverse gratis 1 espacio a la zona que acaba de revelar»</color>"
 EventColocarFichasTaller.button1,Continuar
 TokenEscritorio.text,Un escritorio enterrado bajo engranajes, muelles y tazas de café frío.
-TokenEscritorio.button1,{action} Registrar el escritorio
-EventEscritorio.text,En el cajón, envuelto en un pañuelo de mujer, está el diario de Elias. Ganas el Objeto único {c:QItemDiario}: podéis leerlo cuando queráis pulsándolo en Objetos.
+TokenEscritorio.button1,<color=#7B68EE>{action}</color> Registrar el escritorio
+EventEscritorio.text,"En el cajón, envuelto en un pañuelo de mujer, está el diario de <b>Elias</b>.\n\n<color=#7CFC00>«Ganas el Objeto único {c:QItemDiario}»</color>\n<color=#7D90A6>Nota: podéis leerlo cuando queráis pulsándolo en Objetos.</color>"
 EventEscritorio.button1,Continuar
 TokenBanco.text,Un banco de trabajo con planos clavados a la pared: círculos dentro de círculos y cálculos en latín.
-TokenBanco.button1,{action} Estudiar los planos
-EventPlanosTirada.text,Realiza una tirada de {lore} (2).
+TokenBanco.button1,<color=#7B68EE>{action}</color> Estudiar los planos
+EventPlanosTirada.text,Realiza una tirada de <color=#00BFFF><b>{lore}</b></color> (2).
 EventPlanosTirada.button1,Superada
 EventPlanosTirada.button2,Fallada
-EventPlanosExito.text,"No es un reloj: es un calendario que cuenta hacia atrás. Cuando todas sus esferas se alineen, la casa volverá a la noche en que murió Eleanor... y algo vendrá con ella.\n\nGanas 1 Pista."
+EventPlanosExito.text,"No es un reloj: es un calendario que cuenta hacia atrás. Cuando todas sus esferas se alineen, la casa volverá a la noche en que murió Eleanor... y algo vendrá con ella.\n\n<color=#7CFC00>«Ganas 1{clue}»</color>"
 EventPlanosExito.button1,Continuar
-EventPlanosFallo.text,Las ecuaciones se retuercen ante tus ojos. Sufres 1 de Horror boca abajo.
+EventPlanosFallo.text,"Las ecuaciones se retuercen ante tus ojos.\n\n<color=#DC143C>«⚠ Sufres 1 de Horror boca abajo»</color>"
 EventPlanosFallo.button1,Continuar
 EventLeerDiario.text,"<i>«14 de octubre. El Horologium no miente: el tiempo es un engranaje más. Si consigo que gire al revés hasta las 3:33 de aquella noche, llegaré a tiempo de despedirme.\n\n21 de octubre. Hay algo al otro lado de la esfera. Me observa cuando ajusto las agujas. Tres, tres y tres: no debo olvidar la combinación.»</i>"
 EventLeerDiario.button1,Cerrar
 TokenExplorarDormitorio.text,Una puerta de dormitorio. Huele a lavanda y a polvo.
-TokenExplorarDormitorio.button1,{action} Explorar
+TokenExplorarDormitorio.button1,<color=#7B68EE>{action}</color> Explorar
 TokenExplorarDormitorio2.text,Una puerta de dormitorio. Huele a lavanda y a polvo.
-TokenExplorarDormitorio2.button1,{action} Explorar
-EventRevelarDormitorio.text,"<b>El dormitorio</b>\nColoca {c:TileDormitorio} y una ficha de Pared donde se indica. La cama está hecha para dos; uno de los lados no se ha tocado en mucho tiempo."
+TokenExplorarDormitorio2.button1,<color=#7B68EE>{action}</color> Explorar
+EventRevelarDormitorio.text,"<b>El dormitorio</b>\nLa cama está hecha para dos; uno de los lados no se ha tocado en mucho tiempo.\n\n<color=#FFD700>⪻Coloca {c:TileDormitorio} y una ficha de Pared donde se indica⪼</color>"
 EventRevelarDormitorio.button1,Continuar
-EventColocarFichasDormitorio.text,Coloca una ficha de Interacción y una de Búsqueda donde se indica.
+EventColocarFichasDormitorio.text,"<color=#FFD700>⪻Coloca una ficha de Interacción y una de Búsqueda donde se indica⪼</color>\n<color=#7CFC00>«Quien ha explorado puede moverse gratis 1 espacio a la zona que acaba de revelar»</color>"
 EventColocarFichasDormitorio.button1,Continuar
 TokenFoto.text,Sobre la mesilla, una fotografía enmarcada: una mujer de sonrisa triste con un vestido de 1925.
-TokenFoto.button1,{action} Coger la fotografía
-EventFoto.text,"Al tocar el marco, el cristal se agrieta. Durante un instante, los ojos de la mujer se vuelven hacia ti. Sufres 1 de Horror.\n\nGanas 1 Pista."
+TokenFoto.button1,<color=#7B68EE>{action}</color> Coger la fotografía
+EventFoto.text,"Al tocar el marco, el cristal se agrieta. Durante un instante, los ojos de la mujer se vuelven hacia ti.\n\n<color=#DC143C>«⚠ Sufres 1 de Horror»</color>\n<color=#7CFC00>«Ganas 1{clue}»</color>"
 EventFoto.button1,Continuar
-SpawnEleanor.text,El aire se enfría. Una figura translúcida se incorpora en la cama: es {type}. Coloca un Fantasma en el lugar indicado.
+SpawnEleanor.text,"El aire se enfría. Una figura translúcida se incorpora en la cama: es <b>{type}</b>.\n\n<color=#FFD700>⪻Coloca un Fantasma en el lugar indicado⪼</color>"
 SpawnEleanor.button1,Continuar
 TokenJoyero.text,Un joyero de marquetería con una bailarina de latón.
-TokenJoyero.button1,{action} Abrir el joyero
-EventJoyeroLlave.text,Bajo el forro de terciopelo hay una llave de latón con una etiqueta: «Sótano». Ganas el Objeto único {c:QItemLlave}.
+TokenJoyero.button1,<color=#7B68EE>{action}</color> Abrir el joyero
+EventJoyeroLlave.text,"Bajo el forro de terciopelo hay una llave de latón con una etiqueta: «Sótano».\n\n<color=#7CFC00>«Ganas el Objeto único {c:QItemLlave}»</color>"
 EventJoyeroLlave.button1,Continuar
 EventJoyeroVacio.text,Solo hay un mechón de pelo castaño atado con una cinta negra.
 EventJoyeroVacio.button1,Continuar
 TokenExplorarPasillo.text,El vestíbulo se abre a un pasillo en penumbra. De algún lugar llega un tic-tac muy lento.
-TokenExplorarPasillo.button1,{action} Explorar
-EventRevelarPasillo.text,"<b>El pasillo</b>\nColoca {c:TilePasillo}. Un gran reloj de pie domina la estancia."
+TokenExplorarPasillo.button1,<color=#7B68EE>{action}</color> Explorar
+EventRevelarPasillo.text,"<b>El pasillo</b>\nUn gran reloj de pie domina la estancia.\n\n<color=#FFD700>⪻Coloca {c:TilePasillo}⪼</color>"
 EventRevelarPasillo.button1,Continuar
-EventColocarFichasPasillo.text,Coloca una ficha de Vistazo y una de Exploración donde se indica.
+EventColocarFichasPasillo.text,"<color=#FFD700>⪻Coloca una ficha de Vistazo y una de Exploración donde se indica⪼</color>\n<color=#7CFC00>«Quien ha explorado puede moverse gratis 1 espacio a la zona que acaba de revelar»</color>"
 EventColocarFichasPasillo.button1,Continuar
-EventPasilloOtraPuerta.text,La otra puerta del pasillo da al dormitorio: coloca otra ficha de Exploración donde se indica.
+EventPasilloOtraPuerta.text,"La otra puerta del pasillo da al dormitorio.\n\n<color=#FFD700>⪻Coloca otra ficha de Exploración donde se indica⪼</color>"
 EventPasilloOtraPuerta.button1,Continuar
 TokenRelojPie.text,Un reloj de pie de caoba. Sus agujas marcan las 3:33, pero el péndulo sigue oscilando, cada vez más despacio.
-TokenRelojPie.button1,{action} Escuchar el mecanismo
-EventRelojTirada.text,Pegas la oreja a la caja del reloj. Realiza una tirada de {observation} (2).
+TokenRelojPie.button1,<color=#7B68EE>{action}</color> Escuchar el mecanismo
+EventRelojTirada.text,"Pegas la oreja a la caja del reloj.\n<color=#BDB76B>━━━━⊱⋆⊰━━━━</color>\nRealiza una tirada de <color=#00BFFF><b>{observation}</b></color> (2)."
 EventRelojTirada.button1,Superada
 EventRelojTirada.button2,Fallada
-EventRelojExito.text,"Bajo el tic-tac del péndulo hay otro, más grave, que sube desde el suelo: algo enorme marca el tiempo en el sótano... y va hacia atrás.\n\nGanas 1 Pista."
+EventRelojExito.text,"Bajo el tic-tac del péndulo hay otro, más grave, que sube desde el suelo: algo enorme marca el tiempo en el sótano... y va hacia atrás.\n\n<color=#7CFC00>«Ganas 1{clue}»</color>"
 EventRelojExito.button1,Continuar
 EventRelojFallo.text,Solo oyes el péndulo. Por un momento juras que el segundero ha retrocedido.
 EventRelojFallo.button1,Continuar
 TokenExplorarEscalera.text,Una puerta de roble con una cerradura de latón nueva. Detrás, unas escaleras bajan hacia el sótano.
-TokenExplorarEscalera.button1,{action} Abrir con la llave de latón
-TokenExplorarEscalera.button2,{action} Forzar la puerta
+TokenExplorarEscalera.button1,<color=#7B68EE>{action}</color> Abrir con la llave de latón
+TokenExplorarEscalera.button2,<color=#7B68EE>{action}</color> Forzar la puerta
 EventAbrirConLlave.text,La llave gira sin un ruido, como si la cerradura la estuviera esperando.
 EventAbrirConLlave.button1,Continuar
-EventForzarPuerta.text,Embestís la puerta. Realiza una tirada de {strength} e indica tus éxitos. Se acumulan entre intentos: la puerta cede con 3.
+EventForzarPuerta.text,"Embestís la puerta.\n<color=#BDB76B>━━━━⊱⋆⊰━━━━</color>\nRealiza una tirada de <color=#00BFFF><b>{strength}</b></color> e indica tus éxitos.\n<color=#7D90A6>Nota: se acumulan entre intentos; la puerta cede con 3.</color>"
 EventForzarPuerta.button1,Confirmar
 EventForzarPuerta.button2,Confirmar
 EventPuertaCede.text,La madera se astilla y la puerta cede.
 EventPuertaCede.button1,Continuar
 EventPuertaAguanta.text,La puerta cruje, pero aguanta. Habrá que insistir.
 EventPuertaAguanta.button1,Continuar
-EventRevelarEscalera.text,"<b>La escalera</b>\nColoca {c:TileEscalera} y una ficha de Exploración al fondo. El tic-tac grave aquí es casi un latido."
+EventRevelarEscalera.text,"<b>La escalera</b>\nEl tic-tac grave aquí es casi un latido.\n\n<color=#FFD700>⪻Coloca {c:TileEscalera} y una ficha de Exploración al fondo⪼</color>\n<color=#7CFC00>«Quien ha explorado puede moverse gratis 1 espacio a la zona que acaba de revelar»</color>"
 EventRevelarEscalera.button1,Continuar
 TokenExplorarSotano.text,Los peldaños se hunden en una oscuridad que huele a aceite de máquina y a ozono.
-TokenExplorarSotano.button1,{action} Bajar al sótano
-EventRevelarSotano.text,"<b>El sótano</b>\nColoca {c:TileSotano}. Toda la pared del fondo es un mecanismo de latón y cristal que gira hacia atrás."
+TokenExplorarSotano.button1,<color=#7B68EE>{action}</color> Bajar al sótano
+EventRevelarSotano.text,"<b>El sótano</b>\nToda la pared del fondo es un mecanismo de latón y cristal que gira hacia atrás.\n\n<color=#FFD700>⪻Coloca {c:TileSotano}⪼</color>"
 EventRevelarSotano.button1,Continuar
-EventColocarFichasSotano.text,Coloca una ficha de Interacción y una de Oscuridad donde se indica.
+EventColocarFichasSotano.text,<color=#FFD700>⪻Coloca una ficha de Interacción y una de Oscuridad donde se indica⪼</color>
 EventColocarFichasSotano.button1,Continuar
-SpawnRelojero.text,"Un hombre flaco con gafas de relojero se vuelve hacia vosotros con una llave inglesa en la mano: es {type}. «No. Esta vez llegaré a tiempo.»\n\nColoca un Sectario en el lugar indicado."
+SpawnRelojero.text,"Un hombre flaco con gafas de relojero se vuelve hacia vosotros con una llave inglesa en la mano: es <b>{type}</b>. «No. Esta vez llegaré a tiempo.»\n\n<color=#FFD700>⪻Coloca un Sectario en el lugar indicado⪼</color>\n<color=#7CFC00>«Quien ha explorado puede moverse gratis 1 espacio a la zona que acaba de revelar»</color>"
 SpawnRelojero.button1,Continuar
 TokenMecanismo.text,Cientos de engranajes giran hacia atrás alrededor de una esfera con tres agujas. El aire vibra como antes de una tormenta.
-TokenMecanismo.button1,{action} Detener el mecanismo
-TokenMecanismo.button2,{action} Destrozar el mecanismo
+TokenMecanismo.button1,<color=#7B68EE>{action}</color> Detener el mecanismo
+TokenMecanismo.button2,<color=#7B68EE>{action}</color> Destrozar el mecanismo
 PuzzleMecanismo.button1,Continuar
-EventAntesDelPuzle.text,"Tres agujas, cuatro posiciones cada una. Si aciertas la combinación, la máquina se detendrá.\n\n<i>Rompecabezas de código:</i> tienes tantos pasos como tu {lore} impreso, más 1 por cada Pista que gastes (no en la Oscuridad). Si te quedas sin pasos, pulsa Cerrar: el progreso se guarda."
+EventAntesDelPuzle.text,"Tres agujas, cuatro posiciones cada una. Si aciertas la combinación, la máquina se detendrá.\n\n<color=#FFEBCD>Reglas:\n▪ Rompecabezas de código: tienes tantos pasos como tu <color=#00BFFF><b>{lore}</b></color> impreso, más 1 por cada Pista que gastes (no en la Oscuridad).\n▪ Si te quedas sin pasos, pulsa Cerrar: el progreso se guarda.</color>"
 EventAntesDelPuzle.button1,Empezar
 EventEpilogoEliasVive.text,"<b>Epílogo</b>\nLa última aguja se detiene y el sótano queda en silencio. Elias cae de rodillas y llora como un niño. «Solo quería decirle adiós.»\n\nMargaret se lo lleva a casa al amanecer. Ningún reloj de French Hill ha vuelto a pararse desde entonces.\n\n<b>Habéis ganado.</b>"
 EventEpilogoEliasVive.button1,Fin
 EventEpilogoEliasMuerto.text,"<b>Epílogo</b>\nLa última aguja se detiene y el sótano queda en silencio. Elias yace entre los engranajes con una fotografía de Eleanor en el bolsillo.\n\nHabéis cerrado la grieta, pero Margaret no volverá a dirigiros la palabra.\n\n<b>Habéis ganado... a un precio.</b>"
 EventEpilogoEliasMuerto.button1,Fin
-EventDestrozar.text,Golpeáis los engranajes con todo lo que tenéis a mano. Realiza una tirada de {strength} e indica tus éxitos. Se acumulan entre intentos: hacen falta 4.
+EventDestrozar.text,"Golpeáis los engranajes con todo lo que tenéis a mano.\n<color=#BDB76B>━━━━⊱⋆⊰━━━━</color>\nRealiza una tirada de <color=#00BFFF><b>{strength}</b></color> e indica tus éxitos.\n<color=#7D90A6>Nota: se acumulan entre intentos; hacen falta 4.</color>"
 EventDestrozar.button1,Confirmar
 EventDestrozar.button2,Confirmar
-EventMecanismoResiste.text,El latón se abolla, pero las esferas siguen girando. Una descarga recorre el sótano: cada investigador en el sótano sufre 1 de Daño (anulado por {agility}).
+EventMecanismoResiste.text,"El latón se abolla, pero las esferas siguen girando. Una descarga recorre el sótano.\n\n<color=#DC143C>«⚠ Cada investigador en el sótano sufre 1 de Daño (anulado por <color=#00BFFF><b>{agility}</b></color>)»</color>"
 EventMecanismoResiste.button1,Continuar
 EventMecanismoDestrozado.text,"<b>Epílogo</b>\nEl cristal central estalla y una ráfaga helada apaga todas las luces. Cuando volvéis a encender los candiles, la máquina es chatarra... y cada reloj de la casa marca una hora distinta e imposible.\n\n<b>Habéis ganado</b>, aunque desde esa noche ninguno de vosotros sabe nunca qué hora es."
 EventMecanismoDestrozado.button1,Fin
 CustomMonsterRelojero.monstername,Elias Thorne
 CustomMonsterRelojero.info,El relojero. No quiere haceros daño: solo quiere que nadie toque su máquina.
-EventActivaRelojeroA.text,"<b>{c:CustomMonsterRelojero}</b>\nElias se interpone entre vosotros y su máquina. Si hay algún investigador en su espacio, le golpea con la llave inglesa: ese investigador sufre 3 de Daño (anulado por {agility})."
+EventActivaRelojeroA.text,"<b>{c:CustomMonsterRelojero}</b>\nElias se interpone entre vosotros y su máquina y blande la llave inglesa.\n\n<color=#DC143C>«⚠ Si hay algún investigador en su espacio, sufre 3 de Daño (anulado por <color=#00BFFF><b>{agility}</b></color>)»</color>"
 EventActivaRelojeroA.button1,Continuar
 EventActivaRelojeroA.button2,No había nadie en su espacio
-EventActivaRelojeroB.text,"<b>{c:CustomMonsterRelojero}</b>\nElias acciona una palanca. Las esferas giran más deprisa y un zumbido os taladra el cráneo: cada investigador en el sótano sufre 1 de Horror (anulado por {will}). Después, Elias se mueve 1 espacio hacia el investigador más cercano."
+EventActivaRelojeroB.text,"<b>{c:CustomMonsterRelojero}</b>\nElias acciona una palanca. Las esferas giran más deprisa y un zumbido os taladra el cráneo.\n\n<color=#DC143C>«⚠ Cada investigador en el sótano sufre 1 de Horror (anulado por <color=#00BFFF><b>{will}</b></color>)»</color>\n<color=#7D90A6>Nota: después, Elias se mueve 1 espacio hacia el investigador más cercano.</color>"
 EventActivaRelojeroB.button1,Continuar
-EventRelojeroAcelera.text,Elias vuelve junto al mecanismo y ajusta un engranaje con dedos temblorosos. El tic-tac del sótano se acelera: <i>os queda menos tiempo</i>.
+EventRelojeroAcelera.text,"Elias vuelve junto al mecanismo y ajusta un engranaje con dedos temblorosos. El tic-tac del sótano se acelera.\n\n<color=#FF8C00>⚠ Os queda menos tiempo ⚠</color>"
 EventRelojeroAcelera.button1,Continuar
 EventRelojeroCae.text,Elias se desploma entre los engranajes. Antes de cerrar los ojos susurra: «Eleanor... casi...»
 EventRelojeroCae.button1,Continuar
 CustomMonsterEleanor.monstername,Eleanor Thorne
 CustomMonsterEleanor.info,El eco de una mujer que murió a las 3:33 de la madrugada. La máquina la está arrastrando de vuelta.
-EventEleanorDescansa.text,La figura de Eleanor se deshace en un polvo dorado, como limaduras de latón. Por un instante, todos los relojes de la casa avanzan un segundo: <i>ganáis algo de tiempo</i>.
+EventEleanorDescansa.text,"La figura de Eleanor se deshace en un polvo dorado, como limaduras de latón. Por un instante, todos los relojes de la casa avanzan un segundo.\n\n<color=#7CFC00>«Ganáis algo de tiempo»</color>"
 EventEleanorDescansa.button1,Continuar
 EventRevelarObjetivo.text,"<b>Objetivo</b>\nAhora lo entendéis: Elias ha construido en el sótano una máquina para volver a la noche en que murió Eleanor. Cuando sus esferas marquen las 3:33, la grieta que ha abierto en el tiempo se rasgará del todo, y lo que espera al otro lado no es Eleanor.\n\n<b>Bajad al sótano y detened el mecanismo.</b>"
 EventRevelarObjetivo.button1,Continuar
-EventAvisoTiempo.text,"Todos los relojes de la casa empiezan a sonar a la vez, aunque ninguno se mueve. {rnd:hero} nota en la boca un sabor a hierro.\n\n<i>Queda muy poco tiempo.</i>"
+EventAvisoTiempo.text,"Todos los relojes de la casa empiezan a sonar a la vez, aunque ninguno se mueve. <color=#00FFFF>{rnd:hero}</color> nota en la boca un sabor a hierro.\n\n<color=#FF8C00>⚠ Queda muy poco tiempo ⚠</color>"
 EventAvisoTiempo.button1,Continuar
 EventDerrotaTiempo.text,"<b>Epílogo</b>\nA las 3:33 todas las esferas se alinean. La casa se dobla sobre sí misma como una hoja de papel y, por un instante, veis la noche de hace un año, la cama, a Eleanor... y detrás de ella algo que os mira desde el otro lado del tiempo.\n\nNadie volvió a ver la casa del relojero.\n\n<b>Habéis perdido.</b>"
 EventDerrotaTiempo.button1,Fin

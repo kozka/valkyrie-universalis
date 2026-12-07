@@ -3,7 +3,7 @@
 // board leans, the size of the text and of the board's pieces, and the advanced switches (docs/peticiones.md). Not
 // ported from Valkyrie.
 import { Game, Quest } from '@universalis/engine';
-import { setBoardKeepZoom, setBoardPieceScale, setBoardTilt } from '../board/Board.ts';
+import { setBoardCentreFirst, setBoardKeepZoom, setBoardPieceScale, setBoardTilt } from '../board/Board.ts';
 import { update } from './store.ts';
 
 /** The colours the app and the felt can have. They are theme.css's --tone-… roles. */
@@ -42,11 +42,13 @@ export type PieceSize = keyof typeof PIECE_SIZES;
  * The advanced switches, all off by default, so that a game plays as in Valkyrie: ask before the Mythos phase (#1173),
  * keep the zoom when the scenario moves the camera (#466), hide the pointer (#1663), read the events aloud as they show
  * (#390), remind of the horror checks after the monsters act (#683), draw a blank tile where one is missing (#1513),
- * translate a scenario that is not in the player's language (host/translator.ts). Two are on unless turned off: the soft
- * glow on a scenario's own buttons after a while without a press (`buttonHints`, board/QuestUILayer.tsx) and the
- * click of the menus' buttons (`clickSound`, audio/uiSounds.ts).
+ * translate a scenario that is not in the player's language (host/translator.ts). Some are on unless turned off: the
+ * soft glow on a scenario's own buttons after a while without a press (`buttonHints`, board/QuestUILayer.tsx), the
+ * click of the menus' buttons (`clickSound`, audio/uiSounds.ts), the mark of a tough monster's coming (`epicSpawns`),
+ * and the camera keeping what an event shows in the middle of the screen's width, above or below its window
+ * (`centreFirst`, board/focus.ts), nearer Valkyrie's camera than the free part beside a tall window.
  */
-export const SWITCHES = ['confirmPhase', 'keepZoom', 'hideCursor', 'autoRead', 'horrorReminder', 'blankTiles', 'autoTranslate', 'buttonHints', 'gameTimer', 'scenarioFaults', 'tvMode', 'clickSound', 'buttonsApart', 'epicSpawns'] as const;
+export const SWITCHES = ['confirmPhase', 'keepZoom', 'hideCursor', 'autoRead', 'horrorReminder', 'blankTiles', 'autoTranslate', 'buttonHints', 'gameTimer', 'scenarioFaults', 'tvMode', 'clickSound', 'buttonsApart', 'epicSpawns', 'centreFirst'] as const;
 export type Switch = (typeof SWITCHES)[number];
 
 const SECTION = 'Universalis';
@@ -162,7 +164,7 @@ export function setItemSize(value: ItemSize): void {
 }
 
 /** The switches that are on until the player turns them off. */
-const ON_BY_DEFAULT: ReadonlySet<Switch> = new Set(['buttonHints', 'clickSound', 'epicSpawns']);
+const ON_BY_DEFAULT: ReadonlySet<Switch> = new Set(['buttonHints', 'clickSound', 'epicSpawns', 'centreFirst']);
 
 export function switchOn(name: Switch): boolean {
   const value = setting(name);
@@ -274,4 +276,5 @@ export function applyPreferences(): void {
   setBoardTilt(TILTS[tilt()]);
   setBoardPieceScale(Math.max(PIECE_SIZES[pieceSize()], tv ? PIECE_SIZES.large : 0));
   setBoardKeepZoom(switchOn('keepZoom'));
+  setBoardCentreFirst(switchOn('centreFirst'));
 }

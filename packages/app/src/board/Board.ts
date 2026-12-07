@@ -106,6 +106,13 @@ export function setBoardKeepZoom(on: boolean): void {
   keepZoom = on;
 }
 
+/** Not in Valkyrie: whether the camera keeps what an event shows in the middle of the screen's width (board/focus.ts). */
+let centreFirst = true;
+
+export function setBoardCentreFirst(on: boolean): void {
+  centreFirst = on;
+}
+
 /** Called after every frame of the board, for what follows the quest's fading outside the canvas (quest UI elements). */
 const frameListeners = new Set<() => void>();
 
@@ -489,7 +496,10 @@ export class Board {
       if (document.documentElement.dataset.monsterPlace === 'bottom') bounds.bottom = Math.min(bounds.bottom, box(monsters.getBoundingClientRect()).top);
       else bounds.right = Math.min(bounds.right, box(monsters.getBoundingClientRect()).left);
     }
-    return freeCentre(bounds, windows.map(box));
+    // And left of the editor's panel, in a test (editor/TestPanel.tsx)
+    const panel = screen.querySelector('.test-panel');
+    if (panel !== null && panel.getBoundingClientRect().width > 0) bounds.right = Math.min(bounds.right, box(panel.getBoundingClientRect()).left);
+    return freeCentre(bounds, windows.map(box), centreFirst);
   }
 
   /** Draws what was added to the board since the last frame, and forgets what was destroyed. */
@@ -695,6 +705,8 @@ export class Board {
   // Valkyrie: CameraController.cs CameraController.Update (latch positions on mouse down) and FixedUpdate (touches)
   private pointerDown(e: PointerEvent): void {
     if (e.pointerType === 'mouse' && e.button !== 0) return;
+    // Not in Valkyrie: what lies over the board with presses of its own (the editor's minis in a test) is not pressed through
+    if (e.target instanceof Element && e.target.closest('[data-own-pointer]') !== null) return;
     const at = this.local(e);
     this.pointers.set(e.pointerId, at);
     // Later events of this pointer come here, even over a quest UI element, which then gets no click of its own

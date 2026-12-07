@@ -183,6 +183,7 @@ OPTIONS_ADVANCED_TEXT,Cambiamenti al modo di giocare. Con tutto disattivato, si 
 CONFIRM_PHASE,Chiedere prima di terminare la fase degli investigatori
 CONFIRM_PHASE_TEXT,Terminare la fase degli investigatori e iniziare la fase dei Miti?
 KEEP_ZOOM,Mantenere il mio zoom quando lo scenario muove la telecamera
+CENTRE_FIRST,Preferire il centro quando lo scenario muove la telecamera
 HIDE_CURSOR,Nascondere il puntatore del mouse
 LOG_COPIED,Copiato
 READ_ALOUD,Leggi ad alta voce

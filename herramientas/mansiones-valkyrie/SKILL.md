@@ -31,6 +31,7 @@ Responde en español salvo que el usuario use otro idioma. Explica las cosas en 
 | `references/mecanismos-ui.md` | Aparatos hechos con UI: interruptores, teclados con memoria (el piano), visores con números, diales, recorridos en primera persona, mochilas con ranuras, bucles que se llaman a sí mismos | Cuando la escena pide algo que la mesa maneje (una máquina, una caja fuerte, un mapa) |
 | `references/desafios.md` | Enigmas que se piensan, amenaza que caza, decisiones que pesan, responder como personaje, desafío justo, plantar y cobrar el giro, efecto «¡oh!», con recetas | Al diseñar los desafíos y al construirlos |
 | `references/escritura.md` | Oficio de escritor: estructura, frase a frase, personajes, vicios de principiante (sí/no), estilos de autor | Antes de escribir textos y al revisarlos |
+| `references/formato-textos.md` | Colores y marcas de cada clase de texto: tiradas, lo que se gana y se pierde, montaje, notas, avisos, reglas, Mitos, nombres; cómo se monta una ventana; plantillas; la descripción del escenario | Al escribir cualquier texto del escenario y al revisarlos |
 | `references/partida-de-mesa.md` | Simular partidas de mesa (posiciones, 2 acciones, dados, Horror) con 2, 3 y 4 investigadores sobre el motor de Universalis: montar el perfil del escenario, batería de partidas, cómo leer la tabla, errores que engañan y lecciones de diseño (ventanas de una ronda, trabajo para el cuarto, compensar a 2) | Antes de dar por bueno el ritmo y el equilibrio, y cuando el usuario pida «jugarla de verdad» |
 | `references/revision.md` | Rúbrica de nueve criterios (1-5) y encargo para un revisor independiente | Al terminar un escenario y al revisar uno ajeno |
 | `references/datos-tienda.md` | Qué tienen los escenarios mejor valorados de la tienda (127 con 40 partidas o más) | Al planificar, para decidir dónde poner el esfuerzo |
@@ -96,24 +97,39 @@ Lo que más escenarios rompe. Detalles en `formato-escenario.md`.
    ```bash
    python scripts/nuevo_escenario.py MiEscenario --titulo "Título" --destino <carpeta> \
           [--loseta TileSideEntryHall] [--duracion 60-90] [--minhero 2] [--maxhero 4] \
-          [--dificultad 0.6] [--packs "SoA"] [--autor "Nombre"] [--idioma Spanish] [--ingles]
+          [--dificultad 0.6] [--packs "SoA"] [--autor "Nombre"] [--idioma Spanish] [--ingles] \
+          [--pistas 2] [--sin-paredes]
    ```
-   Crea arranque, prólogo, primera loseta, investigadores, una Exploración en una puerta (o en un
-   borde abierto si la loseta es una calle o un muelle), una Búsqueda, escalada de Mitos y plazo
-   calculados con `--duracion`, aviso de tiempo, objetivo y finales, y muestra la tabla de rondas
-   por número de investigadores. Valida sin errores. `objetivo=1` es provisional: escálalo
-   (`patrones.md` §8) cuando haya varias fuentes de progreso.
+   Crea arranque, prólogo, primera loseta, investigadores (con las Pistas con que empieza cada uno,
+   2 por defecto: lo dicen casi todos los escenarios de la tienda), una Exploración en una puerta (o
+   en un borde abierto si la loseta es una calle o un muelle), una ficha de Pared en cada una de las
+   otras puertas (con el giro de su lado: el dibujo ocupa media ficha, `mapa-losetas.md` §3; si la
+   historia sigue por una, cambia su Pared por una Exploración), una Búsqueda, escalada de Mitos y
+   plazo calculados con `--duracion`, aviso de tiempo, objetivo y finales, y muestra la tabla de
+   rondas por número de investigadores. Valida sin errores ni avisos. `objetivo=1` es provisional:
+   escálalo (`patrones.md` §8) cuando haya varias fuentes de progreso.
 3. **Mapa.** Elige losetas por lo que tienen dibujado (`python scripts/losetas.py buscar altar`,
    `… buscar biblioteca chimenea --pack MoMBase`) o por nombre (`python scripts/buscar.py biblioteca
    --tipo losetas`), mira sus zonas, puertas y objetos (`python scripts/losetas.py ver TileSideLibrary`)
    y calcula posiciones
    (`python scripts/mapa.py MiEscenario --colocar TileSideLibrary --junto-a TileInicio --lado N`).
+   Mira al otro lado de cada puerta (`python scripts/mapa.py MiEscenario`): si da a la pared de otra
+   loseta, tápala con una ficha de Pared o ábrela con una de Puerta; si no lleva a ninguna loseta y la
+   historia no sigue por ahí, tápala con una Pared (`mapa-losetas.md` §7). El informe acaba con las
+   fichas que faltan (punto, giro y evento que coloca la loseta) y `validar.py` avisa de cada una: no
+   des el mapa por terminado con puertas «⚠ sin tapar». Copia el giro que da: el de una Pared o una
+   Puerta depende del lado de la puerta (Pared 0 norte, 270 este, 180 sur, 90 oeste; Puerta al revés),
+   y con otro su dibujo queda fuera de sitio (`validar.py` también avisa de eso).
 4. **Contenido.** Construye zona a zona con `patrones.md`: ficha de Exploración → evento que revela
    loseta y fichas → búsquedas, interacciones, personajes → progreso → objetivo → final. Usa el
    ejemplo `assets/ejemplo/LaCasaDelRelojero` como modelo.
    **Describe cada sala al colocarla** con lo que llama la atención, y que cada ficha salga de esa
    descripción y dé algo que encaje con dónde se busca (`investigacion.md` §3-§5): nada de registrar
    por si acaso.
+   **Da formato a cada texto** según `formato-textos.md`: narración sin color; tras el separador, la
+   tirada con el atributo en azul, lo que se gana en verde, lo que se pierde en carmesí, lo que hay que
+   colocar en oro y las notas en gris; nombres propios en negrita; `{action}` en violeta en los
+   botones; y la frase verde de moverse gratis al final de cada exploración.
    Coloca cada ficha donde tenga sentido y escribe su texto con lo que hay dibujado allí (sección
    «Lo que hay dibujado en las losetas»): `python scripts/losetas.py colocar MiEscenario
    Tile_cocina:fogón` da `xposition`/`yposition` sobre ese objeto; `:s2`, en una zona libre.
@@ -164,7 +180,9 @@ El identificador (nombre de carpeta) va sin espacios ni acentos y nunca `EditorS
 1. Consigue la carpeta (los escenarios en edición están en `%APPDATA%\Valkyrie\MoM\Editor\<Id>\`).
    Un `.valkyrie` es un ZIP: descomprímelo en una carpeta con el nombre del identificador.
 2. `validar.py`, `grafo.py`, `mapa.py` (informe y PNG con `--zonas`) y `losetas.py donde <carpeta>`
-   (en qué zona y junto a qué objeto cae cada ficha). Si los avisos son muchos, agrúpalos. Si piden
+   (en qué zona y junto a qué objeto cae cada ficha). Si los avisos son muchos, agrúpalos. Mira
+   también lo básico que tienen casi todos y `validar.py` sugiere: que el arranque diga con cuántas
+   Pistas empieza cada investigador y que cada exploración diga que se puede entrar. Si piden
    revisar la calidad (no solo que funcione), haz además la revisión con rúbrica de `revision.md` y la lista de
    `investigacion.md` §13, que acaba en cambios concretos por componente («quitaría esto, aquí
    mejor esto»).
@@ -189,7 +207,7 @@ tabla de diagnóstico en `valkyrie-app.md` §12.
 
 1. Copia las claves del idioma por defecto a `Localization.<Idioma>.txt` (primera línea
    `.,<Idioma>`) y tradúcelas conservando marcas (`{c:…}`, `{qst:…}`, `{rnd:hero}`, `{type}`,
-   iconos como `{lore}`), etiquetas `<b>`/`<i>` y `\n`.
+   iconos como `{lore}`), etiquetas `<b>`/`<i>`/`<color>` y `\n`.
 2. Añade el fichero a `[QuestText]` (con `valkyrie_io` basta `sc.set_text("English", …)` y `save()`).
 3. Valida. Terminología oficial en español: `reglas-mom.md` §17.
 
@@ -216,8 +234,10 @@ con su posición y una pista de uso (registrar, interactuar, esconderse, trepar,
 Es una ayuda, no un límite: describe lo dibujado, no lo que puede pasar. Un armario puede esconder
 un pasadizo y una zona vacía puede tener lo que la historia necesite. Si los datos no encajan con lo
 que el usuario ve, manda lo que ve (las anotaciones son manuales y puede haber pequeños errores);
-si te pasa una imagen de la loseta, mírala. Las losetas de 1ª edición y las de `customImage` no
-tienen zonas.
+si te pasa una imagen de la loseta, mírala. Las puertas y bordes abiertos de las 237 caras oficiales
+(también las 63 de 1ª edición) se revisaron una a una sobre su arte; zonas y objetos están contrastados
+con dónde ponen sus fichas los autores de los paquetes publicados, y los objetos que se añadieron así
+llevan `"fuente": "corpus"`. Las losetas de 1ª edición y las de `customImage` no tienen zonas.
 
 ## Scripts
 
@@ -241,6 +261,8 @@ Todos en `scripts/`, sin dependencias salvo Pillow para `--png`. Ejecútalos con
 | `valkyrie_io.py` | Librería: `Scenario.load/set/set_text/rename/delete/references/save` con el formato exacto de Valkyrie |
 | `construir_catalogo.py <clon de Valkyrie> [--packs <packs de la comunidad>]` | Regenera el catálogo si sale una versión nueva de Valkyrie o de TLE |
 | `construir_losetas.py --mcp <clon de ValkyrieMCP> [--traducciones f.json]` | Regenera `contenido_losetas.json` conservando las traducciones; dice qué textos nuevos faltan por traducir |
+| `construir_aberturas.py <escenarios publicados> [--informe f.md] [--aplicar]` | Contrasta las puertas de `geometria_losetas.json` con dónde ponen los autores Exploración, Puerta y Pared; qué hacen con cada clase de puerta; cuántos paquetes usan cada cara (`--aplicar` lo guarda) |
+| `revisar_contenido.py <escenarios publicados> [--informe f.md] [--aplicar]` | Contrasta zonas y objetos de `contenido_losetas.json` con las fichas y los textos de los autores: anotaciones giradas, Búsquedas sin objeto anotado (`--aplicar` añade los que se reconocen) |
 
 ## Lo que Valkyrie no puede hacer (y cómo se suple)
 

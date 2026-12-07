@@ -33,7 +33,8 @@
 "kind": "open"
 }
 ],
-"desc": "Brick-walled alley with hanging lantern and barrels"
+"desc": "Brick-walled alley with hanging lantern and barrels",
+"uso": 17
 },
 "TileSideAlley2": {
 "pack": "base",
@@ -69,7 +70,8 @@
 "kind": "open"
 }
 ],
-"desc": "Dark brick alley with crates, barrels, and debris"
+"desc": "Dark brick alley with crates, barrels, and debris",
+"uso": 23
 },
 "TileSideAlleyCorner1": {
 "pack": "base",
@@ -105,7 +107,8 @@
 "kind": "open"
 }
 ],
-"desc": "Brick alley corner open east and turning south"
+"desc": "Brick alley corner open east and turning south",
+"uso": 22
 },
 "TileSideAlleyCorner2": {
 "pack": "base",
@@ -140,7 +143,8 @@
 "kind": "door"
 }
 ],
-"desc": "Brick alley corner open west with barrels and streetlamp"
+"desc": "Brick alley corner open west with barrels and streetlamp",
+"uso": 19
 },
 "TileSideAlleyEnd": {
 "pack": "base",
@@ -176,7 +180,8 @@
 "kind": "door"
 }
 ],
-"desc": "Dead-end alley with fruit stand, barrels, and curved pipe"
+"desc": "Dead-end alley with fruit stand, barrels, and curved pipe",
+"uso": 9
 },
 "TileSideAttic": {
 "pack": "base",
@@ -200,7 +205,8 @@
 }
 ],
 "W": [],
-"desc": "Dark wooden attic with stairs down and skylight overhead"
+"desc": "Dark wooden attic with stairs down and skylight overhead",
+"uso": 23
 },
 "TileSideBallroom": {
 "pack": "base",
@@ -224,7 +230,8 @@
 "kind": "door"
 }
 ],
-"desc": "Elegant ballroom with herringbone floor, piano, and chandelier"
+"desc": "Elegant ballroom with herringbone floor, piano, and chandelier",
+"uso": 32
 },
 "TileSideBasement": {
 "pack": "base",
@@ -260,7 +267,8 @@
 "kind": "door"
 }
 ],
-"desc": "Grimy basement with furnace, stairs up, and stone pillars"
+"desc": "Grimy basement with furnace, stairs up, and stone pillars",
+"uso": 44
 },
 "TileSideBathroom": {
 "pack": "base",
@@ -290,7 +298,8 @@
 "kind": "open"
 }
 ],
-"desc": "Bathroom with bathtub and hallway with desk and chair"
+"desc": "Bathroom with bathtub and hallway with desk and chair",
+"uso": 58
 },
 "TileSideBeach": {
 "pack": "base",
@@ -326,7 +335,8 @@
 "kind": "open"
 }
 ],
-"desc": "Sandy beach with beached rowboat and wooden shack"
+"desc": "Sandy beach with beached rowboat and wooden shack",
+"uso": 22
 },
 "TileSideBedroom1": {
 "pack": "base",
@@ -350,7 +360,8 @@
 ],
 "S": [],
 "W": [],
-"desc": "Cozy bedroom with bed, chair, and diagonal wall division"
+"desc": "Cozy bedroom with bed, chair, and diagonal wall division",
+"uso": 60
 },
 "TileSideBedroom2": {
 "pack": "base",
@@ -368,7 +379,8 @@
 }
 ],
 "W": [],
-"desc": "Cluttered bedroom with couch, rug, and stacked luggage"
+"desc": "Cluttered bedroom with couch, rug, and stacked luggage",
+"uso": 58
 },
 "TileSideBellTower": {
 "pack": "base",
@@ -386,7 +398,8 @@
 "E": [],
 "S": [],
 "W": [],
-"desc": "Bell tower interior with spiral staircase and large bell"
+"desc": "Bell tower interior with spiral staircase and large bell",
+"uso": 31
 },
 "TileSideBilliardsRoom": {
 "pack": "base",
@@ -404,7 +417,8 @@
 ],
 "S": [],
 "W": [],
-"desc": "Billiards room with pool table, bar area, and leather chairs"
+"desc": "Billiards room with pool table, bar area, and leather chairs",
+"uso": 51
 },
 "TileSideConservatory": {
 "pack": "base",
@@ -445,7 +459,8 @@
 "kind": "open"
 }
 ],
-"desc": "Glass conservatory with stone path leading through garden to greenhouse"
+"desc": "Glass conservatory with stone path leading through garden to greenhouse",
+"uso": 33
 },
 "TileSideDiningRoom": {
 "pack": "base",
@@ -475,7 +490,8 @@
 "kind": "door"
 }
 ],
-"desc": "Dining room with long counter, hexagonal kitchen floor, and stove"
+"desc": "Dining room with long counter, hexagonal kitchen floor, and stove",
+"uso": 58
 },
 "TileSideDock1": {
 "pack": "base",
@@ -511,7 +527,8 @@
 "kind": "open"
 }
 ],
-"desc": "Weathered wooden dock with crates and barrels by the water"
+"desc": "Weathered wooden dock with crates and barrels by the water",
+"uso": 15
 },
 "TileSideDock2": {
 "pack": "base",
@@ -547,7 +564,8 @@
 "kind": "open"
 }
 ],
-"desc": "Dark wet dock planks with rope, life preserver, and mooring posts"
+"desc": "Dark wet dock planks with rope, life preserver, and mooring posts",
+"uso": 16
 },
 "TileSideEntryHall": {
 "pack": "base",
@@ -593,7 +611,8 @@
 "kind": "door"
 }
 ],
-"desc": "Checkered tile entry hall with armchair and stone columns"
+"desc": "Checkered tile entry hall with armchair and stone columns",
+"uso": 43
 },
 "TileSideFleaMarket": {
 "pack": "base",
@@ -629,7 +648,8 @@
 "kind": "open"
 }
 ],
-"desc": "Bustling outdoor flea market with striped awnings and scattered crates"
+"desc": "Bustling outdoor flea market with striped awnings and scattered crates",
+"uso": 21
 },
 "TileSideHall1": {
 "pack": "base",
@@ -665,7 +685,8 @@
 "kind": "open"
 }
 ],
-"desc": "Wooden hallway with large red rug and side doors"
+"desc": "Wooden hallway with large red rug and side doors",
+"uso": 16
 },
 "TileSideHall2": {
 "pack": "base",
@@ -706,7 +727,8 @@
 "kind": "open"
 }
 ],
-"desc": "Wooden hallway with red chair, papers, and ceiling lights"
+"desc": "Wooden hallway with red chair, papers, and ceiling lights",
+"uso": 33
 },
 "TileSideHallCorner1": {
 "pack": "base",
@@ -747,7 +769,8 @@
 "kind": "open"
 }
 ],
-"desc": "L-shaped corner hallway with potted plant and small table"
+"desc": "L-shaped corner hallway with potted plant and small table",
+"uso": 29
 },
 "TileSideHallCorner2": {
 "pack": "base",
@@ -782,7 +805,8 @@
 }
 ],
 "W": [],
-"desc": "L-shaped corner hallway with round rug and side table"
+"desc": "L-shaped corner hallway with round rug and side table",
+"uso": 29
 },
 "TileSideHallEnd": {
 "pack": "base",
@@ -818,7 +842,8 @@
 "kind": "open"
 }
 ],
-"desc": "Dead-end hallway with dark rug, red chair, and scattered papers"
+"desc": "Dead-end hallway with dark rug, red chair, and scattered papers",
+"uso": 42
 },
 "TileSideHallStairs": {
 "pack": "base",
@@ -842,7 +867,8 @@
 "kind": "door"
 }
 ],
-"desc": "Red-carpeted staircase descending between walled landings"
+"desc": "Red-carpeted staircase descending between walled landings",
+"uso": 39
 },
 "TileSideHouseBoat": {
 "pack": "base",
@@ -878,7 +904,8 @@
 "kind": "open"
 }
 ],
-"desc": "Small wooden houseboat deck cluttered with rope and supplies"
+"desc": "Small wooden houseboat deck cluttered with rope and supplies",
+"uso": 22
 },
 "TileSideInteriorHall": {
 "pack": "base",
@@ -907,7 +934,8 @@
 "kind": "door"
 }
 ],
-"desc": "Interior hall with parquet floor, ornate clock, and bed alcove"
+"desc": "Interior hall with parquet floor, ornate clock, and bed alcove",
+"uso": 53
 },
 "TileSideLibrary": {
 "pack": "base",
@@ -931,7 +959,8 @@
 }
 ],
 "W": [],
-"desc": "Library with bookshelves, ornate rug, and reading furniture"
+"desc": "Library with bookshelves, ornate rug, and reading furniture",
+"uso": 48
 },
 "TileSideLobby": {
 "pack": "base",
@@ -982,7 +1011,8 @@
 "kind": "door"
 }
 ],
-"desc": "Grand lobby with red walls, checkered floor, and chandelier"
+"desc": "Grand lobby with red walls, checkered floor, and chandelier",
+"uso": 52
 },
 "TileSideLounge": {
 "pack": "base",
@@ -1006,7 +1036,8 @@
 }
 ],
 "W": [],
-"desc": "Elegant lounge with sofas, armchairs, and herringbone parquet floors"
+"desc": "Elegant lounge with sofas, armchairs, and herringbone parquet floors",
+"uso": 52
 },
 "TileSideOffice": {
 "pack": "base",
@@ -1030,7 +1061,8 @@
 "kind": "door"
 }
 ],
-"desc": "Cluttered office with desk, chair, stairs, and filing cabinets"
+"desc": "Cluttered office with desk, chair, stairs, and filing cabinets",
+"uso": 65
 },
 "TileSideParkPond": {
 "pack": "base",
@@ -1062,16 +1094,12 @@
 "W": [
 {
 "frm": 0.0,
-"to": 3.23,
-"kind": "open"
-},
-{
-"frm": 3.64,
 "to": 7.0,
 "kind": "open"
 }
 ],
-"desc": "Dark park pond surrounded by grass, trees, and a gravel path"
+"desc": "Dark park pond surrounded by grass, trees, and a gravel path",
+"uso": 27
 },
 "TileSidePier": {
 "pack": "base",
@@ -1107,7 +1135,8 @@
 "kind": "open"
 }
 ],
-"desc": "Wooden pier shed with green tiled dock area and water access"
+"desc": "Wooden pier shed with green tiled dock area and water access",
+"uso": 20
 },
 "TileSideRentalDock": {
 "pack": "base",
@@ -1143,7 +1172,8 @@
 "kind": "open"
 }
 ],
-"desc": "Boat rental dock with shack, rowboats, and rope pilings"
+"desc": "Boat rental dock with shack, rowboats, and rope pilings",
+"uso": 10
 },
 "TileSideRootCellar": {
 "pack": "base",
@@ -1184,7 +1214,8 @@
 "kind": "open"
 }
 ],
-"desc": "Root cellar with barrels, shelves, and stairs leading to grassy yard"
+"desc": "Root cellar with barrels, shelves, and stairs leading to grassy yard",
+"uso": 25
 },
 "TileSideStorefront": {
 "pack": "base",
@@ -1220,7 +1251,8 @@
 "kind": "open"
 }
 ],
-"desc": "Cobblestone street frontage with interior shop shelves and wooden walls"
+"desc": "Cobblestone street frontage with interior shop shelves and wooden walls",
+"uso": 33
 },
 "TileSideStreet1": {
 "pack": "base",
@@ -1256,7 +1288,8 @@
 "kind": "open"
 }
 ],
-"desc": "Dark cobblestone street section with lamplight and drainpipe"
+"desc": "Dark cobblestone street section with lamplight and drainpipe",
+"uso": 24
 },
 "TileSideStreet2": {
 "pack": "base",
@@ -1292,7 +1325,8 @@
 "kind": "open"
 }
 ],
-"desc": "Cobblestone street segment with one doorway along north wall"
+"desc": "Cobblestone street segment with one doorway along north wall",
+"uso": 35
 },
 "TileSideStreetCorner1": {
 "pack": "base",
@@ -1333,7 +1367,8 @@
 "kind": "open"
 }
 ],
-"desc": "Street corner with cobblestones, building walls on north and west"
+"desc": "Street corner with cobblestones, building walls on north and west",
+"uso": 31
 },
 "TileSideStreetCorner2": {
 "pack": "base",
@@ -1374,7 +1409,8 @@
 "kind": "open"
 }
 ],
-"desc": "Dark cobblestone street corner with stairs descending east"
+"desc": "Dark cobblestone street corner with stairs descending east",
+"uso": 20
 },
 "TileSideStreetCorner3": {
 "pack": "base",
@@ -1410,7 +1446,8 @@
 "kind": "open"
 }
 ],
-"desc": "Brick street corner with manhole cover and dim lighting"
+"desc": "Brick street corner with manhole cover and dim lighting",
+"uso": 17
 },
 "TileSideStudy": {
 "pack": "base",
@@ -1434,7 +1471,8 @@
 "kind": "door"
 }
 ],
-"desc": "Wood-floored study with armchair, rug, trunks, and globe"
+"desc": "Wood-floored study with armchair, rug, trunks, and globe",
+"uso": 55
 },
 "TileSideToolShed": {
 "pack": "base",
@@ -1470,7 +1508,8 @@
 "kind": "open"
 }
 ],
-"desc": "Small walled tool shed surrounded by open grassy yard with paths"
+"desc": "Small walled tool shed surrounded by open grassy yard with paths",
+"uso": 22
 },
 "TileSideTownSquare": {
 "pack": "base",
@@ -1506,7 +1545,8 @@
 "kind": "open"
 }
 ],
-"desc": "Circular cobblestone town square with ornate central fountain"
+"desc": "Circular cobblestone town square with ornate central fountain",
+"uso": 33
 },
 "TileSideWarehouse": {
 "pack": "base",
@@ -1536,7 +1576,8 @@
 "kind": "door"
 }
 ],
-"desc": "Wooden warehouse interior cluttered with crates and barrels"
+"desc": "Wooden warehouse interior cluttered with crates and barrels",
+"uso": 33
 },
 "TileSideYard1": {
 "pack": "base",
@@ -1572,7 +1613,8 @@
 "kind": "open"
 }
 ],
-"desc": "Garden yard with wooden deck, bench, plant, and stone patio"
+"desc": "Garden yard with wooden deck, bench, plant, and stone patio",
+"uso": 22
 },
 "TileSideYard2": {
 "pack": "base",
@@ -1608,7 +1650,8 @@
 "kind": "open"
 }
 ],
-"desc": "Grassy yard with stone path, well, and wooden bridge"
+"desc": "Grassy yard with stone path, well, and wooden bridge",
+"uso": 44
 },
 "TileSideAtticStorage": {
 "pack": "btt",
@@ -1626,7 +1669,8 @@
 }
 ],
 "W": [],
-"desc": "Cluttered attic storage room with crates and old equipment"
+"desc": "Cluttered attic storage room with crates and old equipment",
+"uso": 8
 },
 "TileSideBalcony": {
 "pack": "btt",
@@ -1641,28 +1685,11 @@
 "kind": "door"
 }
 ],
-"E": [
-{
-"frm": 0.22,
-"to": 3.5,
-"kind": "open"
-}
-],
-"S": [
-{
-"frm": 0.0,
-"to": 7.0,
-"kind": "open"
-}
-],
-"W": [
-{
-"frm": 0.22,
-"to": 3.5,
-"kind": "open"
-}
-],
-"desc": "Outdoor balcony with ornate circular tile pattern and railing"
+"E": [],
+"S": [],
+"W": [],
+"desc": "Outdoor balcony with ornate circular tile pattern and railing",
+"uso": 14
 },
 "TileSideBasementStorage": {
 "pack": "btt",
@@ -1686,7 +1713,8 @@
 }
 ],
 "W": [],
-"desc": "Dark basement filled with crates, barrels, and old junk"
+"desc": "Dark basement filled with crates, barrels, and old junk",
+"uso": 4
 },
 "TileSideBedroom": {
 "pack": "btt",
@@ -1704,7 +1732,8 @@
 }
 ],
 "W": [],
-"desc": "Small bedroom with bed, round rug, and frosted window"
+"desc": "Small bedroom with bed, round rug, and frosted window",
+"uso": 6
 },
 "TileSideDiningRoomMAD23": {
 "pack": "btt",
@@ -1734,7 +1763,8 @@
 "kind": "door"
 }
 ],
-"desc": "Formal dining room with large round table and herringbone floor"
+"desc": "Formal dining room with large round table and herringbone floor",
+"uso": 8
 },
 "TileSideEntryHallMAD23": {
 "pack": "btt",
@@ -1775,7 +1805,8 @@
 "kind": "door"
 }
 ],
-"desc": "Entry hall with checkered floor, overturned furniture, and staircase"
+"desc": "Entry hall with checkered floor, overturned furniture, and staircase",
+"uso": 5
 },
 "TileSideHallCorner": {
 "pack": "btt",
@@ -1805,7 +1836,8 @@
 }
 ],
 "W": [],
-"desc": "L-shaped hallway corner with wooden floor and round rug"
+"desc": "L-shaped hallway corner with wooden floor and round rug",
+"uso": 8
 },
 "TileSideHallStairsMAD23": {
 "pack": "btt",
@@ -1835,7 +1867,8 @@
 }
 ],
 "W": [],
-"desc": "Hallway with dark descending staircase and tiled landing"
+"desc": "Hallway with dark descending staircase and tiled landing",
+"uso": 6
 },
 "TileSideKitchen": {
 "pack": "btt",
@@ -1853,7 +1886,8 @@
 }
 ],
 "W": [],
-"desc": "Kitchen with checkered floor, stove, and adjacent pantry storage"
+"desc": "Kitchen with checkered floor, stove, and adjacent pantry storage",
+"uso": 7
 },
 "TileSideLibraryMAD23": {
 "pack": "btt",
@@ -1877,7 +1911,8 @@
 "kind": "door"
 }
 ],
-"desc": "Cozy library with wall-to-wall bookshelves and reading globe"
+"desc": "Cozy library with wall-to-wall bookshelves and reading globe",
+"uso": 8
 },
 "TileSidePorch": {
 "pack": "btt",
@@ -1912,7 +1947,8 @@
 }
 ],
 "W": [],
-"desc": "Covered porch with wooden walls opening onto yard and garden"
+"desc": "Covered porch with wooden walls opening onto yard and garden",
+"uso": 5
 },
 "TileSideYard1MAD23": {
 "pack": "btt",
@@ -1953,7 +1989,8 @@
 "kind": "open"
 }
 ],
-"desc": "Side yard with stone well, garden path, and wooden shed"
+"desc": "Side yard with stone well, garden path, and wooden shed",
+"uso": 5
 },
 "TileSideBaggageCar": {
 "pack": "hj",
@@ -1983,7 +2020,8 @@
 "kind": "door"
 }
 ],
-"desc": "Train baggage car packed with crates and luggage"
+"desc": "Train baggage car packed with crates and luggage",
+"uso": 1
 },
 "TileSideBridge": {
 "pack": "hj",
@@ -1991,27 +2029,9 @@
 "h": 3.5,
 "image": "TILE_BRIDGE_MAD27",
 "bundled": false,
-"N": [
-{
-"frm": 3.88,
-"to": 6.69,
-"kind": "open"
-}
-],
-"E": [
-{
-"frm": 0.41,
-"to": 3.09,
-"kind": "open"
-}
-],
-"S": [
-{
-"frm": 3.88,
-"to": 6.69,
-"kind": "open"
-}
-],
+"N": [],
+"E": [],
+"S": [],
 "W": [
 {
 "frm": 1.23,
@@ -2019,7 +2039,8 @@
 "kind": "door"
 }
 ],
-"desc": "Ship bridge with helm station and skylights on starboard side"
+"desc": "Ship bridge with helm station and skylights on starboard side",
+"uso": 6
 },
 "TileSideCabin1": {
 "pack": "hj",
@@ -2042,7 +2063,8 @@
 }
 ],
 "W": [],
-"desc": "Two small passenger cabins with herringbone parquet flooring"
+"desc": "Two small passenger cabins with herringbone parquet flooring",
+"uso": 0
 },
 "TileSideCabin3": {
 "pack": "hj",
@@ -2065,7 +2087,8 @@
 }
 ],
 "W": [],
-"desc": "Two cabins with ornate rug and washtub on wooden floor"
+"desc": "Two cabins with ornate rug and washtub on wooden floor",
+"uso": 1
 },
 "TileSideCarboose": {
 "pack": "hj",
@@ -2101,7 +2124,8 @@
 "kind": "open"
 }
 ],
-"desc": "Train caboose with corrugated exterior section and stored equipment"
+"desc": "Train caboose with corrugated exterior section and stored equipment",
+"uso": 4
 },
 "TileSideChartRoom": {
 "pack": "hj",
@@ -2125,7 +2149,8 @@
 }
 ],
 "W": [],
-"desc": "Navigation chart room with large map table and bookshelf"
+"desc": "Navigation chart room with large map table and bookshelf",
+"uso": 8
 },
 "TileSideCrewBedroom": {
 "pack": "hj",
@@ -2143,7 +2168,8 @@
 ],
 "S": [],
 "W": [],
-"desc": "Crew sleeping quarters with three hammock bunks and pipes"
+"desc": "Crew sleeping quarters with three hammock bunks and pipes",
+"uso": 7
 },
 "TileSideDiningCar1": {
 "pack": "hj",
@@ -2151,13 +2177,7 @@
 "h": 3.5,
 "image": "Tile_Dining_Car_1_MAD27",
 "bundled": false,
-"N": [
-{
-"frm": 0.9,
-"to": 6.06,
-"kind": "open"
-}
-],
+"N": [],
 "E": [
 {
 "frm": 0.21,
@@ -2165,13 +2185,7 @@
 "kind": "open"
 }
 ],
-"S": [
-{
-"frm": 0.9,
-"to": 6.06,
-"kind": "open"
-}
-],
+"S": [],
 "W": [
 {
 "frm": 1.23,
@@ -2179,7 +2193,8 @@
 "kind": "door"
 }
 ],
-"desc": "Elegant dining car with six white-clothed tables and red seats"
+"desc": "Elegant dining car with six white-clothed tables and red seats",
+"uso": 3
 },
 "TileSideDiningCar2": {
 "pack": "hj",
@@ -2209,7 +2224,8 @@
 "kind": "open"
 }
 ],
-"desc": "Dining car kitchen with checkered tile floor and cooking station"
+"desc": "Dining car kitchen with checkered tile floor and cooking station",
+"uso": 3
 },
 "TileSideDiningRoomMAD27": {
 "pack": "hj",
@@ -2239,7 +2255,8 @@
 }
 ],
 "W": [],
-"desc": "Grand ship dining room with four round tables on herringbone floor"
+"desc": "Grand ship dining room with four round tables on herringbone floor",
+"uso": 2
 },
 "TileSideEngine": {
 "pack": "hj",
@@ -2275,7 +2292,8 @@
 "kind": "door"
 }
 ],
-"desc": "Train engine with large boiler and open cab with controls"
+"desc": "Train engine with large boiler and open cab with controls",
+"uso": 7
 },
 "TileSideEngineRoom": {
 "pack": "hj",
@@ -2299,7 +2317,8 @@
 ],
 "S": [],
 "W": [],
-"desc": "Dark ship engine room with heavy machinery and metal catwalks"
+"desc": "Dark ship engine room with heavy machinery and metal catwalks",
+"uso": 5
 },
 "TileSideFreightCar1": {
 "pack": "hj",
@@ -2335,7 +2354,8 @@
 "kind": "door"
 }
 ],
-"desc": "Dark wooden freight car interior with crates and machinery"
+"desc": "Dark wooden freight car interior with crates and machinery",
+"uso": 2
 },
 "TileSideFreightCar2": {
 "pack": "hj",
@@ -2371,7 +2391,8 @@
 "kind": "open"
 }
 ],
-"desc": "Open-top freight car loaded with crates and cargo containers"
+"desc": "Open-top freight car loaded with crates and cargo containers",
+"uso": 2
 },
 "TileSideLifeBoat": {
 "pack": "hj",
@@ -2407,7 +2428,8 @@
 "kind": "open"
 }
 ],
-"desc": "Wooden lifeboat with ropes and nautical equipment on water"
+"desc": "Wooden lifeboat with ropes and nautical equipment on water",
+"uso": 2
 },
 "TileSideLoungeCar": {
 "pack": "hj",
@@ -2431,7 +2453,8 @@
 "kind": "door"
 }
 ],
-"desc": "Ornate lounge car with cushioned seating and decorative carpet"
+"desc": "Ornate lounge car with cushioned seating and decorative carpet",
+"uso": 4
 },
 "TileSideMedicalOffice": {
 "pack": "hj",
@@ -2455,7 +2478,8 @@
 "kind": "door"
 }
 ],
-"desc": "Medical office with tiled floor, exam table, and cabinets"
+"desc": "Medical office with tiled floor, exam table, and cabinets",
+"uso": 6
 },
 "TileSideObservationCar": {
 "pack": "hj",
@@ -2491,7 +2515,8 @@
 "kind": "open"
 }
 ],
-"desc": "Open observation car with wooden bench and railing at rear of train"
+"desc": "Open observation car with wooden bench and railing at rear of train",
+"uso": 1
 },
 "TileSidePassengerCar1": {
 "pack": "hj",
@@ -2499,13 +2524,7 @@
 "h": 3.5,
 "image": "TILE_PASSENGER_CAR_1_MAD27",
 "bundled": false,
-"N": [
-{
-"frm": 4.18,
-"to": 6.23,
-"kind": "open"
-}
-],
+"N": [],
 "E": [
 {
 "frm": 0.4,
@@ -2513,13 +2532,7 @@
 "kind": "open"
 }
 ],
-"S": [
-{
-"frm": 0.71,
-"to": 2.76,
-"kind": "open"
-}
-],
+"S": [],
 "W": [
 {
 "frm": 1.23,
@@ -2527,7 +2540,8 @@
 "kind": "door"
 }
 ],
-"desc": "Luxurious dining car with long table and red oriental rug"
+"desc": "Luxurious dining car with long table and red oriental rug",
+"uso": 3
 },
 "TileSidePassengerCar2": {
 "pack": "hj",
@@ -2557,7 +2571,8 @@
 "kind": "door"
 }
 ],
-"desc": "Passenger sleeper car with bunk compartments and red carpet aisle"
+"desc": "Passenger sleeper car with bunk compartments and red carpet aisle",
+"uso": 1
 },
 "TileSidePool": {
 "pack": "hj",
@@ -2587,7 +2602,8 @@
 "kind": "door"
 }
 ],
-"desc": "Indoor swimming pool room with tiled walls and ladder"
+"desc": "Indoor swimming pool room with tiled walls and ladder",
+"uso": 2
 },
 "TileSideProw": {
 "pack": "hj",
@@ -2623,7 +2639,8 @@
 "kind": "open"
 }
 ],
-"desc": "Ship prow deck with raised platform and railing over water"
+"desc": "Ship prow deck with raised platform and railing over water",
+"uso": 4
 },
 "TileSideShipDeck1": {
 "pack": "hj",
@@ -2659,7 +2676,8 @@
 "kind": "open"
 }
 ],
-"desc": "Ship deck with tarp-covered cargo and curved railing over sea"
+"desc": "Ship deck with tarp-covered cargo and curved railing over sea",
+"uso": 7
 },
 "TileSideShipDeck2": {
 "pack": "hj",
@@ -2695,7 +2713,8 @@
 "kind": "open"
 }
 ],
-"desc": "Open ship deck with curved railing and scattered crates"
+"desc": "Open ship deck with curved railing and scattered crates",
+"uso": 7
 },
 "TileSideShipDeck3": {
 "pack": "hj",
@@ -2731,7 +2750,8 @@
 "kind": "open"
 }
 ],
-"desc": "Open wooden ship deck with shuffleboard courts and railing"
+"desc": "Open wooden ship deck with shuffleboard courts and railing",
+"uso": 2
 },
 "TileSideShipDeck4": {
 "pack": "hj",
@@ -2767,7 +2787,8 @@
 "kind": "open"
 }
 ],
-"desc": "Wooden ship deck with central buffet table and seating"
+"desc": "Wooden ship deck with central buffet table and seating",
+"uso": 1
 },
 "TileSideShipDeck5": {
 "pack": "hj",
@@ -2803,7 +2824,8 @@
 "kind": "open"
 }
 ],
-"desc": "Ship deck with lounge chairs and scattered reading materials"
+"desc": "Ship deck with lounge chairs and scattered reading materials",
+"uso": 3
 },
 "TileSideShipDeck6": {
 "pack": "hj",
@@ -2839,7 +2861,8 @@
 "kind": "open"
 }
 ],
-"desc": "Ship deck with small dining tables, chairs, and potted plants"
+"desc": "Ship deck with small dining tables, chairs, and potted plants",
+"uso": 3
 },
 "TileSideSleeperCar": {
 "pack": "hj",
@@ -2863,7 +2886,8 @@
 "kind": "door"
 }
 ],
-"desc": "Train sleeper car with two private cabins and ornate carpet"
+"desc": "Train sleeper car with two private cabins and ornate carpet",
+"uso": 2
 },
 "TileSideSpa": {
 "pack": "hj",
@@ -2881,7 +2905,8 @@
 "kind": "door"
 }
 ],
-"desc": "Tiled spa room with soaking pool and bath supplies"
+"desc": "Tiled spa room with soaking pool and bath supplies",
+"uso": 3
 },
 "TileSideStation": {
 "pack": "hj",
@@ -2917,7 +2942,8 @@
 "kind": "open"
 }
 ],
-"desc": "Train station interior with ticket counter, benches, and cargo area"
+"desc": "Train station interior with ticket counter, benches, and cargo area",
+"uso": 5
 },
 "TileSideStorageHold": {
 "pack": "hj",
@@ -2941,7 +2967,8 @@
 ],
 "S": [],
 "W": [],
-"desc": "Cluttered ship storage hold packed with crates and luggage"
+"desc": "Cluttered ship storage hold packed with crates and luggage",
+"uso": 6
 },
 "TileSideTracks": {
 "pack": "hj",
@@ -2977,7 +3004,8 @@
 "kind": "open"
 }
 ],
-"desc": "Outdoor railroad tracks on gravel bed between platforms"
+"desc": "Outdoor railroad tracks on gravel bed between platforms",
+"uso": 3
 },
 "TileSideViewingRoom1": {
 "pack": "hj",
@@ -2985,30 +3013,8 @@
 "h": 3.5,
 "image": "Tile_Viewing_Room_1_MAD27",
 "bundled": false,
-"N": [
-{
-"frm": 0.22,
-"to": 1.83,
-"kind": "open"
-},
-{
-"frm": 2.43,
-"to": 4.06,
-"kind": "open"
-},
-{
-"frm": 4.72,
-"to": 6.32,
-"kind": "open"
-}
-],
-"E": [
-{
-"frm": 1.05,
-"to": 2.67,
-"kind": "open"
-}
-],
+"N": [],
+"E": [],
 "S": [
 {
 "frm": 0.0,
@@ -3023,7 +3029,8 @@
 "kind": "open"
 }
 ],
-"desc": "Ship viewing room with cushioned seats and windows along walls"
+"desc": "Ship viewing room with cushioned seats and windows along walls",
+"uso": 0
 },
 "TileSideViewingRoom2": {
 "pack": "hj",
@@ -3031,23 +3038,7 @@
 "h": 7.0,
 "image": "Tile_Viewing_Room_2_MAD27",
 "bundled": false,
-"N": [
-{
-"frm": 0.22,
-"to": 1.8,
-"kind": "open"
-},
-{
-"frm": 2.73,
-"to": 4.32,
-"kind": "open"
-},
-{
-"frm": 5.2,
-"to": 6.77,
-"kind": "open"
-}
-],
+"N": [],
 "E": [
 {
 "frm": 0.21,
@@ -3069,7 +3060,8 @@
 "kind": "open"
 }
 ],
-"desc": "Large ornate viewing room with velvet chairs and globe decorations"
+"desc": "Large ornate viewing room with velvet chairs and globe decorations",
+"uso": 0
 },
 "TileSideViewingRoom3": {
 "pack": "hj",
@@ -3077,23 +3069,7 @@
 "h": 3.5,
 "image": "Tile_Viewing_Room_3_MAD27",
 "bundled": false,
-"N": [
-{
-"frm": 0.71,
-"to": 2.3,
-"kind": "open"
-},
-{
-"frm": 2.95,
-"to": 4.55,
-"kind": "open"
-},
-{
-"frm": 5.15,
-"to": 6.77,
-"kind": "open"
-}
-],
+"N": [],
 "E": [
 {
 "frm": 0.22,
@@ -3108,14 +3084,9 @@
 "kind": "open"
 }
 ],
-"W": [
-{
-"frm": 1.05,
-"to": 2.67,
-"kind": "open"
-}
-],
-"desc": "Sunlit ship viewing room with wooden crates and bench seating"
+"W": [],
+"desc": "Sunlit ship viewing room with wooden crates and bench seating",
+"uso": 0
 },
 "TileSideStatueChamber": {
 "pack": "pots",
@@ -3145,7 +3116,8 @@
 }
 ],
 "W": [],
-"desc": "Stone chamber with large serpent statues and carved floor"
+"desc": "Stone chamber with large serpent statues and carved floor",
+"uso": 5
 },
 "TileSideBurialChamber": {
 "pack": "pots",
@@ -3169,7 +3141,8 @@
 }
 ],
 "W": [],
-"desc": "Rectangular tomb room with cracked floor and burial urns"
+"desc": "Rectangular tomb room with cracked floor and burial urns",
+"uso": 6
 },
 "TileSideBedChamber": {
 "pack": "pots",
@@ -3193,7 +3166,8 @@
 "kind": "door"
 }
 ],
-"desc": "Temple sleeping quarters with ornate archway and stone bed"
+"desc": "Temple sleeping quarters with ornate archway and stone bed",
+"uso": 7
 },
 "TileSideVerdantChamber": {
 "pack": "pots",
@@ -3217,7 +3191,8 @@
 }
 ],
 "W": [],
-"desc": "Overgrown chamber with lush vegetation and mossy stone floor"
+"desc": "Overgrown chamber with lush vegetation and mossy stone floor",
+"uso": 2
 },
 "TileSidePit": {
 "pack": "pots",
@@ -3247,7 +3222,8 @@
 "kind": "door"
 }
 ],
-"desc": "Half-collapsed chamber with deep rocky pit and carved walls"
+"desc": "Half-collapsed chamber with deep rocky pit and carved walls",
+"uso": 5
 },
 "TileSideTunnel": {
 "pack": "pots",
@@ -3271,7 +3247,8 @@
 "kind": "door"
 }
 ],
-"desc": "Narrow rocky cave tunnel with rough uneven stone walls"
+"desc": "Narrow rocky cave tunnel with rough uneven stone walls",
+"uso": 2
 },
 "TileSideRopeBridge": {
 "pack": "pots",
@@ -3282,11 +3259,6 @@
 "N": [
 {
 "frm": 0.0,
-"to": 3.6,
-"kind": "open"
-},
-{
-"frm": 4.07,
 "to": 7.0,
 "kind": "open"
 }
@@ -3312,7 +3284,8 @@
 "kind": "open"
 }
 ],
-"desc": "Wooden rope bridge spanning a rocky gorge between cliff edges"
+"desc": "Wooden rope bridge spanning a rocky gorge between cliff edges",
+"uso": 4
 },
 "TileSideHollowGrove": {
 "pack": "pots",
@@ -3348,7 +3321,8 @@
 "kind": "open"
 }
 ],
-"desc": "Forest clearing with three large hollow tree trunk pools"
+"desc": "Forest clearing with three large hollow tree trunk pools",
+"uso": 6
 },
 "TileSideCrumblingPlaza": {
 "pack": "pots",
@@ -3359,18 +3333,8 @@
 "N": [
 {
 "frm": 0.0,
-"to": 4.48,
-"kind": "open"
-},
-{
-"frm": 4.89,
-"to": 5.36,
-"kind": "door"
-},
-{
-"frm": 5.76,
 "to": 7.0,
-"kind": "door"
+"kind": "open"
 }
 ],
 "E": [
@@ -3394,7 +3358,8 @@
 "kind": "open"
 }
 ],
-"desc": "Overgrown circular stone plaza with crumbling mosaic pattern"
+"desc": "Overgrown circular stone plaza with crumbling mosaic pattern",
+"uso": 7
 },
 "TileSideShrine": {
 "pack": "pots",
@@ -3430,7 +3395,8 @@
 "kind": "open"
 }
 ],
-"desc": "Jungle clearing with ancient carved stone shrine disc"
+"desc": "Jungle clearing with ancient carved stone shrine disc",
+"uso": 8
 },
 "TileSideJungleRuins1": {
 "pack": "pots",
@@ -3466,7 +3432,8 @@
 "kind": "open"
 }
 ],
-"desc": "Jungle path winding through crumbled stone building ruins"
+"desc": "Jungle path winding through crumbled stone building ruins",
+"uso": 7
 },
 "TileSideJungleRuins2": {
 "pack": "pots",
@@ -3502,7 +3469,8 @@
 "kind": "open"
 }
 ],
-"desc": "Dense jungle with scattered broken stone walls and carvings"
+"desc": "Dense jungle with scattered broken stone walls and carvings",
+"uso": 5
 },
 "TileSideRiver1": {
 "pack": "pots",
@@ -3538,7 +3506,8 @@
 "kind": "open"
 }
 ],
-"desc": "River flowing east-west through grassy banks with rocks"
+"desc": "River flowing east-west through grassy banks with rocks",
+"uso": 2
 },
 "TileSideRiver2": {
 "pack": "pots",
@@ -3574,7 +3543,8 @@
 "kind": "open"
 }
 ],
-"desc": "Wide river curving through mossy banks with muddy shore"
+"desc": "Wide river curving through mossy banks with muddy shore",
+"uso": 3
 },
 "TileSideRiverCrossing": {
 "pack": "pots",
@@ -3610,7 +3580,8 @@
 "kind": "open"
 }
 ],
-"desc": "Shallow river crossing with rocky stepping stones in center"
+"desc": "Shallow river crossing with rocky stepping stones in center",
+"uso": 2
 },
 "TileSideRiverEdge": {
 "pack": "pots",
@@ -3646,7 +3617,8 @@
 "kind": "open"
 }
 ],
-"desc": "River corner with wooden bridge crossing to forested clearing"
+"desc": "River corner with wooden bridge crossing to forested clearing",
+"uso": 4
 },
 "TileSideCampsite": {
 "pack": "pots",
@@ -3682,7 +3654,8 @@
 "kind": "open"
 }
 ],
-"desc": "Rocky campsite with boulders, mushrooms, and scattered supplies"
+"desc": "Rocky campsite with boulders, mushrooms, and scattered supplies",
+"uso": 4
 },
 "TileSideClearing1": {
 "pack": "pots",
@@ -3718,7 +3691,8 @@
 "kind": "open"
 }
 ],
-"desc": "Forest clearing with winding path and fallen autumn leaves"
+"desc": "Forest clearing with winding path and fallen autumn leaves",
+"uso": 6
 },
 "TileSideClearing2": {
 "pack": "pots",
@@ -3754,7 +3728,8 @@
 "kind": "open"
 }
 ],
-"desc": "Circular stone ruins in an overgrown forest clearing with debris"
+"desc": "Circular stone ruins in an overgrown forest clearing with debris",
+"uso": 3
 },
 "TileSideTempleStairs": {
 "pack": "pots",
@@ -3786,21 +3761,12 @@
 "W": [
 {
 "frm": 0.0,
-"to": 4.87,
-"kind": "open"
-},
-{
-"frm": 5.22,
-"to": 6.23,
-"kind": "door"
-},
-{
-"frm": 6.55,
 "to": 7.0,
-"kind": "door"
+"kind": "open"
 }
 ],
-"desc": "Broad stone staircase leading up to walled temple entrance"
+"desc": "Broad stone staircase leading up to walled temple entrance",
+"uso": 7
 },
 "TileSideThroneChamber": {
 "pack": "pots",
@@ -3830,7 +3796,8 @@
 "kind": "door"
 }
 ],
-"desc": "Grand throne chamber with ornate floor patterns and two south doors"
+"desc": "Grand throne chamber with ornate floor patterns and two south doors",
+"uso": 8
 },
 "TileSideOvergrownPath": {
 "pack": "pots",
@@ -3866,7 +3833,8 @@
 "kind": "open"
 }
 ],
-"desc": "Dirt path winding through dense overgrown autumn foliage"
+"desc": "Dirt path winding through dense overgrown autumn foliage",
+"uso": 8
 },
 "TileSideAltarChamber": {
 "pack": "pots",
@@ -3884,7 +3852,8 @@
 }
 ],
 "W": [],
-"desc": "Stone altar chamber with carved relief, rubble, and west door"
+"desc": "Stone altar chamber with carved relief, rubble, and west door",
+"uso": 8
 },
 "TileSideSunlitChamber": {
 "pack": "pots",
@@ -3908,7 +3877,8 @@
 }
 ],
 "W": [],
-"desc": "Stone chamber with glowing orbs and arcane floor circles"
+"desc": "Stone chamber with glowing orbs and arcane floor circles",
+"uso": 5
 },
 "TileSideRuinedHut": {
 "pack": "pots",
@@ -3944,12 +3914,13 @@
 ],
 "W": [
 {
-"frm": 0.92,
-"to": 2.58,
-"kind": "open"
+"frm": 1.23,
+"to": 2.27,
+"kind": "door"
 }
 ],
-"desc": "Overgrown ruined hut with muddy ground and vegetation"
+"desc": "Overgrown ruined hut with muddy ground and vegetation",
+"uso": 4
 },
 "TileSideHallChamber1": {
 "pack": "pots",
@@ -3964,23 +3935,7 @@
 "kind": "door"
 }
 ],
-"E": [
-{
-"frm": 0.22,
-"to": 0.72,
-"kind": "door"
-},
-{
-"frm": 1.64,
-"to": 1.96,
-"kind": "door"
-},
-{
-"frm": 2.64,
-"to": 3.28,
-"kind": "door"
-}
-],
+"E": [],
 "S": [
 {
 "frm": 4.73,
@@ -3995,7 +3950,8 @@
 "kind": "door"
 }
 ],
-"desc": "Temple hall with scattered rubble and green idol statue"
+"desc": "Temple hall with scattered rubble and green idol statue",
+"uso": 2
 },
 "TileSideHallChamber2": {
 "pack": "pots",
@@ -4031,7 +3987,8 @@
 "kind": "open"
 }
 ],
-"desc": "Cracked stone chamber with bookshelf alcove on east side"
+"desc": "Cracked stone chamber with bookshelf alcove on east side",
+"uso": 6
 },
 "TileSideStorageChamber": {
 "pack": "pots",
@@ -4055,7 +4012,8 @@
 ],
 "S": [],
 "W": [],
-"desc": "Temple storage room with shelves, crates, and cracked floor"
+"desc": "Temple storage room with shelves, crates, and cracked floor",
+"uso": 7
 },
 "TileSidePoolChamber": {
 "pack": "pots",
@@ -4085,7 +4043,8 @@
 }
 ],
 "W": [],
-"desc": "Flooded cave chamber with large turquoise pool and island"
+"desc": "Flooded cave chamber with large turquoise pool and island",
+"uso": 7
 },
 "TileSideMosaicChamber": {
 "pack": "pots",
@@ -4115,7 +4074,8 @@
 "kind": "door"
 }
 ],
-"desc": "Ornate chamber with vivid stained-glass mosaic floor pattern"
+"desc": "Ornate chamber with vivid stained-glass mosaic floor pattern",
+"uso": 5
 },
 "TileSideRavine": {
 "pack": "pots",
@@ -4151,7 +4111,8 @@
 "kind": "open"
 }
 ],
-"desc": "Outdoor rocky ravine with fallen branches and mossy ground"
+"desc": "Outdoor rocky ravine with fallen branches and mossy ground",
+"uso": 7
 },
 "TileSideAntechamber": {
 "pack": "pots",
@@ -4175,7 +4136,8 @@
 "kind": "door"
 }
 ],
-"desc": "Stone antechamber with cracked floor and scattered red debris"
+"desc": "Stone antechamber with cracked floor and scattered red debris",
+"uso": 3
 },
 "TileSideCrackedChamber": {
 "pack": "pots",
@@ -4205,7 +4167,8 @@
 }
 ],
 "W": [],
-"desc": "Large crumbling temple chamber with deep central crack and rubble"
+"desc": "Large crumbling temple chamber with deep central crack and rubble",
+"uso": 5
 },
 "TileSideRuinedChamber": {
 "pack": "pots",
@@ -4223,7 +4186,8 @@
 "kind": "door"
 }
 ],
-"desc": "Collapsed temple room half-filled with boulder rubble"
+"desc": "Collapsed temple room half-filled with boulder rubble",
+"uso": 8
 },
 "TileSideDiner": {
 "pack": "soa",
@@ -4264,7 +4228,8 @@
 "kind": "door"
 }
 ],
-"desc": "Checkered-floor diner with counter, kitchen area, and booth seating"
+"desc": "Checkered-floor diner with counter, kitchen area, and booth seating",
+"uso": 8
 },
 "TileSideExhibitEntrance": {
 "pack": "soa",
@@ -4310,7 +4275,8 @@
 "kind": "door"
 }
 ],
-"desc": "Green-tiled museum entrance hall with large whale skeleton mural"
+"desc": "Green-tiled museum entrance hall with large whale skeleton mural",
+"uso": 7
 },
 "TileSideYard1MAD25": {
 "pack": "soa",
@@ -4346,7 +4312,8 @@
 "kind": "open"
 }
 ],
-"desc": "Grassy yard with stone paths, benches, and scattered hedges"
+"desc": "Grassy yard with stone paths, benches, and scattered hedges",
+"uso": 7
 },
 "TileSideMainExhibit": {
 "pack": "soa",
@@ -4376,7 +4343,8 @@
 "kind": "door"
 }
 ],
-"desc": "Museum exhibit room with central dinosaur skeleton display case"
+"desc": "Museum exhibit room with central dinosaur skeleton display case",
+"uso": 10
 },
 "TileSideLab": {
 "pack": "soa",
@@ -4411,7 +4379,8 @@
 "kind": "door"
 }
 ],
-"desc": "Dark tiled laboratory with shelves, equipment, and overhead lighting"
+"desc": "Dark tiled laboratory with shelves, equipment, and overhead lighting",
+"uso": 10
 },
 "TileSideBandstand": {
 "pack": "soa",
@@ -4447,7 +4416,8 @@
 "kind": "open"
 }
 ],
-"desc": "Outdoor octagonal wooden bandstand surrounded by grass and bushes"
+"desc": "Outdoor octagonal wooden bandstand surrounded by grass and bushes",
+"uso": 9
 },
 "TileSideLobbyMAD25": {
 "pack": "soa",
@@ -4498,7 +4468,8 @@
 "kind": "door"
 }
 ],
-"desc": "Herringbone-floored lobby with fireplace, paintings, and ornate rug"
+"desc": "Herringbone-floored lobby with fireplace, paintings, and ornate rug",
+"uso": 3
 },
 "TileSideExhibit3": {
 "pack": "soa",
@@ -4533,7 +4504,8 @@
 "kind": "door"
 }
 ],
-"desc": "Cluttered museum storage room with diamond-pattern floor and artifacts"
+"desc": "Cluttered museum storage room with diamond-pattern floor and artifacts",
+"uso": 5
 },
 "TileSideClassroom1": {
 "pack": "soa",
@@ -4557,7 +4529,8 @@
 ],
 "S": [],
 "W": [],
-"desc": "Wooden lecture hall with tiered bench seating and podium"
+"desc": "Wooden lecture hall with tiered bench seating and podium",
+"uso": 8
 },
 "TileSideLibraryMAD25": {
 "pack": "soa",
@@ -4593,7 +4566,8 @@
 "kind": "door"
 }
 ],
-"desc": "Warm library with central reading area, bookshelves, and herringbone floor"
+"desc": "Warm library with central reading area, bookshelves, and herringbone floor",
+"uso": 4
 },
 "TileSideGeneralShop": {
 "pack": "soa",
@@ -4629,7 +4603,8 @@
 "kind": "door"
 }
 ],
-"desc": "Cluttered general store with shelves, merchandise, and dark wood floors"
+"desc": "Cluttered general store with shelves, merchandise, and dark wood floors",
+"uso": 4
 },
 "TileSideStudio": {
 "pack": "soa",
@@ -4658,7 +4633,8 @@
 "kind": "door"
 }
 ],
-"desc": "Dark artist studio with ghostly canvas, paint supplies, and columns"
+"desc": "Dark artist studio with ghostly canvas, paint supplies, and columns",
+"uso": 4
 },
 "TileSideSewer1": {
 "pack": "soa",
@@ -4694,7 +4670,8 @@
 "kind": "door"
 }
 ],
-"desc": "Dark stone sewer corridor with debris and mechanical equipment"
+"desc": "Dark stone sewer corridor with debris and mechanical equipment",
+"uso": 3
 },
 "TileSideLibraryArchives": {
 "pack": "soa",
@@ -4723,7 +4700,8 @@
 "kind": "door"
 }
 ],
-"desc": "Wooden archive room with bookshelves, scattered papers and red chairs"
+"desc": "Wooden archive room with bookshelves, scattered papers and red chairs",
+"uso": 14
 },
 "TileSidePrintingPress": {
 "pack": "soa",
@@ -4753,7 +4731,8 @@
 "kind": "door"
 }
 ],
-"desc": "Industrial printing press room with two large presses and columns"
+"desc": "Industrial printing press room with two large presses and columns",
+"uso": 6
 },
 "TileSideExhibit2": {
 "pack": "soa",
@@ -4782,7 +4761,8 @@
 "kind": "open"
 }
 ],
-"desc": "Green checkered museum exhibit hall with display case in center"
+"desc": "Green checkered museum exhibit hall with display case in center",
+"uso": 11
 },
 "TileSideStreetCorner": {
 "pack": "soa",
@@ -4823,7 +4803,8 @@
 "kind": "door"
 }
 ],
-"desc": "Cobblestone street corner with brick wall and lamppost"
+"desc": "Cobblestone street corner with brick wall and lamppost",
+"uso": 3
 },
 "TileSideResearchLibrary": {
 "pack": "soa",
@@ -4852,7 +4833,8 @@
 }
 ],
 "W": [],
-"desc": "Parquet-floored library with tall bookshelves and large globe"
+"desc": "Parquet-floored library with tall bookshelves and large globe",
+"uso": 13
 },
 "TileSideSewer2": {
 "pack": "soa",
@@ -4882,7 +4864,8 @@
 "kind": "open"
 }
 ],
-"desc": "Stone sewer tunnel with scattered crates and dark water pools"
+"desc": "Stone sewer tunnel with scattered crates and dark water pools",
+"uso": 3
 },
 "TileSideChapelMAD25": {
 "pack": "soa",
@@ -4912,7 +4895,8 @@
 }
 ],
 "W": [],
-"desc": "Chapel interior with pews, stained glass light and checkered floor"
+"desc": "Chapel interior with pews, stained glass light and checkered floor",
+"uso": 13
 },
 "TileSideSpeakeasy": {
 "pack": "soa",
@@ -4942,7 +4926,8 @@
 "kind": "door"
 }
 ],
-"desc": "Dimly lit speakeasy bar with wooden floors and circular stage"
+"desc": "Dimly lit speakeasy bar with wooden floors and circular stage",
+"uso": 10
 },
 "TileSidePortraitHall": {
 "pack": "soa",
@@ -4977,7 +4962,8 @@
 "kind": "door"
 }
 ],
-"desc": "Green tiled hallway with portraits, luggage and display case"
+"desc": "Green tiled hallway with portraits, luggage and display case",
+"uso": 7
 },
 "TileSideMagicShop": {
 "pack": "soa",
@@ -5006,7 +4992,8 @@
 "kind": "door"
 }
 ],
-"desc": "Cluttered magic shop with shelves, rug and fortune-telling chair"
+"desc": "Cluttered magic shop with shelves, rug and fortune-telling chair",
+"uso": 3
 },
 "TileSideOfficeMAD25": {
 "pack": "soa",
@@ -5030,7 +5017,8 @@
 "kind": "door"
 }
 ],
-"desc": "Dark wood office with large oval rug and desk"
+"desc": "Dark wood office with large oval rug and desk",
+"uso": 13
 },
 "TileSideYard2MAD25": {
 "pack": "soa",
@@ -5066,7 +5054,8 @@
 "kind": "open"
 }
 ],
-"desc": "Overgrown yard with debris, trees, and winding path"
+"desc": "Overgrown yard with debris, trees, and winding path",
+"uso": 5
 },
 "TileSideBedroomMAD25": {
 "pack": "soa",
@@ -5084,7 +5073,8 @@
 }
 ],
 "W": [],
-"desc": "Bedroom with round rug, bathtub, and luggage"
+"desc": "Bedroom with round rug, bathtub, and luggage",
+"uso": 8
 },
 "TileSideAlley": {
 "pack": "soa",
@@ -5119,7 +5109,8 @@
 }
 ],
 "W": [],
-"desc": "Dark cobblestone alley cluttered with crates and debris"
+"desc": "Dark cobblestone alley cluttered with crates and debris",
+"uso": 3
 },
 "TileSideExhibit1": {
 "pack": "soa",
@@ -5159,7 +5150,8 @@
 }
 ],
 "W": [],
-"desc": "Museum exhibit hall with checkered floor and dinosaur display"
+"desc": "Museum exhibit hall with checkered floor and dinosaur display",
+"uso": 2
 },
 "TileSideCuriosityShop": {
 "pack": "soa",
@@ -5189,7 +5181,8 @@
 "kind": "door"
 }
 ],
-"desc": "Cluttered curiosity shop with round table and red wood walls"
+"desc": "Cluttered curiosity shop with round table and red wood walls",
+"uso": 10
 },
 "TileSideHallStairsMAD25": {
 "pack": "soa",
@@ -5213,7 +5206,8 @@
 ],
 "S": [],
 "W": [],
-"desc": "Grand hallway with checkered floor and staircases on both sides"
+"desc": "Grand hallway with checkered floor and staircases on both sides",
+"uso": 3
 },
 "TileSideWarehouseMAD25": {
 "pack": "soa",
@@ -5237,7 +5231,8 @@
 "kind": "door"
 }
 ],
-"desc": "Dark warehouse packed with crates, barrels, and scattered goods"
+"desc": "Dark warehouse packed with crates, barrels, and scattered goods",
+"uso": 9
 },
 "TileSideClassroom2": {
 "pack": "soa",
@@ -5261,7 +5256,8 @@
 }
 ],
 "W": [],
-"desc": "Classroom with large blackboard, wooden floor, and scattered papers"
+"desc": "Classroom with large blackboard, wooden floor, and scattered papers",
+"uso": 10
 },
 "TileSideClassroom3": {
 "pack": "soa",
@@ -5285,7 +5281,8 @@
 "kind": "door"
 }
 ],
-"desc": "Classroom with long floral-covered table and framed paintings"
+"desc": "Classroom with long floral-covered table and framed paintings",
+"uso": 3
 },
 "TileSideLoungeMAD25": {
 "pack": "soa",
@@ -5314,7 +5311,8 @@
 }
 ],
 "W": [],
-"desc": "Lounge with herringbone floor, paintings, and ornate furniture"
+"desc": "Lounge with herringbone floor, paintings, and ornate furniture",
+"uso": 7
 },
 "TileSideCafe": {
 "pack": "sot",
@@ -5344,7 +5342,8 @@
 "kind": "open"
 }
 ],
-"desc": "Cafe with cobblestone patio and wood-floored dining area"
+"desc": "Cafe with cobblestone patio and wood-floored dining area",
+"uso": 9
 },
 "TileSideDungeonHall": {
 "pack": "sot",
@@ -5368,7 +5367,8 @@
 }
 ],
 "W": [],
-"desc": "Dark dungeon rooms connected by a checkered hallway"
+"desc": "Dark dungeon rooms connected by a checkered hallway",
+"uso": 8
 },
 "TileSideCeremonyRoomMAD26": {
 "pack": "sot",
@@ -5386,7 +5386,8 @@
 ],
 "S": [],
 "W": [],
-"desc": "Ceremonial room with ornate altar and tiled floor"
+"desc": "Ceremonial room with ornate altar and tiled floor",
+"uso": 7
 },
 "TileSideInnerSanctum": {
 "pack": "sot",
@@ -5416,7 +5417,8 @@
 "kind": "door"
 }
 ],
-"desc": "Red-carpeted sanctum with cushioned seating and wooden alcove"
+"desc": "Red-carpeted sanctum with cushioned seating and wooden alcove",
+"uso": 5
 },
 "TileSideLoungeMAD26": {
 "pack": "sot",
@@ -5440,7 +5442,8 @@
 }
 ],
 "W": [],
-"desc": "Herringbone-floored lounge with fireplace and armchair"
+"desc": "Herringbone-floored lounge with fireplace and armchair",
+"uso": 3
 },
 "TileSideParadeFloat1": {
 "pack": "sot",
@@ -5476,7 +5479,8 @@
 "kind": "open"
 }
 ],
-"desc": "Parade float with large flower decoration on cobblestone street"
+"desc": "Parade float with large flower decoration on cobblestone street",
+"uso": 1
 },
 "TileSideParadeFloat2": {
 "pack": "sot",
@@ -5512,7 +5516,8 @@
 "kind": "open"
 }
 ],
-"desc": "Parade float with sunburst banner and central emblem"
+"desc": "Parade float with sunburst banner and central emblem",
+"uso": 0
 },
 "TileSidePharmacy": {
 "pack": "sot",
@@ -5536,7 +5541,8 @@
 "kind": "door"
 }
 ],
-"desc": "Blue-tiled pharmacy with counter and shelves of medicine"
+"desc": "Blue-tiled pharmacy with counter and shelves of medicine",
+"uso": 3
 },
 "TileSideStorageRoom": {
 "pack": "sot",
@@ -5554,7 +5560,8 @@
 }
 ],
 "W": [],
-"desc": "Wooden storage room with racks of equipment and supplies"
+"desc": "Wooden storage room with racks of equipment and supplies",
+"uso": 3
 },
 "TileSideVault": {
 "pack": "sot",
@@ -5572,6 +5579,2069 @@
 }
 ],
 "W": [],
-"desc": "Split vault with wooden office area and dark stone strongroom"
+"desc": "Split vault with wooden office area and dark stone strongroom",
+"uso": 6
+},
+"TileSideAtticLoft": {
+"pack": "ck/mom1e-tiles",
+"w": 7.0,
+"h": 7.0,
+"image": "Tile_Attic_Loft_MAD01",
+"bundled": false,
+"N": [
+{
+"frm": 4.73,
+"to": 5.77,
+"kind": "door"
+}
+],
+"E": [
+{
+"frm": 4.74,
+"to": 5.77,
+"kind": "door"
+}
+],
+"S": [],
+"W": [],
+"desc": "Attic loft with beams, crates and a stairwell in the corner",
+"uso": 5
+},
+"TileSideBasementLanding": {
+"pack": "ck/mom1e-tiles",
+"w": 7.0,
+"h": 7.0,
+"image": "Tile_Basement_Landing_MAD01",
+"bundled": false,
+"N": [],
+"E": [
+{
+"frm": 1.24,
+"to": 2.27,
+"kind": "door"
+}
+],
+"S": [
+{
+"frm": 4.74,
+"to": 5.77,
+"kind": "door"
+}
+],
+"W": [
+{
+"frm": 1.24,
+"to": 2.27,
+"kind": "door"
+}
+],
+"desc": "Basement landing with a stair room and a pantry off the cellar",
+"uso": 11
+},
+"TileSideCave1": {
+"pack": "ck/mom1e-tiles",
+"w": 7.0,
+"h": 3.5,
+"image": "Tile_Cave_1_MAD01",
+"bundled": true,
+"N": [
+{
+"frm": 1.24,
+"to": 2.26,
+"kind": "door"
+}
+],
+"E": [
+{
+"frm": 0.86,
+"to": 2.61,
+"kind": "open"
+}
+],
+"S": [
+{
+"frm": 1.24,
+"to": 2.26,
+"kind": "door"
+}
+],
+"W": [
+{
+"frm": 0.86,
+"to": 2.61,
+"kind": "open"
+}
+],
+"desc": "Cave passage with wooden doors on both long walls",
+"uso": 5
+},
+"TileSideCave2": {
+"pack": "ck/mom1e-tiles",
+"w": 7.0,
+"h": 3.5,
+"image": "Tile_Cave_2_MAD01",
+"bundled": true,
+"N": [
+{
+"frm": 1.24,
+"to": 2.26,
+"kind": "door"
+}
+],
+"E": [
+{
+"frm": 1.24,
+"to": 2.26,
+"kind": "door"
+}
+],
+"S": [],
+"W": [
+{
+"frm": 0.82,
+"to": 2.58,
+"kind": "open"
+}
+],
+"desc": "Cave passage ending in a wooden door, open to the west",
+"uso": 12
+},
+"TileSideCeremonyRoom": {
+"pack": "ck/mom1e-tiles",
+"w": 7.0,
+"h": 3.5,
+"image": "Tile_Ceremony_Room_MAD01",
+"bundled": false,
+"N": [],
+"E": [
+{
+"frm": 1.24,
+"to": 2.27,
+"kind": "door"
+}
+],
+"S": [
+{
+"frm": 1.24,
+"to": 2.27,
+"kind": "door"
+}
+],
+"W": [
+{
+"frm": 1.24,
+"to": 2.27,
+"kind": "door"
+}
+],
+"desc": "Ritual chamber with a stone altar ringed by candles",
+"uso": 9
+},
+"TileSideChapel": {
+"pack": "ck/mom1e-tiles",
+"w": 7.0,
+"h": 7.0,
+"image": "Tile_Chapel_MAD01",
+"bundled": false,
+"N": [
+{
+"frm": 4.73,
+"to": 5.77,
+"kind": "door"
+}
+],
+"E": [
+{
+"frm": 1.24,
+"to": 2.27,
+"kind": "door"
+}
+],
+"S": [
+{
+"frm": 1.24,
+"to": 2.27,
+"kind": "door"
+}
+],
+"W": [],
+"desc": "Chapel with pews, an altar and stained-glass windows",
+"uso": 6
+},
+"TileSideChasm": {
+"pack": "ck/mom1e-tiles",
+"w": 7.0,
+"h": 3.5,
+"image": "Tile_Chasm_MAD01",
+"bundled": true,
+"N": [],
+"E": [
+{
+"frm": 0.87,
+"to": 2.62,
+"kind": "open"
+}
+],
+"S": [],
+"W": [
+{
+"frm": 1.24,
+"to": 2.28,
+"kind": "door"
+}
+],
+"desc": "Cavern crossed by a plank bridge over a dark chasm",
+"uso": 9
+},
+"TileSideCornerHallway": {
+"pack": "ck/mom1e-tiles",
+"w": 7.0,
+"h": 7.0,
+"image": "Tile_Corner_Hallway_1_MAD01",
+"bundled": false,
+"N": [],
+"E": [],
+"S": [
+{
+"frm": 3.92,
+"to": 6.6,
+"kind": "open"
+}
+],
+"W": [
+{
+"frm": 0.42,
+"to": 3.1,
+"kind": "open"
+}
+],
+"desc": "Angled hallway with a bathroom in the corner",
+"uso": 7
+},
+"TileSideCrypt": {
+"pack": "ck/mom1e-tiles",
+"w": 7.0,
+"h": 3.5,
+"image": "Tile_Crypt_MAD01",
+"bundled": false,
+"N": [],
+"E": [
+{
+"frm": 0.88,
+"to": 2.62,
+"kind": "open"
+}
+],
+"S": [],
+"W": [
+{
+"frm": 0.89,
+"to": 2.63,
+"kind": "open"
+}
+],
+"desc": "Stone crypt with open coffins and skull carvings",
+"uso": 6
+},
+"TileSideDiningRoom1E": {
+"pack": "ck/mom1e-tiles",
+"w": 7.0,
+"h": 7.0,
+"image": "Tile_Dining_Room_MAD01",
+"bundled": false,
+"N": [],
+"E": [
+{
+"frm": 1.24,
+"to": 2.27,
+"kind": "door"
+}
+],
+"S": [],
+"W": [
+{
+"frm": 1.24,
+"to": 2.27,
+"kind": "door"
+}
+],
+"desc": "Dining room with a kitchen and a storeroom behind it",
+"uso": 14
+},
+"TileSideFoyer": {
+"pack": "ck/mom1e-tiles",
+"w": 10.5,
+"h": 7.0,
+"image": "Tile_Foyer_MAD01",
+"bundled": false,
+"N": [
+{
+"frm": 1.23,
+"to": 2.27,
+"kind": "door"
+},
+{
+"frm": 8.23,
+"to": 9.27,
+"kind": "door"
+}
+],
+"E": [
+{
+"frm": 1.24,
+"to": 2.27,
+"kind": "door"
+}
+],
+"S": [
+{
+"frm": 4.74,
+"to": 5.76,
+"kind": "door"
+}
+],
+"W": [
+{
+"frm": 4.73,
+"to": 5.77,
+"kind": "door"
+}
+],
+"desc": "Grand foyer with twin staircases and a checkered floor",
+"uso": 15
+},
+"TileSideFrontPorch": {
+"pack": "ck/mom1e-tiles",
+"w": 7.0,
+"h": 7.0,
+"image": "Tile_Front_Porch_MAD01",
+"bundled": false,
+"N": [
+{
+"frm": 0.9,
+"to": 7.0,
+"kind": "open"
+}
+],
+"E": [
+{
+"frm": 0.0,
+"to": 7.0,
+"kind": "open"
+}
+],
+"S": [
+{
+"frm": 3.53,
+"to": 7.0,
+"kind": "open"
+}
+],
+"W": [
+{
+"frm": 1.24,
+"to": 2.27,
+"kind": "door"
+}
+],
+"desc": "Wooden front porch with a bench, beside the front lawn",
+"uso": 3
+},
+"TileSideFrontYard": {
+"pack": "ck/mom1e-tiles",
+"w": 10.5,
+"h": 7.0,
+"image": "Tile_Front_Yard_MAD01",
+"bundled": true,
+"N": [
+{
+"frm": 1.22,
+"to": 2.25,
+"kind": "door"
+},
+{
+"frm": 3.42,
+"to": 10.5,
+"kind": "open"
+}
+],
+"E": [
+{
+"frm": 0.0,
+"to": 7.0,
+"kind": "open"
+}
+],
+"S": [
+{
+"frm": 0.0,
+"to": 10.5,
+"kind": "open"
+}
+],
+"W": [
+{
+"frm": 3.51,
+"to": 7.0,
+"kind": "open"
+}
+],
+"desc": "Front lawn with a dirt path and the corner of the porch",
+"uso": 4
+},
+"TileSideFurnaceRoom": {
+"pack": "ck/mom1e-tiles",
+"w": 7.0,
+"h": 3.5,
+"image": "Tile_Furnace_Room_MAD01",
+"bundled": false,
+"N": [
+{
+"frm": 1.24,
+"to": 2.27,
+"kind": "door"
+}
+],
+"E": [
+{
+"frm": 1.24,
+"to": 2.27,
+"kind": "door"
+}
+],
+"S": [],
+"W": [
+{
+"frm": 1.24,
+"to": 2.27,
+"kind": "door"
+}
+],
+"desc": "Basement furnace room with a boiler and a coal bin",
+"uso": 7
+},
+"TileSideGallery": {
+"pack": "ck/mom1e-tiles",
+"w": 7.0,
+"h": 7.0,
+"image": "Tile_Gallery_MAD01",
+"bundled": false,
+"N": [],
+"E": [
+{
+"frm": 1.24,
+"to": 2.27,
+"kind": "door"
+}
+],
+"S": [
+{
+"frm": 1.24,
+"to": 2.27,
+"kind": "door"
+}
+],
+"W": [],
+"desc": "Gallery with armchairs, a round rug and a closet",
+"uso": 7
+},
+"TileSideGarden": {
+"pack": "ck/mom1e-tiles",
+"w": 7.0,
+"h": 7.0,
+"image": "Tile_Garden_MAD01",
+"bundled": false,
+"N": [
+{
+"frm": 3.49,
+"to": 7.0,
+"kind": "open"
+}
+],
+"E": [
+{
+"frm": 0.0,
+"to": 7.0,
+"kind": "open"
+}
+],
+"S": [
+{
+"frm": 0.0,
+"to": 7.0,
+"kind": "open"
+}
+],
+"W": [
+{
+"frm": 1.24,
+"to": 2.28,
+"kind": "door"
+},
+{
+"frm": 3.5,
+"to": 7.0,
+"kind": "open"
+}
+],
+"desc": "Garden with flower beds and a stone path next to a small room",
+"uso": 7
+},
+"TileSideGraveyard": {
+"pack": "ck/mom1e-tiles",
+"w": 7.0,
+"h": 7.0,
+"image": "Tile_Graveyard_MAD01",
+"bundled": false,
+"N": [
+{
+"frm": 0.0,
+"to": 7.0,
+"kind": "open"
+}
+],
+"E": [
+{
+"frm": 0.0,
+"to": 7.0,
+"kind": "open"
+}
+],
+"S": [
+{
+"frm": 0.0,
+"to": 7.0,
+"kind": "open"
+}
+],
+"W": [
+{
+"frm": 0.0,
+"to": 7.0,
+"kind": "open"
+}
+],
+"desc": "Graveyard with headstones around a fenced tomb",
+"uso": 7
+},
+"TileSideGuestBedroom": {
+"pack": "ck/mom1e-tiles",
+"w": 7.0,
+"h": 3.5,
+"image": "Tile_Guest_Bedroom_MAD01",
+"bundled": false,
+"N": [],
+"E": [],
+"S": [
+{
+"frm": 1.24,
+"to": 2.27,
+"kind": "door"
+}
+],
+"W": [],
+"desc": "Guest bedroom with a sitting room next door",
+"uso": 13
+},
+"TileSideHallway1": {
+"pack": "ck/mom1e-tiles",
+"w": 7.0,
+"h": 3.5,
+"image": "Tile_Hallway_1_MAD01",
+"bundled": true,
+"N": [
+{
+"frm": 4.72,
+"to": 5.76,
+"kind": "door"
+}
+],
+"E": [
+{
+"frm": 0.42,
+"to": 3.09,
+"kind": "open"
+}
+],
+"S": [
+{
+"frm": 1.24,
+"to": 2.28,
+"kind": "door"
+}
+],
+"W": [
+{
+"frm": 0.42,
+"to": 3.09,
+"kind": "open"
+}
+],
+"desc": "Hallway with a rug, a side table and chairs",
+"uso": 3
+},
+"TileSideHallway2": {
+"pack": "ck/mom1e-tiles",
+"w": 7.0,
+"h": 3.5,
+"image": "Tile_Hallway_2_MAD01",
+"bundled": false,
+"N": [
+{
+"frm": 1.23,
+"to": 2.27,
+"kind": "door"
+}
+],
+"E": [
+{
+"frm": 1.24,
+"to": 2.28,
+"kind": "door"
+}
+],
+"S": [
+{
+"frm": 4.73,
+"to": 5.77,
+"kind": "door"
+}
+],
+"W": [
+{
+"frm": 0.42,
+"to": 3.09,
+"kind": "open"
+}
+],
+"desc": "Hallway ending in a door, with a red rug",
+"uso": 8
+},
+"TileSideHallway3": {
+"pack": "ck/mom1e-tiles",
+"w": 7.0,
+"h": 3.5,
+"image": "Tile_Hallway_3_MAD01",
+"bundled": false,
+"N": [
+{
+"frm": 4.73,
+"to": 5.77,
+"kind": "door"
+}
+],
+"E": [
+{
+"frm": 0.42,
+"to": 3.09,
+"kind": "open"
+}
+],
+"S": [],
+"W": [
+{
+"frm": 1.24,
+"to": 2.28,
+"kind": "door"
+}
+],
+"desc": "Hallway with a rug, chairs and a dresser",
+"uso": 2
+},
+"TileSideHallway4": {
+"pack": "ck/mom1e-tiles",
+"w": 7.0,
+"h": 3.5,
+"image": "Tile_Hallway_4_MAD01",
+"bundled": false,
+"N": [
+{
+"frm": 1.24,
+"to": 2.27,
+"kind": "door"
+}
+],
+"E": [
+{
+"frm": 0.42,
+"to": 3.09,
+"kind": "open"
+}
+],
+"S": [
+{
+"frm": 4.73,
+"to": 5.77,
+"kind": "door"
+}
+],
+"W": [
+{
+"frm": 0.42,
+"to": 3.09,
+"kind": "open"
+}
+],
+"desc": "Hallway with a blue rug, open at both ends",
+"uso": 7
+},
+"TileSideLaboratory": {
+"pack": "ck/mom1e-tiles",
+"w": 7.0,
+"h": 7.0,
+"image": "Tile_Laboratory_MAD01",
+"bundled": true,
+"N": [],
+"E": [],
+"S": [
+{
+"frm": 4.74,
+"to": 5.76,
+"kind": "door"
+}
+],
+"W": [
+{
+"frm": 1.24,
+"to": 2.28,
+"kind": "door"
+}
+],
+"desc": "Laboratory with a workbench and an operating room",
+"uso": 10
+},
+"TileSideLibrary1E": {
+"pack": "ck/mom1e-tiles",
+"w": 7.0,
+"h": 7.0,
+"image": "Tile_Library_MAD01",
+"bundled": false,
+"N": [
+{
+"frm": 4.73,
+"to": 5.77,
+"kind": "door"
+}
+],
+"E": [],
+"S": [
+{
+"frm": 4.73,
+"to": 5.77,
+"kind": "door"
+}
+],
+"W": [],
+"desc": "Library with a reading room above and a study below",
+"uso": 6
+},
+"TileSideMasterBedroom": {
+"pack": "ck/mom1e-tiles",
+"w": 7.0,
+"h": 3.5,
+"image": "Tile_Master_Bedroom_MAD01",
+"bundled": false,
+"N": [
+{
+"frm": 4.73,
+"to": 5.77,
+"kind": "door"
+}
+],
+"E": [
+{
+"frm": 1.24,
+"to": 2.28,
+"kind": "door"
+}
+],
+"S": [
+{
+"frm": 1.24,
+"to": 2.28,
+"kind": "door"
+}
+],
+"W": [
+{
+"frm": 1.24,
+"to": 2.28,
+"kind": "door"
+}
+],
+"desc": "Master bedroom with a large bed and dressers",
+"uso": 12
+},
+"TileSideNursery": {
+"pack": "ck/mom1e-tiles",
+"w": 7.0,
+"h": 3.5,
+"image": "Tile_Nursery_MAD01",
+"bundled": false,
+"N": [
+{
+"frm": 4.74,
+"to": 5.77,
+"kind": "door"
+}
+],
+"E": [],
+"S": [
+{
+"frm": 4.74,
+"to": 5.77,
+"kind": "door"
+}
+],
+"W": [
+{
+"frm": 1.24,
+"to": 2.27,
+"kind": "door"
+}
+],
+"desc": "Nursery with toys, a crib and a tiled bathroom",
+"uso": 6
+},
+"TileSideRootCellar1E": {
+"pack": "ck/mom1e-tiles",
+"w": 7.0,
+"h": 7.0,
+"image": "Tile_Root_Cellar_MAD01",
+"bundled": false,
+"N": [
+{
+"frm": 0.0,
+"to": 7.0,
+"kind": "open"
+}
+],
+"E": [
+{
+"frm": 0.0,
+"to": 7.0,
+"kind": "open"
+}
+],
+"S": [
+{
+"frm": 1.24,
+"to": 2.27,
+"kind": "door"
+},
+{
+"frm": 3.72,
+"to": 7.0,
+"kind": "open"
+}
+],
+"W": [
+{
+"frm": 0.0,
+"to": 3.29,
+"kind": "open"
+}
+],
+"desc": "Root cellar under a stone patio, with an outside hatch",
+"uso": 6
+},
+"TileSideSecretPassage": {
+"pack": "ck/mom1e-tiles",
+"w": 7.0,
+"h": 3.5,
+"image": "Tile_Secret_Passage_MAD01",
+"bundled": true,
+"N": [
+{
+"frm": 1.24,
+"to": 2.28,
+"kind": "door"
+}
+],
+"E": [
+{
+"frm": 1.24,
+"to": 2.28,
+"kind": "door"
+}
+],
+"S": [
+{
+"frm": 1.24,
+"to": 2.28,
+"kind": "door"
+}
+],
+"W": [],
+"desc": "Small room with a narrow secret passage leading east",
+"uso": 9
+},
+"TileSideStorageShed": {
+"pack": "ck/mom1e-tiles",
+"w": 7.0,
+"h": 7.0,
+"image": "Tile_Storage_Shed_MAD01",
+"bundled": false,
+"N": [
+{
+"frm": 0.0,
+"to": 7.0,
+"kind": "open"
+}
+],
+"E": [
+{
+"frm": 0.0,
+"to": 7.0,
+"kind": "open"
+}
+],
+"S": [
+{
+"frm": 0.0,
+"to": 7.0,
+"kind": "open"
+}
+],
+"W": [
+{
+"frm": 0.0,
+"to": 7.0,
+"kind": "open"
+}
+],
+"desc": "Ruined storage shed in an overgrown lawn",
+"uso": 2
+},
+"TileSideTowerRoom": {
+"pack": "ck/mom1e-tiles",
+"w": 7.0,
+"h": 7.0,
+"image": "Tile_Tower_Room_MAD01",
+"bundled": false,
+"N": [],
+"E": [],
+"S": [
+{
+"frm": 4.73,
+"to": 5.77,
+"kind": "door"
+}
+],
+"W": [],
+"desc": "Tower room with a staircase and small chambers",
+"uso": 4
+},
+"TileSideAbandonedShack": {
+"pack": "ck/cotw-tiles",
+"w": 7.0,
+"h": 7.0,
+"image": "Tile_Abandoned_Shack_MAD09",
+"bundled": false,
+"N": [
+{
+"frm": 0.0,
+"to": 7.0,
+"kind": "open"
+}
+],
+"E": [
+{
+"frm": 0.0,
+"to": 7.0,
+"kind": "open"
+}
+],
+"S": [
+{
+"frm": 0.0,
+"to": 7.0,
+"kind": "open"
+}
+],
+"W": [
+{
+"frm": 0.0,
+"to": 7.0,
+"kind": "open"
+}
+],
+"desc": "Abandoned wooden shack among autumn trees",
+"uso": 4
+},
+"TileSideBarn": {
+"pack": "ck/cotw-tiles",
+"w": 10.5,
+"h": 7.0,
+"image": "Tile_Barn_MAD09",
+"bundled": false,
+"N": [
+{
+"frm": 0.0,
+"to": 10.5,
+"kind": "open"
+}
+],
+"E": [
+{
+"frm": 0.0,
+"to": 7.0,
+"kind": "open"
+}
+],
+"S": [
+{
+"frm": 0.0,
+"to": 10.5,
+"kind": "open"
+}
+],
+"W": [
+{
+"frm": 0.0,
+"to": 7.0,
+"kind": "open"
+}
+],
+"desc": "Barn with a stove, hay bales and stalls",
+"uso": 3
+},
+"TileSideCaveBend": {
+"pack": "ck/cotw-tiles",
+"w": 7.0,
+"h": 3.5,
+"image": "Tile_Cave_Bend_MAD09",
+"bundled": true,
+"N": [],
+"E": [
+{
+"frm": 0.88,
+"to": 2.58,
+"kind": "open"
+}
+],
+"S": [
+{
+"frm": 0.9,
+"to": 2.6,
+"kind": "open"
+}
+],
+"W": [],
+"desc": "Cave passage bending from east to south",
+"uso": 3
+},
+"TileSideCaveEntrance": {
+"pack": "ck/cotw-tiles",
+"w": 7.0,
+"h": 3.5,
+"image": "Tile_Cave_Entrance_MAD09",
+"bundled": false,
+"N": [
+{
+"frm": 0.0,
+"to": 6.8,
+"kind": "open"
+}
+],
+"E": [
+{
+"frm": 1.26,
+"to": 2.24,
+"kind": "door"
+}
+],
+"S": [
+{
+"frm": 0.0,
+"to": 6.9,
+"kind": "open"
+}
+],
+"W": [
+{
+"frm": 0.0,
+"to": 3.5,
+"kind": "open"
+}
+],
+"desc": "Woods leading to a mine entrance in the rocks",
+"uso": 4
+},
+"TileSideCoveredBridge": {
+"pack": "ck/cotw-tiles",
+"w": 10.5,
+"h": 7.0,
+"image": "Tile_Covered_Bridge_MAD09",
+"bundled": false,
+"N": [
+{
+"frm": 0.0,
+"to": 10.5,
+"kind": "open"
+}
+],
+"E": [
+{
+"frm": 0.0,
+"to": 7.0,
+"kind": "open"
+}
+],
+"S": [
+{
+"frm": 0.0,
+"to": 10.5,
+"kind": "open"
+}
+],
+"W": [
+{
+"frm": 0.0,
+"to": 7.0,
+"kind": "open"
+}
+],
+"desc": "Covered bridge over a river",
+"uso": 4
+},
+"TileSideHillTop": {
+"pack": "ck/cotw-tiles",
+"w": 7.0,
+"h": 7.0,
+"image": "Tile_HillTop_MAD09",
+"bundled": false,
+"N": [
+{
+"frm": 0.0,
+"to": 7.0,
+"kind": "open"
+}
+],
+"E": [
+{
+"frm": 0.0,
+"to": 7.0,
+"kind": "open"
+}
+],
+"S": [
+{
+"frm": 0.0,
+"to": 7.0,
+"kind": "open"
+}
+],
+"W": [
+{
+"frm": 0.0,
+"to": 7.0,
+"kind": "open"
+}
+],
+"desc": "Hilltop clearing ringed by trees",
+"uso": 4
+},
+"TileSideMarshland": {
+"pack": "ck/cotw-tiles",
+"w": 7.0,
+"h": 7.0,
+"image": "Tile_Marshland_MAD09",
+"bundled": false,
+"N": [
+{
+"frm": 0.0,
+"to": 7.0,
+"kind": "open"
+}
+],
+"E": [
+{
+"frm": 0.0,
+"to": 7.0,
+"kind": "open"
+}
+],
+"S": [
+{
+"frm": 0.0,
+"to": 7.0,
+"kind": "open"
+}
+],
+"W": [
+{
+"frm": 0.0,
+"to": 7.0,
+"kind": "open"
+}
+],
+"desc": "Marsh with winding channels of water",
+"uso": 2
+},
+"TileSideOldForest": {
+"pack": "ck/cotw-tiles",
+"w": 10.5,
+"h": 7.0,
+"image": "Tile_Old_Forest_MAD09",
+"bundled": false,
+"N": [
+{
+"frm": 0.0,
+"to": 10.5,
+"kind": "open"
+}
+],
+"E": [
+{
+"frm": 0.0,
+"to": 7.0,
+"kind": "open"
+}
+],
+"S": [
+{
+"frm": 0.0,
+"to": 10.5,
+"kind": "open"
+}
+],
+"W": [
+{
+"frm": 0.0,
+"to": 7.0,
+"kind": "open"
+}
+],
+"desc": "Dense old forest with crossing paths",
+"uso": 6
+},
+"TileSideOldOak": {
+"pack": "ck/cotw-tiles",
+"w": 7.0,
+"h": 3.5,
+"image": "Tile_Old_Oak_MAD09",
+"bundled": false,
+"N": [
+{
+"frm": 0.0,
+"to": 7.0,
+"kind": "open"
+}
+],
+"E": [
+{
+"frm": 0.0,
+"to": 3.5,
+"kind": "open"
+}
+],
+"S": [
+{
+"frm": 0.0,
+"to": 7.0,
+"kind": "open"
+}
+],
+"W": [
+{
+"frm": 0.0,
+"to": 3.5,
+"kind": "open"
+}
+],
+"desc": "Huge gnarled oak among bushes",
+"uso": 8
+},
+"TileSideOldWell": {
+"pack": "ck/cotw-tiles",
+"w": 7.0,
+"h": 3.5,
+"image": "Tile_Old_Well_MAD09",
+"bundled": false,
+"N": [
+{
+"frm": 0.0,
+"to": 7.0,
+"kind": "open"
+}
+],
+"E": [
+{
+"frm": 0.0,
+"to": 3.5,
+"kind": "open"
+}
+],
+"S": [
+{
+"frm": 0.0,
+"to": 7.0,
+"kind": "open"
+}
+],
+"W": [
+{
+"frm": 0.0,
+"to": 3.5,
+"kind": "open"
+}
+],
+"desc": "Field with an old stone well",
+"uso": 4
+},
+"TileSideOuthouse": {
+"pack": "ck/cotw-tiles",
+"w": 7.0,
+"h": 3.5,
+"image": "Tile_Outhouse_MAD09",
+"bundled": true,
+"N": [
+{
+"frm": 0.0,
+"to": 7.0,
+"kind": "open"
+}
+],
+"E": [
+{
+"frm": 0.0,
+"to": 3.5,
+"kind": "open"
+}
+],
+"S": [
+{
+"frm": 0.0,
+"to": 7.0,
+"kind": "open"
+}
+],
+"W": [
+{
+"frm": 0.0,
+"to": 3.5,
+"kind": "open"
+}
+],
+"desc": "Wooden outhouse among trees",
+"uso": 3
+},
+"TileSidePigPen": {
+"pack": "ck/cotw-tiles",
+"w": 7.0,
+"h": 3.5,
+"image": "Tile_Pigpen_MAD09",
+"bundled": true,
+"N": [
+{
+"frm": 0.0,
+"to": 7.0,
+"kind": "open"
+}
+],
+"E": [
+{
+"frm": 0.0,
+"to": 3.5,
+"kind": "open"
+}
+],
+"S": [
+{
+"frm": 0.0,
+"to": 7.0,
+"kind": "open"
+}
+],
+"W": [
+{
+"frm": 0.0,
+"to": 3.5,
+"kind": "open"
+}
+],
+"desc": "Muddy pig pen with a log fence and a trough",
+"uso": 1
+},
+"TileSidePond": {
+"pack": "ck/cotw-tiles",
+"w": 7.0,
+"h": 7.0,
+"image": "Tile_Pond_MAD09",
+"bundled": false,
+"N": [
+{
+"frm": 0.0,
+"to": 7.0,
+"kind": "open"
+}
+],
+"E": [
+{
+"frm": 0.0,
+"to": 7.0,
+"kind": "open"
+}
+],
+"S": [
+{
+"frm": 0.0,
+"to": 7.0,
+"kind": "open"
+}
+],
+"W": [
+{
+"frm": 0.0,
+"to": 7.0,
+"kind": "open"
+}
+],
+"desc": "Large pond with a muddy shore",
+"uso": 2
+},
+"TileSideRitualSite": {
+"pack": "ck/cotw-tiles",
+"w": 7.0,
+"h": 7.0,
+"image": "Tile_Ritual_Site_MAD09",
+"bundled": false,
+"N": [
+{
+"frm": 0.0,
+"to": 7.0,
+"kind": "open"
+}
+],
+"E": [
+{
+"frm": 0.0,
+"to": 7.0,
+"kind": "open"
+}
+],
+"S": [
+{
+"frm": 0.0,
+"to": 7.0,
+"kind": "open"
+}
+],
+"W": [
+{
+"frm": 0.0,
+"to": 7.0,
+"kind": "open"
+}
+],
+"desc": "Stone circle around an altar slab in the woods",
+"uso": 5
+},
+"TileSideRiverBend": {
+"pack": "ck/cotw-tiles",
+"w": 7.0,
+"h": 3.5,
+"image": "Tile_River_Bend_1_MAD09",
+"bundled": true,
+"N": [
+{
+"frm": 0.0,
+"to": 7.0,
+"kind": "open"
+}
+],
+"E": [
+{
+"frm": 0.0,
+"to": 3.5,
+"kind": "open"
+}
+],
+"S": [
+{
+"frm": 0.0,
+"to": 7.0,
+"kind": "open"
+}
+],
+"W": [
+{
+"frm": 0.0,
+"to": 3.5,
+"kind": "open"
+}
+],
+"desc": "River bend through the woods",
+"uso": 3
+},
+"TileSideRiverRapids": {
+"pack": "ck/cotw-tiles",
+"w": 7.0,
+"h": 3.5,
+"image": "Tile_River_Rapids_MAD09",
+"bundled": false,
+"N": [
+{
+"frm": 0.0,
+"to": 7.0,
+"kind": "open"
+}
+],
+"E": [
+{
+"frm": 0.0,
+"to": 3.5,
+"kind": "open"
+}
+],
+"S": [
+{
+"frm": 0.0,
+"to": 7.0,
+"kind": "open"
+}
+],
+"W": [
+{
+"frm": 0.0,
+"to": 3.5,
+"kind": "open"
+}
+],
+"desc": "River rapids with rocks",
+"uso": 1
+},
+"TileSideRottedPorch": {
+"pack": "ck/cotw-tiles",
+"w": 7.0,
+"h": 3.5,
+"image": "Tile_Rotted_Porch_MAD09",
+"bundled": false,
+"N": [
+{
+"frm": 0.0,
+"to": 7.0,
+"kind": "open"
+}
+],
+"E": [
+{
+"frm": 0.0,
+"to": 3.27,
+"kind": "open"
+}
+],
+"S": [
+{
+"frm": 1.29,
+"to": 2.3,
+"kind": "door"
+}
+],
+"W": [
+{
+"frm": 0.0,
+"to": 3.21,
+"kind": "open"
+}
+],
+"desc": "Rotted wooden porch with a rocking chair",
+"uso": 3
+},
+"TileSideScarecrow": {
+"pack": "ck/cotw-tiles",
+"w": 7.0,
+"h": 3.5,
+"image": "Tile_Scarecrow_MAD09",
+"bundled": false,
+"N": [
+{
+"frm": 0.0,
+"to": 7.0,
+"kind": "open"
+}
+],
+"E": [
+{
+"frm": 0.0,
+"to": 3.5,
+"kind": "open"
+}
+],
+"S": [
+{
+"frm": 0.0,
+"to": 7.0,
+"kind": "open"
+}
+],
+"W": [
+{
+"frm": 0.0,
+"to": 3.5,
+"kind": "open"
+}
+],
+"desc": "Field of dry stalks with a fallen scarecrow",
+"uso": 4
+},
+"TileSideSpruceGrove": {
+"pack": "ck/cotw-tiles",
+"w": 7.0,
+"h": 3.5,
+"image": "Tile_Spruce_Grove_MAD09",
+"bundled": false,
+"N": [
+{
+"frm": 0.0,
+"to": 7.0,
+"kind": "open"
+}
+],
+"E": [
+{
+"frm": 0.0,
+"to": 3.5,
+"kind": "open"
+}
+],
+"S": [
+{
+"frm": 0.0,
+"to": 7.0,
+"kind": "open"
+}
+],
+"W": [
+{
+"frm": 0.0,
+"to": 3.5,
+"kind": "open"
+}
+],
+"desc": "Grove of spruce trees",
+"uso": 7
+},
+"TileSideTortureChamber": {
+"pack": "ck/cotw-tiles",
+"w": 7.0,
+"h": 7.0,
+"image": "Tile_Torture_Chamber_MAD09",
+"bundled": false,
+"N": [
+{
+"frm": 0.33,
+"to": 3.27,
+"kind": "open"
+}
+],
+"E": [],
+"S": [
+{
+"frm": 0.33,
+"to": 3.27,
+"kind": "open"
+}
+],
+"W": [],
+"desc": "Cave passage beside a torture chamber with a rack",
+"uso": 3
+},
+"TileSideWaterwheel": {
+"pack": "ck/cotw-tiles",
+"w": 10.5,
+"h": 7.0,
+"image": "Tile_Waterwheel_MAD09",
+"bundled": false,
+"N": [
+{
+"frm": 0.0,
+"to": 10.5,
+"kind": "open"
+}
+],
+"E": [
+{
+"frm": 0.0,
+"to": 7.0,
+"kind": "open"
+}
+],
+"S": [
+{
+"frm": 0.0,
+"to": 10.5,
+"kind": "open"
+}
+],
+"W": [
+{
+"frm": 0.0,
+"to": 7.0,
+"kind": "open"
+}
+],
+"desc": "Sawmill with a waterwheel on the river",
+"uso": 1
+},
+"TileSideCave3": {
+"pack": "ck/fa-tiles",
+"w": 7.0,
+"h": 3.5,
+"image": "Tile_Cave_3_MAD06",
+"bundled": true,
+"N": [
+{
+"frm": 4.75,
+"to": 5.77,
+"kind": "door"
+}
+],
+"E": [
+{
+"frm": 0.9,
+"to": 2.61,
+"kind": "open"
+}
+],
+"S": [
+{
+"frm": 1.19,
+"to": 2.24,
+"kind": "door"
+}
+],
+"W": [
+{
+"frm": 0.88,
+"to": 2.6,
+"kind": "open"
+}
+],
+"desc": "Cave passage with a stream and two wooden doors",
+"uso": 4
+},
+"TileSideGeneratorRoom": {
+"pack": "ck/fa-tiles",
+"w": 7.0,
+"h": 7.0,
+"image": "Tile_Generator_Room_MAD06",
+"bundled": false,
+"N": [
+{
+"frm": 1.23,
+"to": 2.27,
+"kind": "door"
+}
+],
+"E": [],
+"S": [
+{
+"frm": 4.73,
+"to": 5.77,
+"kind": "door"
+}
+],
+"W": [],
+"desc": "Generator room with a big electric dynamo",
+"uso": 2
+},
+"TileSideGraveyard2": {
+"pack": "ck/fa-tiles",
+"w": 7.0,
+"h": 3.5,
+"image": "Tile_Graveyard_2_MAD06",
+"bundled": false,
+"N": [
+{
+"frm": 0.0,
+"to": 7.0,
+"kind": "open"
+}
+],
+"E": [
+{
+"frm": 0.0,
+"to": 3.5,
+"kind": "open"
+}
+],
+"S": [
+{
+"frm": 0.0,
+"to": 7.0,
+"kind": "open"
+}
+],
+"W": [
+{
+"frm": 0.0,
+"to": 3.5,
+"kind": "open"
+}
+],
+"desc": "Graveyard with an open grave and a mound of dirt",
+"uso": 9
+},
+"TileSideGreenhouse": {
+"pack": "ck/fa-tiles",
+"w": 7.0,
+"h": 7.0,
+"image": "Tile_Greenhouse_MAD06",
+"bundled": false,
+"N": [
+{
+"frm": 0.0,
+"to": 7.0,
+"kind": "open"
+}
+],
+"E": [
+{
+"frm": 0.0,
+"to": 7.0,
+"kind": "open"
+}
+],
+"S": [
+{
+"frm": 0.0,
+"to": 7.0,
+"kind": "open"
+}
+],
+"W": [
+{
+"frm": 0.0,
+"to": 7.0,
+"kind": "open"
+}
+],
+"desc": "Glass greenhouse with plant beds in a lawn",
+"uso": 2
+},
+"TileSideHallway5": {
+"pack": "ck/fa-tiles",
+"w": 7.0,
+"h": 3.5,
+"image": "Tile_Hallway_5_MAD06",
+"bundled": false,
+"N": [
+{
+"frm": 0.38,
+"to": 3.08,
+"kind": "open"
+},
+{
+"frm": 4.73,
+"to": 5.77,
+"kind": "door"
+}
+],
+"E": [
+{
+"frm": 0.38,
+"to": 3.08,
+"kind": "open"
+}
+],
+"S": [],
+"W": [],
+"desc": "Hallway with a blue rug, turning north",
+"uso": 3
+},
+"TileSideHiddenLaboratory": {
+"pack": "ck/fa-tiles",
+"w": 7.0,
+"h": 7.0,
+"image": "Tile_Hidden_Laboratory_MAD06",
+"bundled": false,
+"N": [
+{
+"frm": 4.73,
+"to": 5.77,
+"kind": "door"
+}
+],
+"E": [],
+"S": [],
+"W": [
+{
+"frm": 1.23,
+"to": 2.27,
+"kind": "door"
+}
+],
+"desc": "Hidden laboratory with machines and a surgery chair",
+"uso": 5
+},
+"TileSideMedicalStorage": {
+"pack": "ck/fa-tiles",
+"w": 7.0,
+"h": 3.5,
+"image": "Tile_Medical_Storage_MAD06",
+"bundled": false,
+"N": [],
+"E": [
+{
+"frm": 1.23,
+"to": 2.27,
+"kind": "door"
+}
+],
+"S": [
+{
+"frm": 4.73,
+"to": 5.77,
+"kind": "door"
+}
+],
+"W": [],
+"desc": "Medical storage with shelves of jars and supplies",
+"uso": 5
+},
+"TileSideMorgue": {
+"pack": "ck/fa-tiles",
+"w": 7.0,
+"h": 7.0,
+"image": "Tile_Morgue_MAD06",
+"bundled": false,
+"N": [
+{
+"frm": 1.23,
+"to": 2.27,
+"kind": "door"
+}
+],
+"E": [
+{
+"frm": 4.73,
+"to": 5.77,
+"kind": "door"
+}
+],
+"S": [],
+"W": [
+{
+"frm": 4.73,
+"to": 5.77,
+"kind": "door"
+}
+],
+"desc": "Morgue with slabs, a body and a side room",
+"uso": 6
+},
+"TileSideObservationRoom": {
+"pack": "ck/fa-tiles",
+"w": 7.0,
+"h": 3.5,
+"image": "Tile_Observation_Room_MAD06",
+"bundled": true,
+"N": [
+{
+"frm": 1.21,
+"to": 2.26,
+"kind": "door"
+}
+],
+"E": [],
+"S": [
+{
+"frm": 1.21,
+"to": 2.26,
+"kind": "door"
+}
+],
+"W": [],
+"desc": "Observation room next to a tiled examination room",
+"uso": 4
+},
+"TileSideOfficeFA": {
+"pack": "ck/fa-tiles",
+"w": 7.0,
+"h": 3.5,
+"image": "Tile_Office_MAD06",
+"bundled": false,
+"N": [
+{
+"frm": 1.23,
+"to": 2.27,
+"kind": "door"
+}
+],
+"E": [
+{
+"frm": 1.23,
+"to": 2.27,
+"kind": "door"
+}
+],
+"S": [],
+"W": [],
+"desc": "Office with a desk, an armchair and a rug",
+"uso": 5
+},
+"TileSideOperatingTheater": {
+"pack": "ck/fa-tiles",
+"w": 7.0,
+"h": 7.0,
+"image": "Tile_Operating_Theater_MAD06",
+"bundled": true,
+"N": [
+{
+"frm": 1.22,
+"to": 2.26,
+"kind": "door"
+}
+],
+"E": [],
+"S": [
+{
+"frm": 4.75,
+"to": 5.79,
+"kind": "door"
+}
+],
+"W": [],
+"desc": "Operating theater with benches around a central table",
+"uso": 4
+},
+"TileSideRooftop": {
+"pack": "ck/fa-tiles",
+"w": 7.0,
+"h": 7.0,
+"image": "Tile_Rooftop_MAD06",
+"bundled": false,
+"N": [
+{
+"frm": 0.0,
+"to": 7.0,
+"kind": "open"
+}
+],
+"E": [
+{
+"frm": 0.0,
+"to": 6.79,
+"kind": "open"
+}
+],
+"S": [
+{
+"frm": 4.73,
+"to": 5.77,
+"kind": "door"
+}
+],
+"W": [
+{
+"frm": 0.0,
+"to": 6.79,
+"kind": "open"
+}
+],
+"desc": "Flat rooftop with an iron railing and sloped roof edges",
+"uso": 2
 }
 }

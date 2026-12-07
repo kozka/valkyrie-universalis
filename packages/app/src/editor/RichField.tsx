@@ -1,15 +1,18 @@
 // A scenario's text typed as a game shows it: Unity's rich text (<b>, <i>, <color=…>, <size=…>) drawn while it is
-// typed, as Valkyrie's boxes draw it, with a few tools (bold, italic, colour) and, for the texts a game shows, the row
-// of its symbols, each drawn in the box as the symbol. What is kept is the text with its tags, as Valkyrie writes it;
-// any other tag stays as it is typed. Kept when the box loses the focus (or with Enter on one line), and only when it
-// was changed, so that a text whose tags a game reads loosely is never rewritten by just looking at it. Not in Valkyrie.
+// typed, as Valkyrie's boxes draw it, with a few tools (bold, italic, colour, and the format of each kind of thing a
+// text says, textStyles.ts) and, for the texts a game shows, the row of its symbols, each drawn in the box as the
+// symbol. What is kept is the text with its tags, as Valkyrie writes it; any other tag stays as it is typed. Kept when
+// the box loses the focus (or with Enter on one line), and only when it was changed, so that a text whose tags a game
+// reads loosely is never rewritten by just looking at it. Not in Valkyrie.
 import { useLayoutEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { EventManager, Game } from '@universalis/engine';
+import { EventManager, Game, ValkyrieConstants } from '@universalis/engine';
 import { languageCode } from '../ui/languages.ts';
 import { RICH_TAG } from '../ui/links.ts';
 import { withSymbols } from '../ui/Symbols.tsx';
 import { Palette, cssOf } from './Colours.tsx';
+import { StyleMenu } from './StyleMenu.tsx';
+import type { TextStyle } from './textStyles.ts';
 import { edi } from './text.ts';
 
 /** The symbols' codes and what a game draws for each ({will} and its character): the packs' too, or only the row's. */
@@ -139,6 +142,23 @@ function hexOf(css: string): string {
   return '#' + [m[1], m[2], m[3]].map((n) => Number(n).toString(16).padStart(2, '0')).join('').toUpperCase();
 }
 
+/** Where what a format selects starts and ends in the text it writes: characters no text has. */
+const MARK_START = '\u0001';
+const MARK_END = '\u0002';
+
+/** Takes a mark out of the text under a node, and says where it was. */
+function takeMark(root: Node, mark: string): { node: Text; offset: number } | null {
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  for (let node = walker.nextNode(); node !== null; node = walker.nextNode()) {
+    const text = node as Text;
+    const at = text.data.indexOf(mark);
+    if (at < 0) continue;
+    text.deleteData(at, mark.length);
+    return { node: text, offset: at };
+  }
+  return null;
+}
+
 /** The colours a text already uses, as they are written. */
 function coloursIn(text: string): string[] {
   return [...new Set([...text.matchAll(/<color=([^>]*)>/gi)].map((m) => m[1]!.trim()))];
@@ -183,6 +203,7 @@ export function RichField({ label, value, onDone, multiline = false, symbols = f
   /** Where the caret was when the box lost the focus, where a symbol pressed afterwards goes. */
   const caret = useRef<Range | null>(null);
   const [palette, setPalette] = useState<HTMLElement | null>(null);
+  const [styles, setStyles] = useState<HTMLElement | null>(null);
   const [showSymbols, setShowSymbols] = useState(multiline);
   const [empty, setEmpty] = useState(value.length === 0);
   const lang = textKey === undefined ? undefined : languageCode(Game.get().currentLang);
@@ -214,15 +235,15 @@ export function RichField({ label, value, onDone, multiline = false, symbols = f
     document.execCommand(name);
     changed();
   };
-  const insertSymbol = (code: string, char: string) => {
+  /** The box's selection, with the focus in it: where it is, or where the caret was when it lost the focus, or the end. */
+  const selectionInBox = (): Selection | null => {
     const element = box.current;
-    if (element === null) return;
+    if (element === null) return null;
     const focused = document.activeElement === element;
     element.focus();
     const selection = window.getSelection();
-    if (selection === null) return;
+    if (selection === null) return null;
     if (!focused || selection.rangeCount === 0 || !element.contains(selection.anchorNode)) {
-      // Where the caret was, or else at the end
       const kept = caret.current !== null && element.contains(caret.current.startContainer) ? caret.current : null;
       const range = kept ?? document.createRange();
       if (kept === null) {
@@ -232,6 +253,11 @@ export function RichField({ label, value, onDone, multiline = false, symbols = f
       selection.removeAllRanges();
       selection.addRange(range);
     }
+    return selection.rangeCount > 0 ? selection : null;
+  };
+  const insertSymbol = (code: string, char: string) => {
+    const selection = selectionInBox();
+    if (selection === null) return;
     const range = selection.getRangeAt(0);
     range.deleteContents();
     const chip = symbolNode(code, char);
@@ -240,6 +266,47 @@ export function RichField({ label, value, onDone, multiline = false, symbols = f
     range.collapse(true);
     selection.removeAllRanges();
     selection.addRange(range);
+    changed();
+  };
+  /**
+   * A format around what is selected, which stays selected; with nothing selected, its example where the caret is,
+   * selected to be typed over (or the caret after a mark that has none).
+   */
+  const applyStyle = (style: TextStyle) => {
+    setStyles(null);
+    const selection = selectionInBox();
+    if (selection === null) return;
+    const range = selection.getRangeAt(0);
+    const chosen = document.createElement('div');
+    if (!range.collapsed) chosen.appendChild(range.cloneContents());
+    const selected = serialize(chosen);
+    let text: string;
+    if (selected === '') {
+      const [before, example, after] = style.write();
+      text = before + MARK_START + example + MARK_END + after;
+      range.collapse(true);
+    } else {
+      const [open, close] = style.wrap();
+      text = open + MARK_START + selected + MARK_END + close;
+      range.deleteContents();
+    }
+    const made = document.createElement('div');
+    fill(made, text, symbols);
+    const start = takeMark(made, MARK_START);
+    const end = takeMark(made, MARK_END);
+    const last = made.lastChild;
+    const nodes = document.createDocumentFragment();
+    nodes.append(...made.childNodes);
+    range.insertNode(nodes);
+    const after = document.createRange();
+    if (start !== null && end !== null) {
+      after.setStart(start.node, start.offset);
+      after.setEnd(end.node, end.offset);
+    } else if (last !== null) {
+      after.setStartAfter(last);
+    }
+    selection.removeAllRanges();
+    selection.addRange(after);
     changed();
   };
   const key = (e: ReactKeyboardEvent) => {
@@ -257,6 +324,8 @@ export function RichField({ label, value, onDone, multiline = false, symbols = f
     }
   };
   const chars = symbols ? symbolMap(false) : null;
+  // The formats are Mansions' (its symbols, its explorations): Descent's texts have none yet
+  const mansions = Game.get().gameType.typeName() === ValkyrieConstants.typeMom;
   return (
     <div className={'editor-rich' + (multiline ? ' editor-rich-multi' : ' editor-rich-line')}>
       <div className="editor-rich-tools" role="toolbar" aria-label={edi('EDITOR_FORMAT_TOOLS')} onMouseDown={(e) => e.preventDefault()}>
@@ -269,6 +338,11 @@ export function RichField({ label, value, onDone, multiline = false, symbols = f
         <button type="button" className="editor-rich-tool editor-rich-colour" title={edi('EDITOR_COLOUR')} aria-label={edi('EDITOR_COLOUR')} aria-expanded={palette !== null} onClick={(e) => setPalette(palette === null ? e.currentTarget : null)}>
           A
         </button>
+        {mansions && (
+          <button type="button" className="editor-rich-tool" title={edi('EDITOR_STYLES_TITLE')} aria-haspopup="menu" aria-expanded={styles !== null} onClick={(e) => setStyles(styles === null ? e.currentTarget : null)}>
+            {edi('EDITOR_STYLES')}
+          </button>
+        )}
         {chars !== null && !multiline && (
           <button type="button" className="editor-rich-tool" title={edi('EDITOR_SYMBOLS')} aria-label={edi('EDITOR_SYMBOLS')} aria-pressed={showSymbols} onClick={() => setShowSymbols(!showSymbols)}>
             ✦
@@ -322,6 +396,7 @@ export function RichField({ label, value, onDone, multiline = false, symbols = f
           onClose={() => setPalette(null)}
         />
       )}
+      {styles !== null && <StyleMenu anchor={styles} multiline={multiline} onPick={applyStyle} onClose={() => setStyles(null)} />}
     </div>
   );
 }

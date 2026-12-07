@@ -137,6 +137,94 @@ DICTS = ("qst", "val", "ffg", "pck", "csh")
 LOOKUP_RE = re.compile(r"\{(" + "|".join(DICTS) + r"):")
 
 
+RICH_TAG = re.compile(r"<(/?)(b|i|color|size)(?:=([^>]*))?>", re.I)
+# Los nombres de color del texto enriquecido de Unity; lo demás, #RGB, #RGBA, #RRGGBB o #RRGGBBAA
+UNITY_COLOURS = {"aqua", "black", "blue", "brown", "cyan", "darkblue", "fuchsia", "gray", "green", "grey",
+                 "lightblue", "lime", "magenta", "maroon", "navy", "olive", "orange", "purple", "red", "silver", "teal",
+                 "white", "yellow"}
+HEX_COLOUR = re.compile(r"#(?:[0-9a-fA-F]{3,4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})")
+
+
+# Pistas iniciales dichas: el símbolo {clue}, o un número (o «sin», «no») delante de la palabra Pista en los
+# idiomas de la tienda: «Cada investigador empieza con 2 Pistas», «Each investigator begins with one Clue»
+CLUE_QUANTITY = (r"(?:\d+|un[ao]?|dos|tres|cuatro|cinco|one|two|three|four|five|zero|cero|um|uma|dois|duas|três|deux|"
+                 r"trois|quatre|due|tre|quattro|sin|sem|sans|senza|without|no)")
+CLUE_WORD = r"(?:pistas?|clues?|indices?|indizi|wskazów\w*|улик\w*)"
+CLUES_SAID = re.compile(r"\{clue\}|\b" + CLUE_QUANTITY + r"\s+(?:fichas?\s+de\s+|marcador(?:es)?\s+de\s+|<[^>]*>\s*)*"
+                        + CLUE_WORD, re.I)
+QST_SIMPLE = re.compile(r"\{qst:([^{}:]+)[^{}]*\}")
+
+
+# La barra de fases de Mansiones (NextStageButton de Valkyrie): desde que se coloca la primera loseta, los botones de
+# Objetos, Ajustes y Registro, el nombre de la fase y el de pasar de fase ocupan los 2,5 de abajo de las 30 unidades de
+# alto de la pantalla; el nombre, desde 28,2. En fracciones del alto, contadas desde arriba:
+BARRA_FASES = 27.5 / 30
+NOMBRE_FASE = 28.2 / 30
+
+
+def ui_box(kv, ratio=16 / 9):
+    """Lo alto que ocupa una UI en la pantalla, de 0 (arriba) a 1 (abajo), como la coloca Quest.UI de Valkyrie: con
+    vunits=true se mide en altos de pantalla; si no, en anchos (16:9), y entonces solo se sabe en las de texto (las
+    imágenes dependen de su tamaño en píxeles). None si no se sabe."""
+    def num(key, default):
+        try:
+            return float(kv.get(key, default))
+        except (TypeError, ValueError):
+            return default
+    text = not kv.get("image", "")
+    if str(kv.get("vunits", "")).strip().lower() == "true":
+        height, offset = num("size", 1.0), num("yposition", 0.0)
+    elif text:
+        height = num("size", 1.0) * ratio / (num("textaspect", 1.0) or 1.0)
+        offset = num("yposition", 0.0) * ratio
+    else:
+        return None
+    valign = kv.get("valign", "")
+    top = offset if valign == "top" else 1 - offset - height if valign == "bottom" else offset + (1 - height) / 2
+    return top, top + height
+
+
+def ui_yposition_for(kv, bottom, box, ratio=16 / 9):
+    """La yposition que deja el borde de abajo de una UI en `bottom` (fracción del alto de la pantalla)."""
+    height = box[1] - box[0]
+    valign = kv.get("valign", "")
+    y = 1 - bottom if valign == "bottom" else bottom - height if valign == "top" else bottom - 0.5 - height / 2
+    if str(kv.get("vunits", "")).strip().lower() != "true":
+        y /= ratio
+    # hacia arriba: más distancia al borde de abajo, o menos desde el centro o el de arriba
+    return math.ceil(y * 1000) / 1000 if valign == "bottom" else math.floor(y * 1000) / 1000
+
+
+def colour_known(c):
+    return bool(HEX_COLOUR.fullmatch(c)) or c.lower() in UNITY_COLOURS
+
+
+def rich_text_problems(text):
+    """Etiquetas <b>, <i>, <color>, <size> mal puestas en un texto: [(clase, etiqueta, detalle)].
+    clase: 'suelta' (un cierre sin su apertura), 'cruzada' (cierra antes que una de dentro), 'abierta' (sin
+    cerrar), 'comillas' (un color bueno entre comillas) o 'color' (un color que Unity no conoce)."""
+    out, stack = [], []
+    for m in RICH_TAG.finditer(text):
+        closing, tag, value = m.group(1), m.group(2).lower(), m.group(3)
+        if not closing:
+            stack.append(tag)
+            if tag == "color":
+                c = (value or "").strip()
+                if len(c) > 2 and c[0] == c[-1] == '"' and colour_known(c[1:-1].strip('"')):
+                    out.append(("comillas", tag, c))
+                elif not colour_known(c):
+                    out.append(("color", tag, c))
+        elif tag not in stack:
+            out.append(("suelta", tag, ""))
+        else:
+            if stack[-1] != tag:
+                out.append(("cruzada", tag, stack[-1]))
+            while stack.pop() != tag:
+                pass
+    out += [("abierta", tag, "") for tag in stack]
+    return out
+
+
 def lookups(text):
     """Las búsquedas {qst:…}, {ffg:…}, {val:…} de un texto, como las lee Valkyrie (LocalizationRead.DictLookup):
     el cierre se busca contando llaves desde el segundo carácter de la clave y, si el texto se acaba antes,
@@ -388,6 +476,7 @@ def main():
         for tk in tests_keys:
             depth = 0
             prev = None
+            niveles, mezcla = [set()], False      # operadores de cada nivel de paréntesis
             for cls_, data in parse_vartests(kv[tk]):
                 if cls_ == "VarOperation":
                     res = check_varop(r, where, data, False)
@@ -400,8 +489,13 @@ def main():
                 elif cls_ == "VarTestsLogicalOperator":
                     if data not in ("AND", "OR"):
                         r.error(where, f"{tk}: operador lógico '{data}' (usa AND u OR)")
+                    niveles[-1].add(data)
                 elif cls_ == "VarTestsParenthesis":
                     depth += 1 if data == "(" else -1 if data == ")" else 0
+                    if data == "(":
+                        niveles.append(set())
+                    elif data == ")" and len(niveles) > 1:
+                        mezcla |= {"AND", "OR"} <= niveles.pop()
                     if data not in ("(", ")"):
                         r.error(where, f"{tk}: paréntesis '{data}' no válido")
                 else:
@@ -410,6 +504,10 @@ def main():
                 prev = cls_ if cls_ != "VarTestsParenthesis" else prev
             if depth != 0:
                 r.error(where, f"{tk}: paréntesis desparejados")
+            if mezcla or any({"AND", "OR"} <= ops for ops in niveles):
+                r.warn(where, f"{tk}: mezcla AND y OR sin paréntesis. Valkyrie lo evalúa de izquierda a derecha, sin "
+                              f"precedencia: «A OR B AND C» es «(A OR B) AND C». Encierra cada grupo entre "
+                              f"VarTestsParenthesis:( y VarTestsParenthesis:)")
         if "conditions" in kv:
             if "vartests" in kv:
                 r.warn(where, "tiene 'conditions' y 'vartests': conditions se ignora")
@@ -953,6 +1051,35 @@ def main():
         r.info("exploración", f"{len(sin_entrar)} fichas de Exploración no dicen al final que quien explora puede entrar "
                f"en la zona nueva (como la app oficial; patrones.md §2): {', '.join(sin_entrar[:8])}{'…' if len(sin_entrar) > 8 else ''}")
 
+    # Pistas iniciales: casi todos los escenarios dicen al empezar con cuántas Pistas empieza cada investigador,
+    # al colocarlos (patrones.md §1). El arranque es lo que lanza EventStart y lo que sigue: eventos, y las UI que
+    # añaden y sus botones; no las fichas, que se pulsan después. Se miran los textos de todos los idiomas.
+    arranque, cola, vistos_arranque = [], [n for n, kv in C.items() if kv.get("trigger") == "EventStart"], set()
+    while cola:
+        n = cola.pop(0)
+        if n in vistos_arranque or n not in C or component_type(n) == "Token":
+            continue
+        vistos_arranque.add(n)
+        arranque.append(n)
+        for k2, v2 in C[n].items():
+            if re.fullmatch(r"event\d+", k2):
+                cola.extend(v2.split())
+        cola.extend(u for u in C[n].get("add", "").split() if component_type(u) == "UI")
+    textos_arranque = []
+    for n in arranque:
+        clave = n + (".uitext" if component_type(n) == "UI" else ".text")
+        for loc in sc.localizations.values():
+            v = loc.entries.get(clave)
+            if v:
+                textos_arranque.append(v)
+                textos_arranque += [loc.entries[m.group(1)] for m in QST_SIMPLE.finditer(v)
+                                    if loc.entries.get(m.group(1))]
+    if arranque and not any(CLUES_SAID.search(t) for t in textos_arranque):
+        r.info("inicio", "al empezar no se dice con cuántas Pistas empieza cada investigador. Lo dicen más del "
+                         "80 % de los escenarios de la tienda, casi siempre al colocar a los investigadores: «Cada "
+                         "investigador empieza con 2{clue}» (patrones.md §1). Si las das de otra forma a propósito, "
+                         "ignóralo")
+
     for n in sc.of_type("UI"):
         if add_refs.get(n) and not remove_refs.get(n) and not removes_all_ui:
             final = False
@@ -964,6 +1091,46 @@ def main():
             if not final:
                 r.warn("ui", f"{n} se añade pero nunca se quita: mientras haya una UI en pantalla no se puede "
                              f"terminar la fase")
+
+    # Botones y textos de UI que bajan hasta la barra de fases, que sale en cuanto se coloca la primera loseta
+    # (mecanismos-ui.md §1). Las que solo se añaden antes (el prólogo, lo que lanza EventStart hasta el evento que
+    # coloca una loseta, con las UI que añade y sus botones) no la encuentran; los fondos grandes tampoco molestan.
+    antes_de_loseta, cola, vistos_barra = set(), [n for n, kv in C.items() if kv.get("trigger") == "EventStart"], set()
+    while cola:
+        n = cola.pop(0)
+        if n in vistos_barra or n not in C or component_type(n) == "Token":
+            continue
+        vistos_barra.add(n)
+        anade = C[n].get("add", "").split()
+        if any(component_type(a) == "Tile" for a in anade):
+            continue          # desde aquí ya está la barra
+        antes_de_loseta.add(n)
+        for k2, v2 in C[n].items():
+            if re.fullmatch(r"event\d+", k2):
+                cola.extend(v2.split())
+        cola.extend(u for u in anade if component_type(u) == "UI")
+    for n in sc.of_type("UI"):
+        kv = C[n]
+        if not add_refs.get(n) or all(ev in antes_de_loseta for ev in add_refs[n]):
+            continue
+        try:
+            pulsable = int(float(kv.get("buttons", 0) or 0)) >= 1
+        except ValueError:
+            pulsable = False
+        caja = ui_box(kv)
+        if caja is None or not (pulsable or not kv.get("image", "")) or caja[1] - caja[0] >= 0.5:
+            continue
+        abajo = caja[1]
+        y = ui_yposition_for(kv, 0.9, caja)
+        if abajo > NOMBRE_FASE + 1e-6:
+            r.warn("ui", f"{n} se monta encima del nombre de la fase: su borde de abajo queda al {abajo * 100:.0f} % "
+                         f"del alto de la pantalla y, en cuanto hay una loseta, la barra de fases ocupa desde el "
+                         f"91,7 % (el nombre, desde el 94 %). Súbela: con yposition={y:g} queda en el 90 % "
+                         f"(mecanismos-ui.md §1)")
+        elif abajo > BARRA_FASES + 1e-6:
+            r.info("ui", f"{n} roza la barra de fases: su borde de abajo queda al {abajo * 100:.0f} % del alto de la "
+                         f"pantalla y, en cuanto hay una loseta, la barra ocupa desde el 91,7 %. Súbela un poco: con "
+                         f"yposition={y:g} queda en el 90 % (mecanismos-ui.md §1)")
 
     # parámetros de plantillas: {qst:CLAVE:{param}:valor} sustituye {param} dentro del texto de CLAVE
     parametros = set()
@@ -1003,6 +1170,21 @@ def main():
                                      f"comprueba que existe en la app oficial (si no, se verá la clave)")
             if "{rnd:hero}" in v and k.endswith((".button1", ".button2", ".button3")):
                 r.info("textos", f"[{lang}] {k}: {{rnd:hero}} no se sustituye en botones")
+            for clase, tag, extra in rich_text_problems(v):
+                if clase == "suelta":
+                    r.warn("textos", f"[{lang}] {k}: </{tag}> sin su <{tag}>: se verá tal cual en la ventana")
+                elif clase == "cruzada":
+                    r.warn("textos", f"[{lang}] {k}: </{tag}> cierra antes que <{extra}>, que se abrió dentro: "
+                                     f"cierra primero la de dentro (formato-textos.md §5)")
+                elif clase == "abierta":
+                    r.info("textos", f"[{lang}] {k}: <{tag}> sin su </{tag}>: el formato sigue hasta el final del "
+                                     f"texto; ciérrala donde acabe")
+                elif clase == "comillas":
+                    r.info("textos", f"[{lang}] {k}: color {extra} entre comillas: escríbelo sin ellas "
+                                     f"(formato-textos.md §5)")
+                else:
+                    r.warn("textos", f"[{lang}] {k}: color '{extra}' desconocido: usa #RRGGBB o un nombre de Unity "
+                                     f"(red, green, yellow…; formato-textos.md)")
     # claves huérfanas y traducciones incompletas
     keyset = {}
     for lang, loc in sc.localizations.items():
@@ -1053,6 +1235,52 @@ def main():
             for n, x, y in M.explore_off_openings(sc, tiles):
                 r.info("mapa", f"{n} (Exploración) en ({x:g},{y:g}) no está sobre ninguna puerta ni borde abierto "
                                f"conocido: usa el punto que indica 'python scripts/mapa.py <escenario>'")
+            # puertas que dan a la pared de otra loseta, y puertas que no llevan a ninguna parte
+            for t, side, (mx, my), estado, otra, fs in M.doors_status(tiles, M.token_points(sc)):
+                tipos = {ty for _, ty in fs}
+                if tipos & set(M.FICHAS_PARED + M.FICHAS_PUERTA + M.FICHAS_OBSTRUCCION):
+                    continue
+                giro = M.wall_rotation(side)   # el dibujo de la Pared, hacia dentro de la loseta (mapa-losetas.md §3)
+                if estado == "pared":
+                    r.warn("mapa", f"la puerta {M.SIDE_ES[side]} de {t.name} en ({M.f(mx)},{M.f(my)}) da a la pared de "
+                                   f"{otra.name}: si las dos losetas coinciden en el tablero, tápala con una ficha de "
+                                   f"Pared ({M.wall_token(t, cat)}, rotation {giro}) o, si se pasa por ahí, "
+                                   f"pon en ese punto una ficha de Puerta (TokenDoorInside, rotation "
+                                   f"{M.door_rotation(side)}); que la añada el evento que coloca la segunda loseta")
+                elif estado == "fuera" and not tipos:   # con una Exploración o una interacción en la puerta, la usa la historia
+                    ev = M.placing_events(sc, t.name)
+                    r.warn("mapa", f"la puerta {M.SIDE_ES[side]} de {t.name} en ({M.f(mx)},{M.f(my)}) no lleva a "
+                                   f"ninguna loseta y no está tapada: si la historia no sigue por ahí, pon en ese punto "
+                                   f"una ficha de Pared ({M.wall_token(t, cat)}, rotation {giro})"
+                                   f"{f' y que la añada {ev[0]}, el evento que coloca {t.name}' if ev else ''}; "
+                                   f"si sigue, una Exploración")
+            # fichas de Pared y de Puerta en una puerta, con el giro que deja su dibujo fuera de ella: el dibujo
+            # ocupa media imagen, y los escenarios publicados ponen la Pared hacia dentro de la loseta de la puerta y
+            # la Puerta hacia fuera (mapa-losetas.md §3). En una puerta de dos losetas vale el giro de cualquiera.
+            # (fichas cuyo dibujo ocupa la mitad de abajo de su imagen, 129×154 px)
+            giros = {ty: M.wall_rotation for ty in ("TokenWallInside", "TokenWallOutside", "TokenWallInsideGreen",
+                                                    "TokenWallOutsideGreen")}
+            giros.update({ty: M.door_rotation for ty in ("TokenDoorInside", "TokenDoorOutside")})
+            puertas = [(t, side, mx, my) for t in tiles if t.g and not t.custom
+                       for side, kind, (mx, my), pa, pb in t.openings() if kind == "door"]
+            for n in sc.of_type("Token"):
+                kv = C[n]
+                ty = kv.get("type", "")
+                if ty not in giros or kv.get("customImage") or kv.get("tokensize", "Original") not in ("", "Original"):
+                    continue
+                try:
+                    x, y = float(kv.get("xposition", 0) or 0), float(kv.get("yposition", 0) or 0)
+                    giro = int(float(kv.get("rotation", 0) or 0)) % 360
+                except ValueError:
+                    continue
+                aqui = [(t, side) for t, side, mx, my in puertas if math.hypot(x - mx, y - my) < 0.1]
+                buenos = sorted({giros[ty](side) for _, side in aqui})
+                if aqui and giro not in buenos:
+                    t, side = aqui[0]
+                    clase = "Pared" if ty in M.FICHAS_PARED else "Puerta"
+                    r.warn("mapa", f"{n} ({clase}) está en la puerta {M.SIDE_ES[side]} de {t.name} con rotation {giro}: "
+                                   f"su dibujo queda fuera de la puerta; usa rotation {buenos[0]}"
+                                   f"{f' (o {buenos[1]})' if len(buenos) > 1 else ''}")
             # fichas metidas en una pared: fuera de todas las zonas dibujadas de su loseta
             import losetas as LZ
             for n in sc.of_type("Token", "Spawn", "MPlace"):

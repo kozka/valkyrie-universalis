@@ -222,6 +222,12 @@ function TestPanel() {
   return <Panel />;
 }
 
+/** What the editor lays on the board of the test running. */
+function TestBoard() {
+  const Board = editorTest()!.Board;
+  return <Board />;
+}
+
 export function QuestScreen() {
   const state = useUI();
   // Valkyrie: Game.cs Game.Update (alt+D draws the log window again, with or without the variables)
@@ -240,10 +246,11 @@ export function QuestScreen() {
   noteQuestMonsters(quest);
   // The end screen covers the game, as Valkyrie's full-screen picture does
   const ended = state.windows.some((w) => w.kind === 'end');
+  const tested = Game.get().testMode && editorTest() !== null && !state.heroSelectionScreen && state.classSelection === null;
   return (
     <main className="quest-screen">
       <div className="quest-play" inert={ended}>
-        <BoardView />
+        <BoardView>{tested && <TestBoard />}</BoardView>
         {state.heroCanvas && <HeroCanvasView quest={quest} morale={state.morale} />}
         {state.heroSelectionScreen && <HeroSelectionView quest={quest} selection={state.heroSelection} />}
         {state.classSelection !== null && <ClassSelectionView quest={quest} screen={state.classSelection} />}
@@ -260,7 +267,7 @@ export function QuestScreen() {
       <NotesWindow />
       <FeedbackInGame />
       {/* Not in Valkyrie: beside a game tested from the editor, its panel (ui/editorTest.ts), once the heroes and their classes are chosen, which it would cover */}
-      {Game.get().testMode && editorTest() !== null && !state.heroSelectionScreen && state.classSelection === null && <TestPanel />}
+      {tested && <TestPanel />}
     </main>
   );
 }

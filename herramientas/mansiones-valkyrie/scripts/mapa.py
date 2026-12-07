@@ -37,12 +37,47 @@ CAT_PATH = os.path.join(SKILL, "assets", "catalogo.json")
 SIDES = ["N", "E", "S", "W"]
 SIDE_ES = {"N": "norte", "E": "este", "S": "sur", "W": "oeste"}
 NORMAL = {"N": (0, 1), "E": (1, 0), "S": (0, -1), "W": (-1, 0)}
+FICHAS_PARED = ("TokenWallInside", "TokenWallOutside", "TokenWallInsideGreen", "TokenWallOutsideGreen",
+                "TokenTempleWall", "TokenTempleWall2", "TokenFacilityWall", "TokenDesertWall")
+FICHAS_PUERTA = ("TokenDoorInside", "TokenDoorOutside", "TokenTempleDoor", "TokenTempleDoor2", "TokenFacilityDoor",
+                 "TokenDesertDoor")
+FICHAS_OBSTRUCCION = ("TokenBarricadeInside", "TokenBarricadeOutside")
 
 
 def load_geo():
     geo = json.load(open(GEO_PATH, encoding="utf-8")) if os.path.exists(GEO_PATH) else {}
     cat = json.load(open(CAT_PATH, encoding="utf-8")) if os.path.exists(CAT_PATH) else {"tiles": {}}
     return geo, cat
+
+
+def wall_token(t, cat):
+    """La ficha de Pared que va con la loseta: la de fuera en calles, jardines y selva; la de dentro en el resto."""
+    traits = cat.get("tiles", {}).get(t.side, {}).get("traits", [])
+    return "TokenWallOutside" if "outside" in traits else "TokenWallInside"
+
+
+# El dibujo de las fichas de Pared y de Puerta solo ocupa la mitad de abajo de su imagen (129×154 px a 100 px por
+# espacio): con rotation=0 cuelga 0,77 espacios por debajo de su punto. Valkyrie gira la ficha sobre su centro en
+# sentido antihorario, así que el giro decide hacia qué lado queda el dibujo. Los escenarios publicados ponen la Pared
+# hacia dentro de la loseta que tiene la puerta y la Puerta hacia fuera, siempre en el centro de la puerta (de 2.293
+# Paredes y 3.715 Puertas en una puerta de una sola loseta, todas menos 5 así; mapa-losetas.md §3).
+WALL_ROTATION = {"N": 0, "E": 270, "S": 180, "W": 90}
+DOOR_ROTATION = {"N": 180, "E": 90, "S": 0, "W": 270}
+
+
+def wall_rotation(side):
+    """El giro de una ficha de Pared que tapa la puerta del lado `side` (N, E, S, W) de su loseta."""
+    return WALL_ROTATION[side]
+
+
+def door_rotation(side):
+    """El giro de una ficha de Puerta puesta en la puerta del lado `side` (N, E, S, W) de su loseta."""
+    return DOOR_ROTATION[side]
+
+
+def placing_events(sc, name):
+    """Eventos que ponen en el tablero el componente `name` (su add= lo nombra)."""
+    return [n for n in sc.of_type("Event") if name in sc.components[n].get("add", "").split()]
 
 
 def rot(u, v, deg):
@@ -221,6 +256,9 @@ def report(sc, geo, cat):
         print("  ninguno")
     print("\n== Puertas y bordes abiertos (coordenadas del mundo)")
     tokens = [(nme, sc.components[nme]) for nme in sc.of_type("Token")]
+    estados = {(id(t), round(m[0], 2), round(m[1], 2)): (e, o, fs)
+               for t, sd, m, e, o, fs in doors_status(tiles, token_points(sc))}
+    avisos, sin_tapar = [], []
     for t in tiles:
         for side, kind, (mx, my), pa, pb in t.openings():
             nxt = [o.name for o in tiles if o is not t and o.contains(mx + 0.3 * NORMAL[side][0],
@@ -229,7 +267,21 @@ def report(sc, geo, cat):
             dest = ("→ " + ", ".join(nxt)) if nxt else "→ fuera del mapa"
             fichas = f"  fichas: {', '.join(near)}" if near else ""
             if kind == "door":
-                print(f"  {t.name:24s} puerta {SIDE_ES[side]:5s} centro=({f(mx)},{f(my)}) {dest}{fichas}")
+                e, o, fs = estados.get((id(t), round(mx, 2), round(my, 2)), ("", None, []))
+                tipos = {ty for _, ty in fs}
+                nota = ""
+                if e == "pared":
+                    dest = f"→ da a la PARED de {o.name}"
+                    if not tipos & set(FICHAS_PARED + FICHAS_PUERTA + FICHAS_OBSTRUCCION):
+                        nota = "  ⚠ sin ficha de Pared ni de Puerta"
+                        avisos.append((t, side, mx, my, o))
+                elif e == "puerta" and o is not None:
+                    dest = f"→ {o.name} (que también tiene puerta ahí)"
+                # una ficha en la puerta (Exploración, Pared, una interacción…): la usa el autor
+                elif e == "fuera" and not fs:
+                    nota = "  ⚠ sin tapar"
+                    sin_tapar.append((t, side, mx, my))
+                print(f"  {t.name:24s} puerta {SIDE_ES[side]:5s} centro=({f(mx)},{f(my)}) {dest}{fichas}{nota}")
             else:
                 sug = ""
                 if not nxt:
@@ -238,6 +290,23 @@ def report(sc, geo, cat):
                         sug = "  (Exploración en " + " o ".join(f"({f(x)},{f(y)})" for x, y in pts) + ")"
                 print(f"  {t.name:24s} abierto {SIDE_ES[side]:5s} de ({f(pa[0])},{f(pa[1])}) a "
                       f"({f(pb[0])},{f(pb[1])}) {dest}{fichas}{sug}")
+    if avisos:
+        print("\n  Puertas que dan a una pared: tápalas con una ficha de Pared (TokenWallInside, o TokenWallOutside "
+              "en calles y jardines) o, si se pasa por ahí, pon en el mismo punto una ficha de Puerta "
+              "(TokenDoorInside), que añada el mismo evento que coloca la segunda loseta. El giro depende del lado de "
+              "la puerta: Pared 0 norte, 270 este, 180 sur, 90 oeste; Puerta 180 norte, 90 este, 0 sur, 270 oeste. "
+              "Así lo hacen los escenarios publicados (references/mapa-losetas.md §3):")
+        for t, side, mx, my, o in avisos:
+            print(f"    {wall_token(t, cat)} en ({f(mx)},{f(my)}) rotation={wall_rotation(side)}, o TokenDoorInside "
+                  f"rotation={door_rotation(side)}   puerta {SIDE_ES[side]} de {t.name} contra la pared de {o.name}")
+    if sin_tapar:
+        print(f"\n  Puertas que no llevan a ninguna loseta ({len(sin_tapar)}): si la historia no sigue por ahí, "
+              "tápalas con una ficha de Pared en su centro, que añada el evento que coloca su loseta; si sigue, "
+              "pon una Exploración. Las fichas que faltan:")
+        for t, side, mx, my in sin_tapar:
+            ev = placing_events(sc, t.name)
+            print(f"    {wall_token(t, cat)} en ({f(mx)},{f(my)}) rotation={wall_rotation(side)}   "
+                  f"puerta {SIDE_ES[side]} de {t.name}" + (f"; añádela en {ev[0]}" if ev else ""))
     print("\n== Fichas y apariciones fuera de las losetas")
     bad = 0
     for nme in sc.of_type("Token", "Spawn"):
@@ -256,6 +325,75 @@ def report(sc, geo, cat):
         print(f"  · {nme} en ({f(x)},{f(y)}): no coincide con ninguna abertura conocida")
     if not bad:
         print("  ninguna")
+
+
+def edge_at(t, px, py, tol=0.6):
+    """Si (px, py) cae en el borde de la loseta t: (lado de la cara sin girar, distancia desde la esquina
+    norte u oeste de ese lado). En una esquina, lejos de los bordes o sin geometría: None."""
+    if not t.g:
+        return None
+    u, v = t.world_to_local(px, py)
+    res = []
+    if -0.3 <= u <= t.W + 0.3:
+        if abs(v) <= tol:
+            res.append(("N", u))
+        if abs(v - t.H) <= tol:
+            res.append(("S", u))
+    if -0.3 <= v <= t.H + 0.3:
+        if abs(u) <= tol:
+            res.append(("W", v))
+        if abs(u - t.W) <= tol:
+            res.append(("E", v))
+    return res[0] if len(res) == 1 else None
+
+
+def opening_at(t, side, d, margin=0.45):
+    """'door' u 'open' si la cara tiene una abertura en ese punto de su lado; None si es pared."""
+    for seg in (t.g or {}).get(side, []):
+        if seg["frm"] - margin <= d <= seg["to"] + margin:
+            return seg["kind"]
+    return None
+
+
+def token_points(sc):
+    """[(nombre, tipo, (x, y))] de las fichas con posición."""
+    out = []
+    for nme in sc.of_type("Token"):
+        kv = sc.components[nme]
+        if _xy(kv):
+            out.append((nme, kv.get("type", ""), _xy(kv)))
+    return out
+
+
+def doors_status(tiles, tokens):
+    """Qué hay al otro lado de cada puerta dibujada.
+    [(loseta, lado del mundo, (x, y) centro, estado, otra loseta, [(ficha, tipo)] en ese punto)]
+    estado: 'puerta' (la otra loseta también tiene puerta o borde abierto ahí), 'pared' (da a la pared
+    de otra loseta), 'fuera' (no hay loseta al otro lado), 'tapada' (otra loseta encima) o
+    'desconocido' (al lado hay una loseta sin geometría)."""
+    out = []
+    for t in tiles:
+        for side, kind, (mx, my), pa, pb in t.openings():
+            if kind != "door":
+                continue
+            estado, otra = "fuera", None
+            for o in tiles:
+                if o is t or not o.contains(mx, my, 0.3) or overlap(t, o)[0]:
+                    continue                # las losetas que se solapan no están a la vez en el tablero
+                if not o.g:
+                    estado, otra = "desconocido", o
+                    break
+                e = edge_at(o, mx, my)
+                if e:
+                    estado, otra = ("puerta" if opening_at(o, *e) else "pared"), o
+                    if estado == "puerta":
+                        break
+                elif o.inside(mx, my, 0.3):
+                    estado, otra = "tapada", o
+                    break
+            fichas = [(n, ty) for n, ty, (x, y) in tokens if abs(x - mx) < 0.6 and abs(y - my) < 0.6]
+            out.append((t, side, (mx, my), estado, otra, fichas))
+    return out
 
 
 def _xy(kv):
@@ -449,6 +587,8 @@ def info(side, geo, cat):
           f"rasgos={' '.join(t.get('traits', []))} reverso={t.get('reverse', '')}")
     if g:
         print(f"  {g.get('desc', '')}")
+        if g.get("uso") is not None:
+            print(f"  Sale en {g['uso']} paquetes de escenarios publicados.")
         for s in SIDES:
             segs = g.get(s, [])
             txt = ", ".join(f"{'puerta' if x['kind'] == 'door' else 'abierto'} {f(x['frm'])}-{f(x['to'])}"

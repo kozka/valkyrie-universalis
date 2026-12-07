@@ -2686,6 +2686,47 @@ body.editor-sizing .board-canvas {
   font-size: 0.6875rem;
 }
 
+/* The formats of each kind of thing a text says (StyleMenu.tsx): each one's name, and its look on the game's card */
+.editor-styles {
+  width: min(24rem, calc(100vw - 8px));
+  max-height: calc(100vh - 8px);
+  gap: 0.1rem;
+  overflow-y: auto;
+}
+
+.editor-style {
+  display: grid;
+  grid-template-columns: 9rem minmax(0, 1fr);
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.2rem 0.3rem;
+  border: 1px solid transparent;
+  border-radius: var(--radius-small);
+  background: none;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.editor-style:hover,
+.editor-style:focus-visible {
+  border-color: var(--line);
+  background: color-mix(in srgb, var(--text) 8%, transparent);
+}
+
+.editor-style-look {
+  overflow: hidden;
+  padding: 0.1rem 0.35rem;
+  border-radius: 3px;
+  background: var(--card);
+  color: var(--card-text);
+  font-family: var(--font);
+  font-size: 0.8125rem;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
 /* The panel below: tabs that stay when it folds */
 .editor-bottom {
   flex: none;

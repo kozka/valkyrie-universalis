@@ -190,7 +190,9 @@ una de 60-90 minutos, hacia la 3, la 6 y la 11. El clímax debe llegar antes de 
 
 **En la app**:
 - Diálogos de 2-4 frases; encadena con "Continuar". El texto que desborda tapa los botones.
-- `<i>` para cartas, diarios y voces; `<b>` para títulos ("<b>El sótano</b>") y para el objetivo.
+- `<i>` para cartas, diarios y voces; `<b>` para títulos ("<b>El sótano</b>"), nombres propios y el
+  objetivo; y cada cosa de juego con su color (tiradas, lo que se gana, lo que se pierde, montaje,
+  notas, avisos): `formato-textos.md`.
 - Narración en segunda persona y **vosotros** de forma coherente ("encontráis", "tenéis");
   "tú" para lo que le pasa a un investigador concreto. Los personajes de los años 20 pueden
   tratar de usted.

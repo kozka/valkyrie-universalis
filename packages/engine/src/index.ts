@@ -132,7 +132,7 @@ export { ToolsButton, type TestOptions } from './QuestEditor/ToolsButton.ts';
 // The editor's checks, not ported: Valkyrie's Validate does nothing (QuestEditor/checks)
 export { checkPackage } from './QuestEditor/checks/PackageChecks.ts';
 export { problemSignature, type Problem, type ProblemLevel } from './QuestEditor/checks/Problem.ts';
-export { checkQuest, readQuestForChecks, type QuestCheckInput } from './QuestEditor/checks/QuestChecks.ts';
+export { checkQuest, readQuestForChecks, richTagProblems, type QuestCheckInput, type RichTagProblem } from './QuestEditor/checks/QuestChecks.ts';
 export { QuestGraph, endsGame, type Link, type LinkKind, type VariableUse } from './QuestEditor/checks/QuestGraph.ts';
 export { ScenarioFiles } from './QuestEditor/checks/ScenarioFiles.ts';
 

@@ -148,6 +148,32 @@ EDITOR_BOLD,Negrita
 EDITOR_ITALIC,Cursiva
 EDITOR_COLOUR,Color del texto
 EDITOR_COLOUR_OTHER,Otro color
+EDITOR_STYLES,Estilos
+EDITOR_STYLES_TITLE,El formato de cada cosa que dice un texto: alrededor de lo seleccionado, o escrito donde está el cursor
+EDITOR_STYLE_TEST,Tirada
+EDITOR_STYLE_TEST_TEXT,Realiza una tirada de {0} (2).
+EDITOR_STYLE_GAIN,Lo que se gana
+EDITOR_STYLE_GAIN_TEXT,Ganas 1{clue}
+EDITOR_STYLE_LOSS,Lo que se pierde
+EDITOR_STYLE_LOSS_TEXT,Sufres 1 de Horror
+EDITOR_STYLE_MOVE,Moverse gratis al explorar
+EDITOR_STYLE_MOVE_TEXT,Quien ha explorado puede moverse gratis 1 espacio a la zona que acaba de revelar
+EDITOR_STYLE_CLUES,Pistas al empezar
+EDITOR_STYLE_CLUES_TEXT,Cada investigador empieza con 2{clue}
+EDITOR_STYLE_PLACE,Colocar en el tablero
+EDITOR_STYLE_PLACE_TEXT,Coloca un Sectario aquí
+EDITOR_STYLE_NOTE,Nota
+EDITOR_STYLE_NOTE_TEXT,Nota: {0}
+EDITOR_STYLE_NOTE_SAMPLE,aclara aquí la regla.
+EDITOR_STYLE_WARNING,Aviso
+EDITOR_STYLE_WARNING_TEXT,Queda muy poco tiempo
+EDITOR_STYLE_RULES,Reglas
+EDITOR_STYLE_RULES_TEXT,Reglas:
+EDITOR_STYLE_RULES_SAMPLE,una regla en cada línea
+EDITOR_STYLE_MYTHOS,Marca de Mitos
+EDITOR_STYLE_DIVIDER,Separador
+EDITOR_STYLE_HERO,Investigador al azar
+EDITOR_STYLE_ACTION,Acción
 EDITOR_CONDITION_OF,Condición del botón {0} de {1}
 EDITOR_PLACE_ON_MAP,Colocar en el mapa
 EDITOR_PLACING,Pulsa en el mapa…
@@ -163,6 +189,7 @@ EDITOR_WHERE_TEXTS,Textos ({0})
 EDITOR_FIX_SLASHES,Escribirlo con /
 EDITOR_FIX_ADD_PACK,Pedir {0}
 EDITOR_FIX_UNHIDE,Que salga en la lista
+EDITOR_FIX_RAISE,Subirla a yposition={0}
 EDITOR_IGNORE,No avisar más
 EDITOR_UNIGNORE,Volver a avisar
 EDITOR_IGNORED,Sin avisar ({0})
@@ -255,6 +282,15 @@ EDITOR_TEST_CHANGES,Pasa a {0}
 EDITOR_TEST_IN,en {0}
 EDITOR_TEST_CAMPAIGN,la campaña
 EDITOR_TEST_ADVENTURE,Una aventura de una campaña probada sola: lo que dejan las de antes (sus variables % y $%: oro, fama…) no está; ponlo en Variables.
+EDITOR_TEST_TAB_EVENTS,Eventos
+EDITOR_MINIS,Minis
+EDITOR_MINIS_HOW,Pulsa uno de la lista, o arrástralo a su sitio, para poner su mini en el tablero; arrastra la mini para moverla. Para quitarla: clic derecho, o elígela y pulsa Supr.
+EDITOR_MINIS_MONSTERS,Monstruos
+EDITOR_MINIS_NO_MONSTERS,Aún no ha salido ningún monstruo.
+EDITOR_MINIS_PLACED,{0} en el tablero
+EDITOR_MINIS_REMOVE_ALL,Quitar todas
+EDITOR_MINI,Mini de {0}
+EDITOR_MINI_REMOVE,Quitar
 PROBLEM_ACTIVATION_ABILITY_HERO,En Descent, {0} en la capacidad de una activación es un héroe al azar y {1} el monstruo: al revés que en Mansiones.
 PROBLEM_ACTIVATION_ALL_TESTED,Todas sus activaciones propias tienen condiciones y no tiene ninguna oficial: en una ronda en que fallen todas, Valkyrie se para al activar el monstruo.
 PROBLEM_ACTIVATION_BOTH_FIRST,Van primero el maestro y los esbirros a la vez: van primero los esbirros.
@@ -306,6 +342,7 @@ PROBLEM_EVENT_LIST_FIRST,{key} lista {count} eventos: solo salta el primero que 
 PROBLEM_EVENT_MISSING,Sigue con {target}, que no existe: Valkyrie se lo salta.
 PROBLEM_EVENT_NO_TEXT,Enseña un diálogo sin texto.
 PROBLEM_EVENT_NOT_EVENT,Sigue con {target}, que es un {type} y no un evento: Valkyrie lo deja fuera.
+PROBLEM_EXPLORE_NO_MOVE,Fichas de Exploración que no dicen al final que quien explora puede moverse a la zona nueva, como hace la app oficial ({count}: {tokens}). Lo escribe Estilos › Moverse gratis al explorar.
 PROBLEM_FILE_LETTER_CASE,Nombra {file}, pero el fichero es {actual}: solo lo encuentra Windows.
 PROBLEM_FOLDER_DEFAULT_NAME,La carpeta se llama {folder}: ponle un nombre propio, o puede chocar con otros escenarios.
 PROBLEM_FOLDER_SPACES,El nombre de la carpeta, {folder}, tiene espacios: el paquete de Valkyrie no funcionará.
@@ -430,14 +467,18 @@ PROBLEM_SPAWN_PLACEMENT_HEROES,No tiene casillas de monstruo para {heroes} héro
 PROBLEM_SPAWN_SILENT,Es silencioso (display=false): el grupo entra en juego, pero Valkyrie no marca sus casillas.
 PROBLEM_SPAWN_SPAWN_MISSING,{value} no es un generador del escenario.
 PROBLEM_START_NONE,Ningún evento empieza el escenario (EventStart): no pasa nada al empezar.
+PROBLEM_START_NO_CLUES,Al empezar no se dice con cuántas Pistas empieza cada investigador, como hacen casi todos los escenarios al colocarlos. Lo escribe Estilos › Pistas al empezar.
 PROBLEM_START_SEVERAL,Varios eventos empiezan el escenario ({events}): su orden no es seguro. Deja uno y encadena los demás.
 PROBLEM_SUBQUEST_NOT_HIDDEN,Una aventura de la campaña sin ocultar: saldrá suelta en la lista.
+PROBLEM_TEST_AND_OR_MIXED,Mezcla AND y OR sin paréntesis: Valkyrie los lee de izquierda a derecha, sin precedencia (A OR B AND C es (A OR B) AND C). Pon cada grupo entre paréntesis.
 PROBLEM_TEST_COMPARISON,{value}: {op} no es una comparación (==, !=, >=, <=, > o <).
 PROBLEM_TEST_ITEM_UNKNOWN,{value} no es parte de una condición: Valkyrie no puede cargar el escenario.
 PROBLEM_TEST_NO_OPERATOR,Dos condiciones seguidas sin AND ni OR entre ellas.
 PROBLEM_TEST_OPERATOR_UNKNOWN,{value} no es AND ni OR: Valkyrie no puede cargar el escenario.
 PROBLEM_TEST_PARENTHESES_UNPAIRED,Sus condiciones abren y cierran un número distinto de paréntesis.
 PROBLEM_TEST_PARENTHESIS_UNKNOWN,{value} no es un paréntesis: Valkyrie no puede cargar el escenario.
+PROBLEM_TEXT_COLOUR_QUOTED,{key} pone el color {colour} entre comillas: escríbelo sin ellas.
+PROBLEM_TEXT_COLOUR_UNKNOWN,{key} tiene el color {colour}, que no es #RRGGBB ni un color que conozca Valkyrie (red, green, yellow…).
 PROBLEM_TEXT_COMPONENT_MISSING,{key} enseña {name}, que no es un componente del escenario: la marca se ve tal cual.
 PROBLEM_TEXT_FFG_UNKNOWN,{key} busca {name}, que no está entre los textos oficiales que lee Valkyrie.
 PROBLEM_TEXT_FILE_HEADER,La primera línea ({line}) no es .,Idioma: Valkyrie toma su segunda parte como idioma.
@@ -454,6 +495,9 @@ PROBLEM_TEXT_RANDOM_HERO_BUTTON,{key}: un héroe al azar en un botón se vuelve 
 PROBLEM_TEXT_SYMBOL_D2E,{key} tiene {{mark}}, un símbolo de Descent: en Mansiones se ve tal cual.
 PROBLEM_TEXT_SYMBOL_MAD24,{key} tiene {MAD24}, que no está en la fuente de Valkyrie.
 PROBLEM_TEXT_SYMBOL_MOM,{key} tiene {{mark}}, un símbolo de Mansiones: en Descent se ve tal cual.
+PROBLEM_TEXT_TAG_CROSSED,{key} cierra </{tag}> antes que <{inner}>, que se abrió dentro: cierra primero la de dentro.
+PROBLEM_TEXT_TAG_STRAY,{key} tiene </{tag}> sin su <{tag}>: la ventana lo enseña tal cual.
+PROBLEM_TEXT_TAG_UNCLOSED,{key} abre <{tag}> y no la cierra: su formato sigue hasta el final del texto.
 PROBLEM_TEXTS_MISSING_LANGUAGE,Faltan en este idioma {count} textos de {language}: quien juegue en él los ve en {language}.
 PROBLEM_TEXTS_ORPHANS,{count} textos no son de ningún componente (como {example}).
 PROBLEM_TILE_BOTH_SIDES,Usa las dos caras de una misma pieza ({side} y {reverse}): no pueden estar a la vez en el tablero.
@@ -476,6 +520,8 @@ PROBLEM_TYPE_WRONG_SUBQUEST,La aventura es del tipo {value}, no {game}.
 PROBLEM_UI_COLOR,{value} no es #RRGGBB ni un color que conozca Valkyrie: Valkyrie se para al dibujar el elemento.
 PROBLEM_UI_EMPTY,No tiene imagen ni texto: no se ve (vale como botón invisible).
 PROBLEM_UI_HALIGN,halign={value}: solo left o right; lo demás es el centro.
+PROBLEM_UI_NEAR_PHASE_BAR,Roza la barra de fases: su borde de abajo queda al {percent} % del alto de la pantalla y, en cuanto hay una loseta, la barra ocupa desde el 91,7 %. Súbela un poco: con yposition={y} queda en el 90 %.
+PROBLEM_UI_OVER_PHASE_BAR,Se monta encima del nombre de la fase: su borde de abajo queda al {percent} % del alto de la pantalla y, en cuanto hay una loseta, la barra de fases ocupa desde el 91,7 % (el nombre, desde el 94 %). Súbela: con yposition={y} queda en el 90 %.
 PROBLEM_UI_STAYS,Nada lo quita: mientras esté en pantalla, la fase no puede terminar.
 PROBLEM_UI_STAYS_QUEST_CHANGE,Nada lo quita antes del cambio de aventura: mientras esté en pantalla, no se pueden pulsar los héroes.
 PROBLEM_UI_TEXT_ALIGNMENT,textAlignment={value}: TOP, CENTER o BOTTOM.

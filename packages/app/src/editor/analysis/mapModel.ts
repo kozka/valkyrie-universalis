@@ -2,7 +2,8 @@
 // (simulate.ts). Each tile's spaces come from what the app knows of the official tiles (board/schematicTiles.ts, from
 // ValkyrieMCP), placed as Quest.Tile places the tile's picture (its anchor square, rotation and place); two spaces are
 // neighbours when a stretch of their outlines lies together, which on a tile's edge needs an opening (a door or open
-// side). A tile the app does not know (a custom picture) is one space of its size. Pure: no DOM, testable in Node.
+// side) and inside a tile a link in the tile's data (a white line, an internal door or a barrier line: not a bare
+// wall). A tile the app does not know (a custom picture) is one space of its size. Pure: no DOM, testable in Node.
 import { Game, QuestData, TileSideData } from '@universalis/engine';
 import { schematicTile, TILE_PIXELS_PER_UNIT, type EdgeGap } from '../../board/schematicTiles.ts';
 
@@ -125,6 +126,8 @@ export function buildMap(qd: QuestData): MapModel {
   const spaces: Space[] = [];
   const sampled: { at: Point; open: boolean }[][] = [];
   const byTile = new Map<string, number[]>();
+  // For the spaces of known tiles: their id in the tile's data and the ids they are linked to
+  const local: ({ id: string; links: Set<string> } | null)[] = [];
   for (const component of qd.components.values()) {
     if (!(component instanceof QuestData.Tile)) continue;
     const ids: number[] = [];
@@ -136,6 +139,7 @@ export function buildMap(qd: QuestData): MapModel {
         const outline = s.outline.map(([x, y]) => place(x, y));
         const id = spaces.length;
         spaces.push({ id, tile: component.sectionName, outline, centre: place(s.anchor[0], s.anchor[1]) });
+        local.push({ id: s.id, links: new Set(s.links.map(([to]) => to)) });
         // Points every quarter unit along the outline, each knowing whether it lies on an opening of the tile's edge
         const along: { at: Point; open: boolean }[] = [];
         for (let i = 0; i < s.outline.length; i++) {
@@ -163,6 +167,7 @@ export function buildMap(qd: QuestData): MapModel {
       ];
       const id = spaces.length;
       spaces.push({ id, tile: component.sectionName, outline, centre: c });
+      local.push(null);
       sampled.push(samples(outline, () => true));
       ids.push(id);
     }
@@ -175,6 +180,9 @@ export function buildMap(qd: QuestData): MapModel {
       const sb = spaces[b]!;
       if (Math.hypot(sa.centre[0] - sb.centre[0], sa.centre[1] - sb.centre[1]) > 4 * SPACE_UNITS) continue;
       const same = sa.tile === sb.tile;
+      const la = local[a];
+      const lb = local[b];
+      if (same && la && lb && !la.links.has(lb.id)) continue; // a wall between them
       let together = 0;
       for (const s of sampled[a]!) {
         if (!same && !s.open) continue;

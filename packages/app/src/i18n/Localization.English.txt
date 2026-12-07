@@ -182,6 +182,7 @@ OPTIONS_ADVANCED_TEXT,Changes to how a game plays. All off, a game plays as in V
 CONFIRM_PHASE,Ask before ending the investigators' phase
 CONFIRM_PHASE_TEXT,End the investigators' phase and start the Mythos phase?
 KEEP_ZOOM,Keep my zoom when the scenario moves the camera
+CENTRE_FIRST,Prefer the middle when the scenario moves the camera
 HIDE_CURSOR,Hide the mouse pointer
 LOG_COPIED,Copied
 READ_ALOUD,Read aloud

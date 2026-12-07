@@ -183,6 +183,7 @@ OPTIONS_ADVANCED_TEXT,게임 진행 방식의 변경입니다. 모두 끄면 Val
 CONFIRM_PHASE,조사자 단계를 끝내기 전에 묻기
 CONFIRM_PHASE_TEXT,조사자 단계를 끝내고 신화 단계를 시작할까요?
 KEEP_ZOOM,시나리오가 카메라를 움직일 때 내 확대를 유지
+CENTRE_FIRST,시나리오가 카메라를 움직일 때 가운데를 우선
 HIDE_CURSOR,마우스 포인터 숨기기
 LOG_COPIED,복사됨
 READ_ALOUD,소리 내어 읽기

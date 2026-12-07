@@ -1,6 +1,9 @@
 // Builds the data the app needs to draw Mansions tiles in schematic mode (no official import): each tile picture's
-// size, its edges with doors and openings, its spaces with their names, and the objects drawn on it.
-// Source: ValkyrieMCP (MIT), as the mansiones-valkyrie skill keeps it in herramientas/mansiones-valkyrie/assets.
+// size, its edges with doors and openings, its spaces with their names and how they meet, and the objects drawn on it.
+// Source: ValkyrieMCP (MIT), as the mansiones-valkyrie skill keeps it in herramientas/mansiones-valkyrie/assets, with
+// the doors and open edges of every face checked against the tile art (references/mapa-losetas.md there says how).
+// Faces with edges but no spaces yet (the 1st-edition ones of the conversion kit) are left out: the editor's map model
+// gives a tile it does not know one space of its own, and a known tile without spaces would have none.
 // Usage: node tools/build-schematic-tiles.mjs   (writes packages/app/src/board/schematic-tiles.json)
 import { readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -17,7 +20,8 @@ const KIND = { door: 'd', open: 'o' };
 
 const tiles = {};
 for (const [side, g] of Object.entries(geometry)) {
-  const c = content[side] ?? {};
+  const c = content[side];
+  if (c === undefined) continue;
   const edges = {};
   for (const name of ['N', 'E', 'S', 'W']) {
     edges[name] = (g[name] ?? []).map((s) => [round(s.frm), round(s.to), KIND[s.kind] ?? 'o']);
@@ -28,17 +32,19 @@ for (const [side, g] of Object.entries(geometry)) {
     h: g.h,
     edges,
     spaces: (c.spaces ?? []).map((s) => ({
+      id: s.id,
       outline: s.outline.map(point),
       anchor: point(s.anchor),
       en: s.label ?? '',
       es: s.label_es ?? s.label ?? '',
+      links: (s.links ?? []).map((l) => [l.to, l.via]),
     })),
     features: (c.features ?? []).filter((f) => Array.isArray(f.box)).map((f) => ({ box: f.box.map(round), kind: f.kind })),
   };
 }
 
 const out = {
-  source: 'ValkyrieMCP (https://github.com/thijs-hakkenberg/ValkyrieMCP), MIT licence, via herramientas/mansiones-valkyrie/assets',
+  source: 'ValkyrieMCP (https://github.com/thijs-hakkenberg/ValkyrieMCP), MIT licence, edges checked against the tile art, via herramientas/mansiones-valkyrie/assets',
   coordinates: 'Tile units (one space is 3.5), x east from the west edge and y south from the north edge of the unturned tile',
   tiles,
 };

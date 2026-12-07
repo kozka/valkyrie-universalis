@@ -219,6 +219,104 @@ export function lookups(text: string, dictionaries: readonly string[]): { dict: 
   return found;
 }
 
+/** The tags of Unity's rich text, which Valkyrie's texts use (the app's RichText reads the same ones). */
+const RICH_TAG = /<(\/?)(b|i|color|size)(?:=([^>]*))?>/gi;
+/** The colour names of Unity's rich text; any other colour is #RGB, #RGBA, #RRGGBB or #RRGGBBAA. */
+const RICH_COLOURS = new Set(['aqua', 'black', 'blue', 'brown', 'cyan', 'darkblue', 'fuchsia', 'gray', 'green', 'grey', 'lightblue', 'lime', 'magenta', 'maroon', 'navy', 'olive', 'orange', 'purple', 'red', 'silver', 'teal', 'white', 'yellow']);
+const richColour = (colour: string) => /^#(?:[0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$/i.test(colour) || RICH_COLOURS.has(colour.toLowerCase());
+
+/** A rich text tag out of place: what is wrong, the tag, and the tag it closes before (crossed) or the colour. */
+export interface RichTagProblem {
+  kind: 'stray' | 'crossed' | 'unclosed' | 'quoted' | 'colour';
+  tag: string;
+  detail: string;
+}
+
+/**
+ * The rich text tags out of place in a text, as the skill's validator reads them (rich_text_problems): a closing tag
+ * with nothing open to close (stray); one that closes before a tag opened inside it, which it closes too (crossed);
+ * tags never closed (unclosed, their format goes on to the end); a colour Unity does not know, or a good one in quotes.
+ */
+export function richTagProblems(text: string): RichTagProblem[] {
+  const found: RichTagProblem[] = [];
+  const open: string[] = [];
+  for (const m of text.matchAll(RICH_TAG)) {
+    const tag = m[2]!.toLowerCase();
+    if (!m[1]) {
+      open.push(tag);
+      if (tag !== 'color') continue;
+      const colour = (m[3] ?? '').trim();
+      if (colour.length > 2 && colour.startsWith('"') && colour.endsWith('"') && richColour(colour.slice(1, -1).replace(/^"+|"+$/g, ''))) found.push({ kind: 'quoted', tag, detail: colour });
+      else if (!richColour(colour)) found.push({ kind: 'colour', tag, detail: colour });
+    } else if (!open.includes(tag)) {
+      found.push({ kind: 'stray', tag, detail: '' });
+    } else {
+      if (open.at(-1) !== tag) found.push({ kind: 'crossed', tag, detail: open.at(-1)! });
+      while (open.pop() !== tag);
+    }
+  }
+  for (const tag of open) found.push({ kind: 'unclosed', tag, detail: '' });
+  return found;
+}
+
+/**
+ * The clues the investigators begin with, said as the skill's validator finds them (CLUES_SAID): the symbol {clue}, or
+ * a number (or "no", "sin") before the word in the languages of the store, "Each investigator begins with one Clue".
+ */
+const CLUES_SAID = new RegExp(
+  '\\{clue\\}|\\b(?:\\d+|un[ao]?|dos|tres|cuatro|cinco|one|two|three|four|five|zero|cero|um|uma|dois|duas|três|deux|trois|quatre|due|tre|quattro|sin|sem|sans|senza|without|no)' +
+    '\\s+(?:fichas?\\s+de\\s+|marcador(?:es)?\\s+de\\s+|<[^>]*>\\s*)*(?:pistas?|clues?|indices?|indizi|wskazów\\w*|улик\\w*)',
+  'i',
+);
+/** A {qst:} lookup and its key, before any parameter (the validator's QST_SIMPLE). */
+const QST_SIMPLE = /\{qst:([^{}:]+)[^{}]*\}/g;
+
+/**
+ * Mansions' phase bar (NextStageButton): from the first tile on, its buttons and the phase's name take the bottom 2.5 of
+ * the screen's 30 units of height, the name from 28.2. As fractions of the height, from the top:
+ */
+const PHASE_BAR = 27.5 / 30;
+const PHASE_NAME = 28.2 / 30;
+
+/** A number of a UI element as Valkyrie's float.TryParse reads it, or the fallback when there is none. */
+function uiNumber(data: ReadonlyMap<string, string>, key: string, fallback: number): number {
+  const raw = data.get(key)?.trim() ?? '';
+  const value = raw === '' ? Number.NaN : Number(raw);
+  return Number.isFinite(value) ? value : fallback;
+}
+
+/**
+ * How high a UI element sits on the screen, from 0 (top) to 1 (bottom), as Quest.UI places it: with vunits=true it is
+ * measured in screen heights; otherwise in widths (16:9), and then only a text's is known (an image's depends on its
+ * size in pixels). Null when it is not known. The skill's validator measures it the same (ui_box).
+ */
+export function uiBox(data: ReadonlyMap<string, string>, ratio = 16 / 9): [number, number] | null {
+  const text = (data.get('image') ?? '') === '';
+  let height: number;
+  let offset: number;
+  if ((data.get('vunits') ?? '').trim().toLowerCase() === 'true') {
+    height = uiNumber(data, 'size', 1);
+    offset = uiNumber(data, 'yposition', 0);
+  } else if (text) {
+    height = (uiNumber(data, 'size', 1) * ratio) / (uiNumber(data, 'textaspect', 1) || 1);
+    offset = uiNumber(data, 'yposition', 0) * ratio;
+  } else {
+    return null;
+  }
+  const valign = data.get('valign') ?? '';
+  const top = valign === 'top' ? offset : valign === 'bottom' ? 1 - offset - height : offset + (1 - height) / 2;
+  return [top, top + height];
+}
+
+/** The yposition that leaves a UI element's bottom edge at `bottom` (a fraction of the screen's height), raised. */
+export function uiYPositionFor(data: ReadonlyMap<string, string>, bottom: number, box: [number, number], ratio = 16 / 9): number {
+  const height = box[1] - box[0];
+  const valign = data.get('valign') ?? '';
+  let y = valign === 'bottom' ? 1 - bottom : valign === 'top' ? bottom - height : bottom - 0.5 - height / 2;
+  if ((data.get('vunits') ?? '').trim().toLowerCase() !== 'true') y /= ratio;
+  return valign === 'bottom' ? Math.ceil(y * 1000) / 1000 : Math.floor(y * 1000) / 1000;
+}
+
 /** What the checks of one quest look at. */
 export interface QuestCheckInput {
   game: Game;
@@ -375,6 +473,9 @@ class QuestCheck {
       this.checkItemDraws();
       this.checkMythos();
       this.checkFigures();
+      this.checkExploreMove();
+      this.checkStartClues();
+      this.checkUIPhaseBar();
     } else {
       this.checkShop();
       this.checkMorale();
@@ -583,6 +684,9 @@ class QuestCheck {
       if (key !== 'vartests' && !/^event\d+Condition$/.test(key)) continue;
       let depth = 0;
       let previous: string | null = null;
+      // The operators of each level of brackets: VarManager.Test reads AND and OR from left to right, with no precedence
+      const levels: Set<string>[] = [new Set()];
+      let mixed = false;
       for (const item of words(value)) {
         const colon = item.indexOf(':');
         const kind = colon === -1 ? item : item.substring(0, colon);
@@ -592,16 +696,24 @@ class QuestCheck {
           if (previous === 'VarOperation') this.problems.wrong('test-no-operator', c.name, undefined, key);
         } else if (kind === 'VarTestsLogicalOperator') {
           if (data !== 'AND' && data !== 'OR') this.problems.breaks('test-operator-unknown', c.name, { value: data }, key);
+          levels.at(-1)!.add(data);
         } else if (kind === 'VarTestsParenthesis') {
           if (data === '(') depth++;
           else if (data === ')') depth--;
           else this.problems.breaks('test-parenthesis-unknown', c.name, { value: data }, key);
+          if (data === '(') levels.push(new Set());
+          else if (data === ')' && levels.length > 1) {
+            const inside = levels.pop()!;
+            mixed ||= inside.has('AND') && inside.has('OR');
+          }
         } else {
           this.problems.breaks('test-item-unknown', c.name, { value: item }, key);
         }
         if (kind !== 'VarTestsParenthesis') previous = kind;
       }
       if (depth !== 0) this.problems.breaks('test-parentheses-unpaired', c.name, undefined, key);
+      // Descent reads them the same way, but its skill's validator does not say it yet
+      if (this.mom && (mixed || levels.some((operators) => operators.has('AND') && operators.has('OR')))) this.problems.wrong('test-and-or-mixed', c.name, undefined, key);
     }
     if (c.data.has('conditions')) {
       if (c.data.has('vartests')) this.problems.wrong('conditions-ignored', c.name, undefined, 'conditions');
@@ -1323,6 +1435,16 @@ class QuestCheck {
           else if (lookup.dict === 'ffg' && this.ffg !== null && !this.ffg.keyExists(lookup.key)) this.problems.hint('text-ffg-unknown', where, { key, name: lookup.key }, key);
         }
         if (this.mom && value.includes('{rnd:hero}') && /\.button[123]$/.test(key)) this.problems.hint('text-random-hero-button', where, { key }, key);
+        // Rich text: what a reader would see as it is, or formatted where the author did not mean it
+        if (this.mom) {
+          for (const p of richTagProblems(value)) {
+            if (p.kind === 'stray') this.problems.wrong('text-tag-stray', where, { key, tag: p.tag }, key);
+            else if (p.kind === 'crossed') this.problems.wrong('text-tag-crossed', where, { key, tag: p.tag, inner: p.detail }, key);
+            else if (p.kind === 'unclosed') this.problems.hint('text-tag-unclosed', where, { key, tag: p.tag }, key);
+            else if (p.kind === 'quoted') this.problems.hint('text-colour-quoted', where, { key, colour: p.detail }, key);
+            else this.problems.wrong('text-colour-unknown', where, { key, colour: p.detail }, key);
+          }
+        }
         for (const m of value.matchAll(/\{([A-Za-z0-9_]+)\}/g)) {
           const mark = m[1]!;
           if (this.mom) {
@@ -1400,6 +1522,101 @@ class QuestCheck {
       if (FIGURES[m] !== undefined) count.set(m, (count.get(m) ?? 0) + 1);
     }
     for (const [m, n] of count) if (n > FIGURES[m]!) this.problems.hint('monster-figures', '', { monster: m, count: n, figures: FIGURES[m]! });
+  }
+
+  /**
+   * The official app ends almost every exploration saying that whoever explored may move into the new area (the
+   * skill's patrones.md §2): a hint when nothing that follows an exploration token says so, as the skill's validator
+   * reads it, the texts of each event it goes on to, and those after them, in the default language.
+   */
+  private checkExploreMove(): void {
+    const next = (c: RawComponent) => [...c.data].filter(([k]) => /^event\d+$/.test(k)).flatMap(([, v]) => v.split(/\s+/).filter((n) => n !== ''));
+    const chain = (name: string, seen: Set<string>): string => {
+      if (seen.has(name) || seen.size > 60) return '';
+      seen.add(name);
+      const c = this.raw.get(name);
+      if (c === undefined) return '';
+      let text = this.files.text(name + '.text') ?? '';
+      // The skill's own event that checks the doors, after every exploration
+      for (const n of next(c)) if (n !== 'EventRevisarPuertas') text += ' ' + chain(n, seen);
+      return text;
+    };
+    const silent = this.ofType('Token').filter((n) => {
+      const c = this.raw.get(n)!;
+      if (c.data.get('type') !== 'TokenExplore') return false;
+      const text = next(c).map((e) => chain(e, new Set())).join(' ');
+      return text.trim() !== '' && !/mover(se|te|os)|entrar? en la (zona|sala|habitación)|may move|move into/i.test(text);
+    });
+    if (silent.length > 0) this.problems.hint('explore-no-move', '', { count: silent.length, tokens: silent.slice(0, 8).join(', ') + (silent.length > 8 ? '…' : '') });
+  }
+
+  /**
+   * Nearly every scenario says at the start how many Clues each investigator begins with, when it places them (the
+   * skill's patrones.md §1): a hint when nothing at the start says it, as the skill's validator reads it. The start is
+   * what EventStart starts and what follows it: events, the UI elements they add and those elements' buttons, but not
+   * tokens, which are pressed later; in every language, and through a {qst:} lookup.
+   */
+  private checkStartClues(): void {
+    const queue = [...this.raw.values()].filter((c) => c.data.get('trigger') === 'EventStart').map((c) => c.name);
+    const start = new Set<string>();
+    while (queue.length > 0) {
+      const name = queue.shift()!;
+      const c = this.raw.get(name);
+      if (start.has(name) || c === undefined || componentType(name) === 'Token') continue;
+      start.add(name);
+      for (const [k, v] of c.data) if (/^event\d+$/.test(k)) queue.push(...v.split(/\s+/).filter((n) => n !== ''));
+      queue.push(...(c.data.get('add') ?? '').split(/\s+/).filter((n) => componentType(n) === 'UI'));
+    }
+    const texts: string[] = [];
+    for (const name of start) {
+      const key = name + (componentType(name) === 'UI' ? '.uitext' : '.text');
+      for (const entries of this.files.texts.values()) {
+        const value = entries.get(key);
+        if (value === undefined || value === '') continue;
+        texts.push(value);
+        for (const m of value.matchAll(QST_SIMPLE)) {
+          const looked = entries.get(m[1]!);
+          if (looked !== undefined && looked !== '') texts.push(looked);
+        }
+      }
+    }
+    if (start.size > 0 && !texts.some((t) => CLUES_SAID.test(t))) this.problems.hint('start-no-clues', '');
+  }
+
+  /**
+   * A UI element's button or text that goes down into the phase bar, which is up from the first tile on (the skill's
+   * mecanismos-ui.md §1), as the skill's validator says it: over the phase's name it is wrong; touching the bar, a hint.
+   * Those only added before (the prologue: what EventStart starts up to the event that places a tile, with the UI
+   * elements it adds and their buttons) never meet it, and big backgrounds do not get in the way.
+   */
+  private checkUIPhaseBar(): void {
+    const beforeTile = new Set<string>();
+    const seen = new Set<string>();
+    const queue = [...this.raw.values()].filter((c) => c.data.get('trigger') === 'EventStart').map((c) => c.name);
+    while (queue.length > 0) {
+      const name = queue.shift()!;
+      const c = this.raw.get(name);
+      if (seen.has(name) || c === undefined || componentType(name) === 'Token') continue;
+      seen.add(name);
+      const add = (c.data.get('add') ?? '').split(/\s+/).filter((n) => n !== '');
+      // From here on the bar is up
+      if (add.some((a) => componentType(a) === 'Tile')) continue;
+      beforeTile.add(name);
+      for (const [k, v] of c.data) if (/^event\d+$/.test(k)) queue.push(...v.split(/\s+/).filter((n) => n !== ''));
+      queue.push(...add.filter((a) => componentType(a) === 'UI'));
+    }
+    for (const ui of this.ofType('UI')) {
+      const adders = this.added.get(ui);
+      if (adders === undefined || adders.every((e) => beforeTile.has(e))) continue;
+      const data = this.raw.get(ui)!.data;
+      const buttons = Number((data.get('buttons') ?? '').trim() || '0');
+      const pressable = Number.isFinite(buttons) && Math.trunc(buttons) >= 1;
+      const box = uiBox(data);
+      if (box === null || !(pressable || (data.get('image') ?? '') === '') || box[1] - box[0] >= 0.5) continue;
+      const params = { percent: (box[1] * 100).toFixed(0), y: String(uiYPositionFor(data, 0.9, box)) };
+      if (box[1] > PHASE_NAME + 1e-6) this.problems.wrong('ui-over-phase-bar', ui, params, 'yposition');
+      else if (box[1] > PHASE_BAR + 1e-6) this.problems.hint('ui-near-phase-bar', ui, params, 'yposition');
+    }
   }
 
   private checkTileSides(): void {

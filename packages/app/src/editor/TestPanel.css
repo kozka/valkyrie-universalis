@@ -1,6 +1,6 @@
 /* The editor's panel beside a game it tests (TestPanel.tsx): on the right, under the menu button and above Mansions'
    phase bar, whose next phase stays in reach; over the board and the game's windows, under the phase's picture and the
-   end of the game */
+   end of the game. Its tabs go down its left side, and what each shows scrolls beside them */
 .test-panel {
   position: fixed;
   top: calc(var(--gutter) + 3.25rem);
@@ -44,10 +44,54 @@
   transform: translateX(-50%);
 }
 
+.test-panel-body {
+  flex: 1 1 auto;
+  min-height: 10rem;
+  display: flex;
+  gap: 0.6rem;
+}
+
+/* Their names turned to read upwards, as on the spine of a book */
+.test-tabs {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.test-tab {
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  padding: 0.8rem 0.3rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-small);
+  background: transparent;
+  color: var(--quiet);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.test-tab:hover {
+  border-color: var(--trim);
+  color: var(--text);
+}
+
+.test-tab[aria-selected='true'] {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
 .test-panel-part {
   display: flex;
   flex-direction: column;
   gap: 0.35rem;
+}
+
+.test-panel-body > .test-panel-part {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-y: auto;
 }
 
 .test-panel-part h3 {
@@ -114,4 +158,71 @@
 .test-in {
   color: var(--quiet);
   overflow-wrap: anywhere;
+}
+
+/* The heroes and monsters whose minis go on the board (TestMinis.css colours their rings) */
+.test-mini-choices {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.test-mini-choice {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.55rem;
+  width: 100%;
+  padding: 0.25rem 0.4rem;
+  border: 1px solid transparent;
+  border-radius: var(--radius-small);
+  background: transparent;
+  text-align: left;
+  cursor: grab;
+}
+
+.test-mini-choice:hover {
+  border-color: var(--line);
+}
+
+.test-mini-thumb {
+  position: relative;
+  width: 2.1rem;
+  height: 2.1rem;
+  border: 3px solid var(--mini, var(--mini-hero));
+  border-radius: 50%;
+  background: var(--panel);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--on-mini) 85%, transparent);
+}
+
+.test-mini-thumb > img,
+.test-mini-thumb > .placeholder {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  border-radius: 50%;
+  object-fit: cover;
+  font-size: 0.7rem;
+}
+
+.test-mini-thumb > .test-mini-number {
+  --size: 2.1rem;
+}
+
+.test-mini-choice-name {
+  overflow-wrap: anywhere;
+}
+
+.test-mini-placed {
+  color: var(--quiet);
+  white-space: nowrap;
+}
+
+.test-minis-clear {
+  align-self: flex-start;
+  margin-top: 0.4rem;
 }

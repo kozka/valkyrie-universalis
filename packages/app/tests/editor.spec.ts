@@ -534,6 +534,65 @@ test("fills an event as Valkyrie's event panel does, and writes it as Valkyrie w
   await expect(page.getByRole('status')).toHaveText('Guardado.');
 });
 
+test('puts the format of each kind of thing a text says around what is selected, or its example at the caret', async ({ page }) => {
+  await openEditor(page);
+  await page.getByRole('button', { name: 'Nuevo' }).click();
+  await page.getByLabel('Nombre de carpeta del escenario').fill('Formatos');
+  await page.getByRole('button', { name: 'Crear' }).click();
+  await page.getByRole('button', { name: /Formatos/ }).click();
+  await page.locator('.editor-components').getByRole('button', { name: '{Nuevo Evento}' }).click();
+  const bottom = page.locator('.editor-bottom');
+  const dialog = page.getByRole('textbox', { name: 'Diálogo', exact: true });
+  const tools = (box: typeof dialog) => page.locator('.editor-rich').filter({ has: box }).getByRole('toolbar', { name: 'Formato del texto' });
+  const menu = page.getByRole('menu', { name: 'Estilos' });
+
+  // With nothing selected, a format writes its example where the caret is, selected to be typed over
+  await dialog.fill('Bienvenidos ');
+  await tools(dialog).getByRole('button', { name: 'Estilos', exact: true }).click();
+  await expect(menu.getByRole('menuitem')).toHaveCount(13);
+  await menu.getByRole('menuitem', { name: 'Lo que se gana', exact: true }).click();
+  await expect(menu).toHaveCount(0);
+  await expect(dialog.locator('[data-color="#7CFC00"] [data-code="{clue}"]')).toHaveCount(1);
+  await expect(dialog).toBeFocused();
+  await page.keyboard.type('Ganas 2 Pistas');
+  // Around what is selected, which stays selected
+  await dialog.evaluate((box) => {
+    const range = box.ownerDocument.createRange();
+    range.setStart(box.firstChild!, 0);
+    range.setEnd(box.firstChild!, 'Bienvenidos'.length);
+    box.ownerDocument.getSelection()!.removeAllRanges();
+    box.ownerDocument.getSelection()!.addRange(range);
+  });
+  await tools(dialog).getByRole('button', { name: 'Estilos', exact: true }).click();
+  await menu.getByRole('menuitem', { name: 'Aviso', exact: true }).click();
+  await expect(dialog.locator('[data-color="#FF8C00"]')).toHaveText('⚠ Bienvenidos ⚠');
+  await dialog.blur();
+
+  // A button's text, of one line, has no formats of a line of their own; an action goes before its words
+  const button = page.getByRole('textbox', { name: 'Texto del botón 1' });
+  await button.fill('Registrar');
+  await page.keyboard.press('Home');
+  await tools(button).getByRole('button', { name: 'Estilos', exact: true }).click();
+  await expect(menu.getByRole('menuitem')).toHaveCount(11);
+  await expect(menu.getByRole('menuitem', { name: 'Separador' })).toHaveCount(0);
+  await menu.getByRole('menuitem', { name: 'Acción', exact: true }).click();
+  // The caret stays after the mark, out of its colour
+  await page.keyboard.type('Mirar y ');
+  await button.blur();
+
+  // A closing tag that closes nothing is a problem of the checks
+  await button.click();
+  await page.keyboard.press('End');
+  await page.keyboard.type('</b>');
+  await button.blur();
+  await expect(bottom.locator('[data-code="text-tag-stray"]')).toHaveCount(1);
+
+  // What is written, as Valkyrie reads it
+  await bottom.getByRole('tab', { name: 'Textos' }).click();
+  await expect(bottom.getByRole('button', { name: 'Event0.text en Español' })).toHaveText('<color=#FF8C00>⚠ Bienvenidos ⚠</color> <color=#7CFC00>«Ganas 2 Pistas»</color>');
+  await expect(bottom.getByRole('button', { name: 'Event0.button1 en Español' })).toHaveText('<color=#7B68EE>{action}</color> Mirar y Registrar</b>');
+});
+
 test("sets the scenario's fields and those of tiles, tokens and doors as Valkyrie's panels do", async ({ page }) => {
   await openEditor(page);
   await page.getByRole('button', { name: 'Nuevo' }).click();
@@ -723,6 +782,9 @@ test("makes Descent's doors, spawns' places, monster places and activations as V
   const textMode = page.getByRole('button', { name: 'Modo texto' });
   // Doors and monster places are Descent's (QuestEditorData.TypeSelect)
   await page.locator('.editor-components').getByRole('button', { name: '{Nuevo Puerta}' }).click();
+  // The formats of the texts are Mansions' (editor/textStyles.ts): Descent's text tools have none
+  await expect(props.getByRole('toolbar', { name: 'Formato del texto' }).first()).toBeVisible();
+  await expect(props.getByRole('button', { name: 'Estilos', exact: true })).toHaveCount(0);
   await expect(props.getByLabel('Rotación').locator('option')).toHaveText(['0°', '90°']);
   await props.getByLabel('Rotación').selectOption('90');
   await page.keyboard.press('r');
@@ -1102,7 +1164,7 @@ function testable(): Buffer {
   );
 }
 
-test('tests the scenario as Valkyrie does, with a panel of why each event started and the variables, and comes back to the editor', async ({ page }) => {
+test('tests the scenario as Valkyrie does, with a panel of why each event started and the variables, in tabs, and comes back to the editor', async ({ page }) => {
   await openEditor(page);
   await page.locator('input[type=file][accept=".valkyrie,.zip"]').setInputFiles({ name: 'Testable.valkyrie', mimeType: 'application/zip', buffer: testable() });
   await page.getByRole('button', { name: /Testable/ }).click();
@@ -1145,9 +1207,15 @@ test('tests the scenario as Valkyrie does, with a panel of why each event starte
   await startTest(2);
   await showPanel();
   const events = panel.locator('.test-events li');
+  await expect(panel.getByRole('tab', { name: 'Eventos' })).toHaveAttribute('aria-selected', 'true');
   await expect(events).toHaveCount(1);
   await expect(events.first()).toContainText('EventStart');
   await expect(events.first()).toContainText('activador EventStart');
+  await expect(panel.getByRole('textbox', { name: '#heroes', exact: true })).toHaveCount(0);
+  // Each in its tab: the arrows go from one to the next
+  await panel.getByRole('tab', { name: 'Eventos' }).press('ArrowDown');
+  await expect(panel.getByRole('tab', { name: 'Variables' })).toBeFocused();
+  await expect(events).toHaveCount(0);
   await expect(panel.getByRole('textbox', { name: '#heroes', exact: true })).toHaveValue('2');
   await panel.getByRole('textbox', { name: 'Variable nueva' }).fill('clues');
   await panel.getByRole('textbox', { name: 'Su valor' }).fill('4');
@@ -1169,6 +1237,9 @@ test('tests the scenario as Valkyrie does, with a panel of why each event starte
   await page.getByRole('button', { name: 'Win' }).click();
   await expect(page.getByText('You win')).toBeVisible();
   await showPanel();
+  // The tab left open, Variables, opens again
+  await expect(panel.getByRole('tab', { name: 'Variables' })).toHaveAttribute('aria-selected', 'true');
+  await panel.getByRole('tab', { name: 'Eventos' }).click();
   await expect(events.first()).toContainText('EventWin');
   await expect(events.first()).toContainText('botón 2 de EventStart');
   await events.nth(1).getByRole('button', { name: 'EventStart' }).click();
@@ -1181,4 +1252,109 @@ test('tests the scenario as Valkyrie does, with a panel of why each event starte
   await page.getByRole('button', { name: 'End' }).click();
   await expect(workbench.getByRole('heading', { name: 'Testable' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Deshacer' })).toBeEnabled();
+});
+
+/** A scenario to try minis on: a hall, two cultists and a deep one. */
+function withMonsters(): Buffer {
+  const events = [
+    '[EventStart]', 'trigger=EventStart', 'add=TileHall', 'buttons=1', 'event1=SpawnCultist', '',
+    '[TileHall]', 'side=TileSideAlley1', 'xposition=0', 'yposition=0', '',
+    '[SpawnCultist]', 'monster=MonsterCultist', 'buttons=1', 'event1=SpawnCultist2', '',
+    '[SpawnCultist2]', 'monster=MonsterCultist', 'buttons=1', 'event1=SpawnDeepOne', '',
+    '[SpawnDeepOne]', 'monster=MonsterDeepOne', 'buttons=1', 'event1=', '',
+  ];
+  const texts = [
+    '.,English', 'quest.name,Crowded', 'EventStart.text,Welcome', 'EventStart.button1,Go', 'SpawnCultist.text,A cultist', 'SpawnCultist.button1,Next',
+    'SpawnCultist2.text,Another cultist', 'SpawnCultist2.button1,Next', 'SpawnDeepOne.text,A deep one', 'SpawnDeepOne.button1,Done', '',
+  ];
+  return Buffer.from(
+    zipSync({
+      'quest.ini': strToU8('[Quest]\r\nformat=21\r\ntype=MoM\r\ndefaultlanguage=English\r\nminhero=1\r\nmaxhero=4\r\n\r\n[QuestText]\r\nLocalization.English.txt\r\n\r\n[QuestData]\r\nevents.ini\r\n'),
+      'events.ini': strToU8(events.join('\r\n')),
+      'Localization.English.txt': strToU8(texts.join('\r\n')),
+    }),
+  );
+}
+
+test("puts the heroes' and the monsters' minis on the board in a test, moves them and takes them away", async ({ page }) => {
+  await openEditor(page);
+  await page.locator('input[type=file][accept=".valkyrie,.zip"]').setInputFiles({ name: 'Crowded.valkyrie', mimeType: 'application/zip', buffer: withMonsters() });
+  await page.getByRole('button', { name: /Crowded/ }).click();
+  const play = async () => {
+    await page.getByRole('button', { name: 'Guardar y Probar' }).click();
+    const ask = page.getByRole('group', { name: 'Número de Investigadores' });
+    while (Number(await ask.locator('output').textContent()) < 2) await ask.getByRole('button', { name: 'Más: Número de Investigadores' }).click();
+    await ask.getByRole('button', { name: 'Iniciar' }).click();
+    await page.getByRole('button', { name: 'Terminado' }).click();
+    for (const button of ['Go', 'Next', 'Next', 'Done']) await page.getByRole('button', { name: button }).click();
+    if (await page.locator('.test-panel-open').isVisible()) await page.locator('.test-panel-open').click();
+  };
+  await play();
+  const panel = page.getByRole('complementary', { name: 'Prueba' });
+  await panel.getByRole('tab', { name: 'Minis' }).click();
+  const choices = panel.locator('.test-mini-choice');
+  await expect(choices).toHaveCount(5);
+  await expect(choices.nth(2).locator('.test-mini-choice-name')).toHaveText('Cultist');
+  // The second cultist has the number the monster list gives it
+  await expect(choices.nth(3).locator('.test-mini-number')).toHaveText('1');
+  const minis = page.locator('.test-mini');
+  const camera = () => page.evaluate(() => (globalThis as unknown as Probed).universalisBoard!.camera());
+
+  // Pressed, a hero's mini stands in the middle of the board, chosen; pressed again, there is still one
+  const hero = (await choices.first().locator('.test-mini-choice-name').textContent())!;
+  await choices.first().click();
+  await expect(minis).toHaveCount(1);
+  await expect(minis.first()).toHaveAccessibleName(`Mini de ${hero}`);
+  await expect(minis.first()).toHaveClass(/\bhero\b.*\bselected\b/);
+  await choices.first().click();
+  await expect(minis).toHaveCount(1);
+  await expect(choices.first()).toContainText('1 en el tablero');
+  await choices.nth(2).click();
+  await expect(minis).toHaveCount(2);
+  await expect(minis.nth(1)).toHaveClass(/\bmonster\b/);
+
+  // Dragged, a mini moves and the board stays where it was
+  const before = await camera();
+  const from = (await minis.first().boundingBox())!;
+  await page.mouse.move(from.x + from.width / 2, from.y + from.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(from.x + from.width / 2 - 80, from.y + from.height / 2 + 60, { steps: 6 });
+  await page.mouse.up();
+  const to = (await minis.first().boundingBox())!;
+  expect(Math.round(to.x + to.width / 2 - (from.x + from.width / 2))).toBe(-80);
+  expect(Math.round(to.y + to.height / 2 - (from.y + from.height / 2))).toBe(60);
+  expect(await camera()).toEqual(before);
+
+  // Dragged from the list, a monster's mini goes where it is dropped
+  await choices.nth(4).dragTo(page.locator('.board-stage'), { targetPosition: { x: 200, y: 200 } });
+  await expect(minis).toHaveCount(3);
+  const dropped = (await minis.nth(2).boundingBox())!;
+  expect(Math.round(dropped.x + dropped.width / 2)).toBe(200);
+  expect(Math.round(dropped.y + dropped.height / 2)).toBe(200);
+
+  // Taken away with the right button's menu, or chosen and Delete
+  await minis.nth(2).click({ button: 'right' });
+  await page.getByRole('menuitem', { name: 'Quitar' }).click();
+  await expect(minis).toHaveCount(2);
+  await minis.first().click();
+  await page.keyboard.press('Delete');
+  await expect(minis).toHaveCount(1);
+  await expect(minis.first()).toHaveAccessibleName('Mini de Cultist');
+
+  // A defeated monster's mini leaves the board with it
+  await panel.getByRole('button', { name: 'Ocultar' }).click();
+  await page.locator('.monster-icon').first().click();
+  for (let i = 0; i < 12 && !(await page.getByRole('button', { name: 'Derrotado' }).isVisible()); i++) await page.getByRole('button', { name: '+', exact: true }).click();
+  await page.getByRole('button', { name: 'Derrotado' }).click();
+  await expect(minis).toHaveCount(0);
+
+  // A new test starts with none
+  await page.locator('.test-panel-open').click();
+  await panel.getByRole('tab', { name: 'Minis' }).click();
+  await choices.first().click();
+  await expect(minis).toHaveCount(1);
+  await panel.getByRole('button', { name: 'Editar' }).click();
+  await play();
+  await expect(page.getByRole('complementary', { name: 'Prueba' })).toBeVisible();
+  await expect(minis).toHaveCount(0);
 });

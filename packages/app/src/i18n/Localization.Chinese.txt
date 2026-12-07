@@ -183,6 +183,7 @@ OPTIONS_ADVANCED_TEXT,改變遊戲進行的方式。全部關閉時，與 Valkyr
 CONFIRM_PHASE,結束調查員階段前先詢問
 CONFIRM_PHASE_TEXT,結束調查員階段並開始神話階段？
 KEEP_ZOOM,劇本移動鏡頭時保留我的縮放
+CENTRE_FIRST,劇本移動鏡頭時優先置中
 HIDE_CURSOR,隱藏滑鼠指標
 LOG_COPIED,已複製
 READ_ALOUD,朗讀

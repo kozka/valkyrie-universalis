@@ -1,7 +1,8 @@
 // An event that places pieces, on a phone held sideways and on a big screen (29 October 2026): the camera brings the
 // place into the part of the screen the window leaves free, the window folds away to show the board and unfolds again,
-// and its buttons go side by side when they all fit, one under another when they do not. Its own scenario, so it needs
-// no download.
+// and its buttons go side by side when they all fit, one under another when they do not. Where the window leaves room
+// under it, the place stays in the middle of the screen's width unless Options say otherwise (5 December 2026). Its
+// own scenario, so it needs no download.
 import { expect, test, type Page } from '@playwright/test';
 import { strToU8, zipSync } from 'fflate';
 import type { BoardProbe } from '../src/board/probe.ts';
@@ -99,6 +100,31 @@ async function token(page: Page): Promise<{ x: number; y: number }> {
   return found!;
 }
 
+/** From Mansions' menu to the event that places the search token, with one investigator. */
+async function toPlacing(page: Page): Promise<void> {
+  await page.getByRole('button', { name: 'Partida nueva' }).click();
+  const file = zipSync({ 'quest.ini': strToU8(ini), 'Localization.Spanish.txt': strToU8(loc) });
+  await page.locator('input[type=file]').setInputFiles({ name: 'colocar.valkyrie', mimeType: 'application/zip', buffer: Buffer.from(file) });
+  await page.getByRole('button', { name: /Prueba de colocar/ }).click();
+  await page.getByRole('button', { name: 'Iniciar' }).click();
+  await page.locator('.hero-choice').first().click();
+  await page.getByRole('button', { name: 'Terminado' }).click();
+  if (await page.getByRole('heading', { name: 'Objetos' }).isVisible()) await page.getByRole('button', { name: 'Terminado' }).click();
+  await page.getByRole('button', { name: 'Continuar' }).click();
+}
+
+/** The middle of the board's width, right of the heroes and left of the monsters (Board.freeCentre's bounds). */
+function middle(page: Page): Promise<number> {
+  return page.evaluate<number>(`(() => {
+    const stage = document.querySelector('.board-stage').getBoundingClientRect();
+    const heroes = document.querySelector('.hero-canvas')?.getBoundingClientRect();
+    const monsters = document.querySelector('.monster-list')?.getBoundingClientRect();
+    const left = heroes && heroes.width > 0 ? Math.max(stage.left, heroes.right) : stage.left;
+    const right = monsters && monsters.width > 0 ? Math.min(stage.right, monsters.left) : stage.right;
+    return (left + right) / 2;
+  })()`);
+}
+
 for (const viewport of [
   { width: 853, height: 384 },
   { width: 1280, height: 800 },
@@ -108,15 +134,7 @@ for (const viewport of [
     await page.setViewportSize(viewport);
     await page.goto('/?schematic');
     await page.getByRole('button', { name: /Las Mansiones de la Locura/ }).click();
-    await page.getByRole('button', { name: 'Partida nueva' }).click();
-    const file = zipSync({ 'quest.ini': strToU8(ini), 'Localization.Spanish.txt': strToU8(loc) });
-    await page.locator('input[type=file]').setInputFiles({ name: 'colocar.valkyrie', mimeType: 'application/zip', buffer: Buffer.from(file) });
-    await page.getByRole('button', { name: /Prueba de colocar/ }).click();
-    await page.getByRole('button', { name: 'Iniciar' }).click();
-    await page.locator('.hero-choice').first().click();
-    await page.getByRole('button', { name: 'Terminado' }).click();
-    if (await page.getByRole('heading', { name: 'Objetos' }).isVisible()) await page.getByRole('button', { name: 'Terminado' }).click();
-    await page.getByRole('button', { name: 'Continuar' }).click();
+    await toPlacing(page);
 
     // The token the event places is in sight, beside its window and not under it
     const window = page.locator('.dialog-layer .event-window');
@@ -164,5 +182,36 @@ for (const viewport of [
     await page.locator('.menu-button').click();
     await expect(buttons).toHaveAttribute('data-layout', 'column');
     await page.screenshot({ path: testInfo.outputPath('05-menu.png') });
+  });
+}
+
+for (const centred of [true, false]) {
+  test(`brings the place ${centred ? 'into the middle of the screen, under the window' : 'beside the window, when Options turn the middle off'}`, async ({ page }, testInfo) => {
+    test.skip(testInfo.project.name !== 'desktop', 'The sizes are set here');
+    // Wide and short: the window keeps to the left, and the roundest part of the screen it leaves free is beside it
+    await page.setViewportSize({ width: 1100, height: 500 });
+    await page.goto('/?schematic');
+    await page.getByRole('button', { name: /Las Mansiones de la Locura/ }).click();
+    if (!centred) {
+      await page.getByRole('button', { name: 'Opciones' }).click();
+      await page.getByText('Opciones avanzadas').click();
+      const switchOn = page.getByRole('switch', { name: 'Priorizar el centro cuando el escenario mueve la cámara' });
+      await expect(switchOn).toBeChecked();
+      await switchOn.uncheck();
+      await page.getByRole('button', { name: 'Volver', exact: true }).click();
+    }
+    await toPlacing(page);
+    const window = page.locator('.dialog-layer .event-window');
+    await expect(window).toContainText('vitrina');
+    const at = await token(page);
+    const box = (await window.boundingBox())!;
+    await page.screenshot({ path: testInfo.outputPath('placed.png') });
+    if (centred) {
+      expect(at.y, `token at ${at.x},${at.y}, window ${JSON.stringify(box)}`).toBeGreaterThan(box.y + box.height);
+      // Within the tenth of a unit at which Valkyrie's camera stops short of its target (CameraController.Update)
+      expect(Math.abs(at.x - (await middle(page)))).toBeLessThan(8);
+    } else {
+      expect(at.x, `token at ${at.x},${at.y}, window ${JSON.stringify(box)}`).toBeGreaterThan(box.x + box.width);
+    }
   });
 }
