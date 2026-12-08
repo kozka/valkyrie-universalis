@@ -151,17 +151,20 @@ EDITOR_COLOUR_OTHER,Otro color
 EDITOR_STYLES,Estilos
 EDITOR_STYLES_TITLE,El formato de cada cosa que dice un texto: alrededor de lo seleccionado, o escrito donde está el cursor
 EDITOR_STYLE_TEST,Tirada
-EDITOR_STYLE_TEST_TEXT,Realiza una tirada de {0} (2).
+EDITOR_STYLE_TEST_TEXT,{0}:2
 EDITOR_STYLE_GAIN,Lo que se gana
 EDITOR_STYLE_GAIN_TEXT,Ganas 1{clue}
 EDITOR_STYLE_LOSS,Lo que se pierde
 EDITOR_STYLE_LOSS_TEXT,Sufres 1 de Horror
-EDITOR_STYLE_MOVE,Moverse gratis al explorar
-EDITOR_STYLE_MOVE_TEXT,Quien ha explorado puede moverse gratis 1 espacio a la zona que acaba de revelar
+EDITOR_STYLE_MOVE,Entrar en la zona explorada
+EDITOR_STYLE_MOVE_TEXT,Tienes la oportunidad de moverte 1 espacio hacia la zona explorada
 EDITOR_STYLE_CLUES,Pistas al empezar
-EDITOR_STYLE_CLUES_TEXT,Cada investigador empieza con 2{clue}
+EDITOR_STYLE_CLUES_TEXT,Cada investigador comienza con 2{clue}
 EDITOR_STYLE_PLACE,Colocar en el tablero
-EDITOR_STYLE_PLACE_TEXT,Coloca un Sectario aquí
+EDITOR_STYLE_PLACE_TEXT,Coloca un Sectario en el lugar señalado
+EDITOR_STYLE_TILE,Colocar el módulo
+EDITOR_STYLE_TILE_ONE,Coloca el módulo {0}
+EDITOR_STYLE_TILE_MANY,Coloca los módulos {0} y {1}
 EDITOR_STYLE_NOTE,Nota
 EDITOR_STYLE_NOTE_TEXT,Nota: {0}
 EDITOR_STYLE_NOTE_SAMPLE,aclara aquí la regla.
@@ -342,7 +345,7 @@ PROBLEM_EVENT_LIST_FIRST,{key} lista {count} eventos: solo salta el primero que 
 PROBLEM_EVENT_MISSING,Sigue con {target}, que no existe: Valkyrie se lo salta.
 PROBLEM_EVENT_NO_TEXT,Enseña un diálogo sin texto.
 PROBLEM_EVENT_NOT_EVENT,Sigue con {target}, que es un {type} y no un evento: Valkyrie lo deja fuera.
-PROBLEM_EXPLORE_NO_MOVE,Fichas de Exploración que no dicen al final que quien explora puede moverse a la zona nueva, como hace la app oficial ({count}: {tokens}). Lo escribe Estilos › Moverse gratis al explorar.
+PROBLEM_EXPLORE_NO_MOVE,Fichas de Exploración que no dicen al final que quien explora puede moverse a la zona nueva, como hace la app oficial ({count}: {tokens}). Lo escribe Estilos › Entrar en la zona explorada.
 PROBLEM_FILE_LETTER_CASE,Nombra {file}, pero el fichero es {actual}: solo lo encuentra Windows.
 PROBLEM_FOLDER_DEFAULT_NAME,La carpeta se llama {folder}: ponle un nombre propio, o puede chocar con otros escenarios.
 PROBLEM_FOLDER_SPACES,El nombre de la carpeta, {folder}, tiene espacios: el paquete de Valkyrie no funcionará.
@@ -477,6 +480,7 @@ PROBLEM_TEST_NO_OPERATOR,Dos condiciones seguidas sin AND ni OR entre ellas.
 PROBLEM_TEST_OPERATOR_UNKNOWN,{value} no es AND ni OR: Valkyrie no puede cargar el escenario.
 PROBLEM_TEST_PARENTHESES_UNPAIRED,Sus condiciones abren y cierran un número distinto de paréntesis.
 PROBLEM_TEST_PARENTHESIS_UNKNOWN,{value} no es un paréntesis: Valkyrie no puede cargar el escenario.
+PROBLEM_TEXT_APP_SHOWN,{key} dice «{phrase}»: sobra, la app ya enseña dónde va cada cosa. Basta «Coloca el módulo …» o «… en el lugar señalado».
 PROBLEM_TEXT_COLOUR_QUOTED,{key} pone el color {colour} entre comillas: escríbelo sin ellas.
 PROBLEM_TEXT_COLOUR_UNKNOWN,{key} tiene el color {colour}, que no es #RRGGBB ni un color que conozca Valkyrie (red, green, yellow…).
 PROBLEM_TEXT_COMPONENT_MISSING,{key} enseña {name}, que no es un componente del escenario: la marca se ve tal cual.
@@ -502,6 +506,7 @@ PROBLEM_TEXTS_MISSING_LANGUAGE,Faltan en este idioma {count} textos de {language
 PROBLEM_TEXTS_ORPHANS,{count} textos no son de ningún componente (como {example}).
 PROBLEM_TILE_BOTH_SIDES,Usa las dos caras de una misma pieza ({side} y {reverse}): no pueden estar a la vez en el tablero.
 PROBLEM_TILE_CUSTOM_IMAGE_FORMAT,La imagen propia de una loseta necesita el formato 21.
+PROBLEM_TILE_NOT_NAMED,Módulos que no nombra ningún texto ({count}: {tiles}): la mesa tiene que saber qué pieza coger. En el texto del evento que lo coloca, Estilos › Colocar el módulo escribe «Coloca el módulo …» con su nombre oficial, en el idioma de cada jugador.
 PROBLEM_TILE_NO_SIDE,No tiene lado ni imagen propia: Valkyrie se para al colocar la loseta.
 PROBLEM_TILE_SIDE_TWICE,{side} está en {tiles}: la caja tiene una pieza.
 PROBLEM_TILE_SIDE_UNKNOWN,{side} no es un lado de loseta de los packs: Valkyrie se para al colocar la loseta.

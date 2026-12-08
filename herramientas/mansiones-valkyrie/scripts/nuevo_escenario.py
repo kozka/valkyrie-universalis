@@ -43,31 +43,31 @@ TXT_ES = {
                          "pasado y por qué estáis aquí. Dos o tres frases como mucho por pantalla.",
     "EventPrologo.button1": "Continuar",
     "EventColocarInicio.text": "Describe aquí lo que se ve al llegar.\\n\\n"
-                               "<color=#FFD700>⪻Coloca {c:TileInicio} como se indica⪼</color>",
+                               "<color=#FFD700>⪻Coloca el módulo {c:TileInicio}{paredes_es}⪼</color>",
     "EventColocarInicio.button1": "Continuar",
     "EventColocarInvestigadores.text": "Escribe aquí una frase de ambiente: qué sabéis ya, qué traéis de la "
-                                       "investigación.\\n\\n<color=#FFD700>⪻Colocad a los investigadores en el "
-                                       "espacio indicado⪼</color>\\n<color=#7CFC00>«{pistas_es}»</color>",
+                                       "investigación.\\n\\n<color=#FFD700>⪻Coloca a los investigadores en el "
+                                       "lugar señalado⪼</color>\\n<color=#7CFC00>«{pistas_es}»</color>",
     "EventColocarInvestigadores.button1": "Continuar",
-    "EventColocarExploracion.text": "<color=#FFD700>⪻Coloca una ficha de Exploración en la puerta "
-                                    "indicada⪼</color>",
+    "EventColocarExploracion.text": "<color=#FFD700>⪻Coloca una ficha de Exploración en el lugar "
+                                    "señalado⪼</color>",
     "EventColocarExploracion.button1": "Continuar",
-    "EventColocarBusqueda.text": "<color=#FFD700>⪻Coloca una ficha de Búsqueda en el lugar indicado⪼</color>",
+    "EventColocarBusqueda.text": "<color=#FFD700>⪻Coloca una ficha de Búsqueda en el lugar señalado⪼</color>",
     "EventColocarBusqueda.button1": "Continuar",
     "TokenExploracionInicio.text": "Una puerta entreabierta deja escapar una corriente fría.",
     "TokenExploracionInicio.button1": "<color=#7B68EE>{action}</color> Explorar",
-    "EventExplorarInicio.text": "Aquí se revelará la siguiente zona: añade su loseta, sus fichas y su "
-                                "monstruo. Mientras tanto, retira la ficha de Exploración.\\n\\n"
-                                "<color=#7CFC00>«Quien ha explorado puede moverse gratis 1 espacio a la "
-                                "zona que acaba de revelar»</color>",
+    "EventExplorarInicio.text": "Escribe aquí lo que se ve al abrir la puerta. Esta cadena coloca la zona "
+                                "nueva: su módulo, sus fichas y su monstruo (patrones.md §2).\\n\\n"
+                                "<color=#7CFC00>«Tienes la oportunidad de moverte 1 espacio hacia la zona "
+                                "explorada»</color>",
     "EventExplorarInicio.button1": "Continuar",
     "TokenBusquedaInicio.text": "Un escritorio cubierto de papeles revueltos.",
     "TokenBusquedaInicio.button1": "<color=#7B68EE>{action}</color> Registrar el escritorio",
     "EventBuscarInicio.text": "Los papeles están revueltos, como si alguien hubiera buscado antes que "
                               "vosotros.\\n<color=#BDB76B>━━━━⊱⋆⊰━━━━</color>\\n"
-                              "Realiza una tirada de <color=#00BFFF><b>{observation}</b></color> (2).",
-    "EventBuscarInicio.button1": "Superada",
-    "EventBuscarInicio.button2": "Fallada",
+                              "<color=#00BFFF><b>{observation}</b></color>:2",
+    "EventBuscarInicio.button1": "Éxito",
+    "EventBuscarInicio.button2": "Fallo",
     "EventBuscarExito.text": "Entre los papeles encuentras una nota con una dirección.\\n\\n"
                              "<color=#7CFC00>«Ganas 1{clue}»</color>",
     "EventBuscarExito.button1": "Continuar",
@@ -75,7 +75,7 @@ TXT_ES = {
     "EventBuscarFallo.button1": "Continuar",
     "EventRevelarObjetivo.text": "<b>Objetivo</b>\\n\\nAquí se revela la tarea final cuando los investigadores "
                                  "han avanzado lo suficiente.\\n\\n<color=#FFD700>⪻Coloca una ficha de "
-                                 "Interacción en el lugar indicado⪼</color>",
+                                 "Interacción en el lugar señalado⪼</color>",
     "EventRevelarObjetivo.button1": "Continuar",
     "TokenObjetivoFinal.text": "Aquí está lo que buscabais.",
     "TokenObjetivoFinal.button1": "<color=#7B68EE>{action}</color> Completar la investigación",
@@ -99,27 +99,27 @@ TXT_EN = {
     "EventPrologo.text": "<i>Arkham, autumn 1926.</i>\\n\\nWrite the prologue here.",
     "EventPrologo.button1": "Continue",
     "EventColocarInicio.text": "Describe here what they see on arrival.\\n\\n"
-                               "<color=#FFD700>⪻Place {c:TileInicio} as shown⪼</color>",
+                               "<color=#FFD700>⪻Place the {c:TileInicio} tile{paredes_en}⪼</color>",
     "EventColocarInicio.button1": "Continue",
     "EventColocarInvestigadores.text": "Write a line of atmosphere here: what you already know, what you bring from "
-                                       "the investigation.\\n\\n<color=#FFD700>⪻Place the investigators in the "
-                                       "indicated space⪼</color>\\n<color=#7CFC00>«{pistas_en}»</color>",
+                                       "the investigation.\\n\\n<color=#FFD700>⪻Place the investigators as "
+                                       "indicated⪼</color>\\n<color=#7CFC00>«{pistas_en}»</color>",
     "EventColocarInvestigadores.button1": "Continue",
-    "EventColocarExploracion.text": "<color=#FFD700>⪻Place an Explore token at the indicated door⪼</color>",
+    "EventColocarExploracion.text": "<color=#FFD700>⪻Place an Explore token as indicated⪼</color>",
     "EventColocarExploracion.button1": "Continue",
-    "EventColocarBusqueda.text": "<color=#FFD700>⪻Place a Search token in the indicated space⪼</color>",
+    "EventColocarBusqueda.text": "<color=#FFD700>⪻Place a Search token as indicated⪼</color>",
     "EventColocarBusqueda.button1": "Continue",
     "TokenExploracionInicio.text": "A half-open door lets a cold draught through.",
     "TokenExploracionInicio.button1": "<color=#7B68EE>{action}</color> Explore",
-    "EventExplorarInicio.text": "The next area will be revealed here.\\n\\n"
-                                "<color=#7CFC00>«The investigator who explored may move 1 space into "
-                                "the revealed area for free»</color>",
+    "EventExplorarInicio.text": "Write here what they see when the door opens. This chain places the new area: "
+                                "its tile, its tokens and its monster (patrones.md §2).\\n\\n"
+                                "<color=#7CFC00>«You may move 1 space into the explored area»</color>",
     "EventExplorarInicio.button1": "Continue",
     "TokenBusquedaInicio.text": "A desk covered with scattered papers.",
     "TokenBusquedaInicio.button1": "<color=#7B68EE>{action}</color> Search the desk",
     "EventBuscarInicio.text": "The papers are scattered, as if someone searched before you."
                               "\\n<color=#BDB76B>━━━━⊱⋆⊰━━━━</color>\\n"
-                              "Make a <color=#00BFFF><b>{observation}</b></color> test (2).",
+                              "<color=#00BFFF><b>{observation}</b></color>:2",
     "EventBuscarInicio.button1": "Pass",
     "EventBuscarInicio.button2": "Fail",
     "EventBuscarExito.text": "Among the papers you find a note with an address.\\n\\n"
@@ -127,7 +127,8 @@ TXT_EN = {
     "EventBuscarExito.button1": "Continue",
     "EventBuscarFallo.text": "You find nothing useful... for now.",
     "EventBuscarFallo.button1": "Continue",
-    "EventRevelarObjetivo.text": "<b>Objective</b>\\n\\nReveal the final task here.",
+    "EventRevelarObjetivo.text": "<b>Objective</b>\\n\\nReveal the final task here.\\n\\n"
+                                 "<color=#FFD700>⪻Place an Interact token as indicated⪼</color>",
     "EventRevelarObjetivo.button1": "Continue",
     "TokenObjetivoFinal.text": "Here is what you were looking for.",
     "TokenObjetivoFinal.button1": "<color=#7B68EE>{action}</color> Complete the investigation",
@@ -337,10 +338,15 @@ def main():
 
     fmt = {"{titulo}": a.titulo, "{autor}": a.autor, "{minh}": a.minhero, "{maxh}": a.maxhero,
            # las Pistas iniciales, como las dicen los escenarios de la tienda (validar.py las busca al empezar)
-           "{pistas_es}": (f"Cada investigador empieza con {a.pistas}{{clue}}" if a.pistas
-                           else "Empezáis sin Pistas"),
+           "{pistas_es}": (f"Cada investigador comienza con {a.pistas}{{clue}}" if a.pistas
+                           else "Cada investigador comienza sin Pistas"),
            "{pistas_en}": (f"Each investigator starts with {a.pistas}{{clue}}" if a.pistas
-                           else "You start with no Clues")}
+                           else "Each investigator starts with no Clues"),
+           # las Paredes que tapan las otras puertas del módulo inicial, que también hay que poner en la mesa
+           "{paredes_es}": ("" if not paredes else " y una ficha de Pared en el lugar señalado" if len(paredes) == 1
+                            else " y fichas de Pared en los lugares señalados"),
+           "{paredes_en}": ("" if not paredes else " and a Wall token as indicated" if len(paredes) == 1
+                            else " and Wall tokens as indicated")}
 
     def fill(v):
         v = v.replace("\\n", "\n")
@@ -352,7 +358,7 @@ def main():
         es = LZ.objeto_es(busq)
         en = busq.get("label") or busq["kind"].replace("_", " ")
         txt_es["TokenBusquedaInicio.text"] = es[:1].upper() + es[1:] + "."
-        txt_es["TokenBusquedaInicio.button1"] = "<color=#7B68EE>{action}</color> Registrar"
+        txt_es["TokenBusquedaInicio.button1"] = "<color=#7B68EE>{action}</color> Buscar"
         txt_en["TokenBusquedaInicio.text"] = en[:1].upper() + en[1:] + "."
         txt_en["TokenBusquedaInicio.button1"] = "<color=#7B68EE>{action}</color> Search"
     for k, v in txt_es.items():

@@ -1586,7 +1586,11 @@ Coherente con la terminología oficial:
 - "Ganas el Objeto único ...".
 - "Ganas 1 Pista".
 - "Coloca el módulo ... y una ficha de Búsqueda en el lugar señalado".
+- "Coloca a los investigadores en el lugar señalado" / "Cada investigador comienza con 2 Pistas".
+- "Tienes la oportunidad de moverte 1 espacio hacia la zona explorada" (al final de una exploración).
 - "Realiza una tirada de {observation}; si superas la tirada... / si fallas la tirada...".
+
+Con lo que repite la tienda y los recuentos: `formato-textos.md` §3.
 
 ---
 

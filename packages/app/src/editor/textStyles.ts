@@ -23,6 +23,8 @@ export interface TextStyle {
   id: string;
   /** Only for the texts of several lines: it breaks the line, or stands on one of its own. */
   block?: boolean;
+  /** What it writes takes the place of what is selected, instead of going around it. */
+  replaces?: boolean;
   /** What goes before and after what is selected. */
   wrap: () => [string, string];
   /** With nothing selected, what it writes: before, what is selected afterwards to type over, after. */
@@ -80,3 +82,29 @@ export const TEXT_STYLES: readonly TextStyle[] = [
   { id: 'HERO', wrap: () => [`<color=${HERO}>`, '</color>'], write: () => [`<color=${HERO}>`, '{rnd:hero}', '</color>'] },
   { id: 'ACTION', wrap: () => [`<color=${ACTION}>`, '</color>'], write: () => [`<color=${ACTION}>{action}</color> `, '', ''] },
 ];
+
+/**
+ * The sentence that places the tiles an event adds, in gold as every placing, naming each by {c:…}, which Valkyrie turns
+ * into the tile's official name in the player's language: the piece the table looks for, said as nearly every scenario
+ * in the store says it (the skill's formato-textos.md §3). It takes the place of what is selected, such as a sentence
+ * that names the room by the story ("the hall") or says where it goes, which the app already shows.
+ */
+export function tileStyle(tiles: readonly string[]): TextStyle {
+  const sentence = (): string => {
+    const names = tiles.map((t) => `{c:${t}}`);
+    return names.length === 1 ? edi('EDITOR_STYLE_TILE_ONE', names[0]!) : edi('EDITOR_STYLE_TILE_MANY', names.slice(0, -1).join(', '), names[names.length - 1]!);
+  };
+  return {
+    id: 'TILE',
+    replaces: true,
+    wrap: () => [`<color=${PLACE}>⪻`, '⪼</color>'],
+    write: () => [`<color=${PLACE}>⪻${sentence()}⪼</color>`, '', ''],
+  };
+}
+
+/** The formats of a text's menu: in the text of an event that adds tiles, Place the tile too, after Place on the board. */
+export function stylesFor(tiles: readonly string[]): readonly TextStyle[] {
+  if (tiles.length === 0) return TEXT_STYLES;
+  const at = TEXT_STYLES.findIndex((s) => s.id === 'PLACE') + 1;
+  return [...TEXT_STYLES.slice(0, at), tileStyle(tiles), ...TEXT_STYLES.slice(at)];
+}

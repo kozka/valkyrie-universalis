@@ -31,7 +31,7 @@ Responde en español salvo que el usuario use otro idioma. Explica las cosas en 
 | `references/mecanismos-ui.md` | Aparatos hechos con UI: interruptores, teclados con memoria (el piano), visores con números, diales, recorridos en primera persona, mochilas con ranuras, bucles que se llaman a sí mismos | Cuando la escena pide algo que la mesa maneje (una máquina, una caja fuerte, un mapa) |
 | `references/desafios.md` | Enigmas que se piensan, amenaza que caza, decisiones que pesan, responder como personaje, desafío justo, plantar y cobrar el giro, efecto «¡oh!», con recetas | Al diseñar los desafíos y al construirlos |
 | `references/escritura.md` | Oficio de escritor: estructura, frase a frase, personajes, vicios de principiante (sí/no), estilos de autor | Antes de escribir textos y al revisarlos |
-| `references/formato-textos.md` | Colores y marcas de cada clase de texto: tiradas, lo que se gana y se pierde, montaje, notas, avisos, reglas, Mitos, nombres; cómo se monta una ventana; plantillas; la descripción del escenario | Al escribir cualquier texto del escenario y al revisarlos |
+| `references/formato-textos.md` | Colores y marcas de cada clase de texto: tiradas, lo que se gana y se pierde, montaje, notas, avisos, reglas, Mitos, nombres; cómo se monta una ventana; las fórmulas de siempre de la tienda (colocar un módulo por su nombre, fichas «en el lugar señalado», Pistas iniciales, entrar tras explorar, botones de una tirada); plantillas; la descripción del escenario | Al escribir cualquier texto del escenario y al revisarlos |
 | `references/partida-de-mesa.md` | Simular partidas de mesa (posiciones, 2 acciones, dados, Horror) con 2, 3 y 4 investigadores sobre el motor de Universalis: montar el perfil del escenario, batería de partidas, cómo leer la tabla, errores que engañan y lecciones de diseño (ventanas de una ronda, trabajo para el cuarto, compensar a 2) | Antes de dar por bueno el ritmo y el equilibrio, y cuando el usuario pida «jugarla de verdad» |
 | `references/revision.md` | Rúbrica de nueve criterios (1-5) y encargo para un revisor independiente | Al terminar un escenario y al revisar uno ajeno |
 | `references/datos-tienda.md` | Qué tienen los escenarios mejor valorados de la tienda (127 con 40 partidas o más) | Al planificar, para decidir dónde poner el esfuerzo |
@@ -129,7 +129,12 @@ Lo que más escenarios rompe. Detalles en `formato-escenario.md`.
    **Da formato a cada texto** según `formato-textos.md`: narración sin color; tras el separador, la
    tirada con el atributo en azul, lo que se gana en verde, lo que se pierde en carmesí, lo que hay que
    colocar en oro y las notas en gris; nombres propios en negrita; `{action}` en violeta en los
-   botones; y la frase verde de moverse gratis al final de cada exploración.
+   botones; y la frase verde de entrar en la zona al final de cada exploración. **Lo de siempre, con
+   las fórmulas de siempre** (`formato-textos.md` §3), las de la app oficial que usa casi toda la
+   tienda: «Coloca el módulo {c:TileX}» (el módulo, por su nombre oficial, nunca «la loseta del
+   vestíbulo»), «… en el lugar señalado», «Cada investigador comienza con 2{clue}», «Tienes la
+   oportunidad de moverte 1 espacio hacia la zona explorada», botones «Éxito» y «Fallo». Nada de
+   explicar lo que la app ya enseña («como se ve en la app», «junto al aparcamiento»).
    Coloca cada ficha donde tenga sentido y escribe su texto con lo que hay dibujado allí (sección
    «Lo que hay dibujado en las losetas»): `python scripts/losetas.py colocar MiEscenario
    Tile_cocina:fogón` da `xposition`/`yposition` sobre ese objeto; `:s2`, en una zona libre.

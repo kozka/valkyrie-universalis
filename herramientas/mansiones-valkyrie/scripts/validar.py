@@ -153,6 +153,13 @@ CLUE_WORD = r"(?:pistas?|clues?|indices?|indizi|wskazów\w*|улик\w*)"
 CLUES_SAID = re.compile(r"\{clue\}|\b" + CLUE_QUANTITY + r"\s+(?:fichas?\s+de\s+|marcador(?:es)?\s+de\s+|<[^>]*>\s*)*"
                         + CLUE_WORD, re.I)
 QST_SIMPLE = re.compile(r"\{qst:([^{}:]+)[^{}]*\}")
+# Frases que remiten a lo que se ve en la app para decir dónde va algo, cuando la app ya lo enseña
+# (formato-textos.md §3): «como se ve en la app», «tal y como aparece en la aplicación», «as shown in the app»
+APP_SHOWN = re.compile(
+    r"\b(?:tal\s+(?:y\s+)?)?como\s+(?:se\s+)?(?:ve|ves|veis|vemos|muestra|indica|aparece|sale|ense[ñn]a)n?\s+en\s+"
+    r"(?:la\s+)?(?:app|aplicaci[óo]n|pantalla)\b"
+    r"|\bseg[úu]n\s+(?:se\s+)?(?:ve|muestra|indica)n?\s+en\s+(?:la\s+)?(?:app|aplicaci[óo]n|pantalla)\b"
+    r"|\bas\s+(?:shown|seen|displayed|indicated|pictured)\s+(?:in|on)\s+the\s+(?:app|application|screen)\b", re.I)
 
 
 # La barra de fases de Mansiones (NextStageButton de Valkyrie): desde que se coloca la primera loseta, los botones de
@@ -1077,8 +1084,28 @@ def main():
     if arranque and not any(CLUES_SAID.search(t) for t in textos_arranque):
         r.info("inicio", "al empezar no se dice con cuántas Pistas empieza cada investigador. Lo dicen más del "
                          "80 % de los escenarios de la tienda, casi siempre al colocar a los investigadores: «Cada "
-                         "investigador empieza con 2{clue}» (patrones.md §1). Si las das de otra forma a propósito, "
+                         "investigador comienza con 2{clue}» (patrones.md §1). Si las das de otra forma a propósito, "
                          "ignóralo")
+
+    # Módulos sin nombre: la mesa tiene que saber qué pieza coger. Casi toda la tienda los nombra con {c:Tile…}, que
+    # Valkyrie cambia por el nombre oficial del módulo en el idioma de cada jugador, o con su clave {ffg:…}
+    # (formato-textos.md §3). Vale cualquier texto, en cualquier idioma, que nombre un módulo de la misma cara.
+    todo_el_texto = "\n".join(v for loc in sc.localizations.values() for v in loc.entries.values())
+    caras_nombradas = {C[t].get("side", "") for t in re.findall(r"\{c:([^{}]+)\}", todo_el_texto)
+                       if component_type(t) == "Tile" and t in C}
+    sin_nombre = []
+    for n in sc.of_type("Tile"):
+        cara = C[n].get("side", "")
+        clave = CAT["tiles"].get(cara, {}).get("name", "")
+        if add_refs.get(n) and cara not in caras_nombradas and not (clave and clave in todo_el_texto):
+            sin_nombre.append(n)
+    if sin_nombre:
+        n_sin = len(sin_nombre)
+        r.info("textos", f"{n_sin} módulo{'s' if n_sin != 1 else ''} no se nombra{'n' if n_sin != 1 else ''} en "
+                         f"ningún texto ({', '.join(sin_nombre[:8])}{'…' if n_sin > 8 else ''}): la mesa tiene que "
+                         f"saber qué pieza coger. Escribe «Coloca el módulo {{c:{sin_nombre[0]}}}» en el texto que lo "
+                         f"coloca, y Valkyrie pondrá su nombre oficial en el idioma de cada jugador "
+                         f"(formato-textos.md §3)")
 
     for n in sc.of_type("UI"):
         if add_refs.get(n) and not remove_refs.get(n) and not removes_all_ui:
@@ -1170,18 +1197,22 @@ def main():
                                      f"comprueba que existe en la app oficial (si no, se verá la clave)")
             if "{rnd:hero}" in v and k.endswith((".button1", ".button2", ".button3")):
                 r.info("textos", f"[{lang}] {k}: {{rnd:hero}} no se sustituye en botones")
+            app = APP_SHOWN.search(v)
+            if app:
+                r.info("textos", f"[{lang}] {k}: «{app.group(0)}» sobra: la app ya enseña dónde va cada cosa. "
+                                 f"Basta «Coloca el módulo {{c:…}}» o «… en el lugar señalado» (formato-textos.md §3)")
             for clase, tag, extra in rich_text_problems(v):
                 if clase == "suelta":
                     r.warn("textos", f"[{lang}] {k}: </{tag}> sin su <{tag}>: se verá tal cual en la ventana")
                 elif clase == "cruzada":
                     r.warn("textos", f"[{lang}] {k}: </{tag}> cierra antes que <{extra}>, que se abrió dentro: "
-                                     f"cierra primero la de dentro (formato-textos.md §5)")
+                                     f"cierra primero la de dentro (formato-textos.md §6)")
                 elif clase == "abierta":
                     r.info("textos", f"[{lang}] {k}: <{tag}> sin su </{tag}>: el formato sigue hasta el final del "
                                      f"texto; ciérrala donde acabe")
                 elif clase == "comillas":
                     r.info("textos", f"[{lang}] {k}: color {extra} entre comillas: escríbelo sin ellas "
-                                     f"(formato-textos.md §5)")
+                                     f"(formato-textos.md §6)")
                 else:
                     r.warn("textos", f"[{lang}] {k}: color '{extra}' desconocido: usa #RRGGBB o un nombre de Unity "
                                      f"(red, green, yellow…; formato-textos.md)")

@@ -272,8 +272,38 @@ describe('QuestChecksTests', () => {
     const texts = [...GOOD_TEXTS, 'TokenDoor.text,A door', 'TokenDoor.button1,Explore', 'EventReveal.text,The study', 'EventReveal.button1,Go on', 'EventSetUp.button1,Go on'];
     const silent = problems(write({ 'events.ini': events, 'tiles.ini': TILES }, [...texts, 'EventSetUp.text,<color=#FFD700>⪻Place a search token⪼</color>']));
     expect(silent.filter((p) => p.code === 'explore-no-move')).toEqual([{ level: 'hint', code: 'explore-no-move', where: '', params: { count: 1, tokens: 'TokenDoor' } }]);
-    const said = problems(write({ 'events.ini': events, 'tiles.ini': TILES }, [...texts, 'EventSetUp.text,<color=#7CFC00>«The investigator who explored may move 1 space into the revealed area for free»</color>']));
+    const said = problems(write({ 'events.ini': events, 'tiles.ini': TILES }, [...texts, 'EventSetUp.text,<color=#7CFC00>«You may move 1 space into the explored area»</color>']));
     expect(said.filter((p) => p.code === 'explore-no-move')).toEqual([]);
+  });
+
+  it('Tiles_NamedByTheirOfficialName', () => {
+    // The table has to know which piece to take: as the skill's validator reads it, a tile an event adds is named when
+    // some text, in any language, has {c:} of a tile of the same side, or the side's {ffg:} key
+    const hint = (tiles: string[], texts: string[], events = GOOD_EVENTS) =>
+      problems(write({ 'events.ini': events, 'tiles.ini': tiles }, texts)).filter((p) => p.code === 'tile-not-named');
+    expect(hint(TILES, GOOD_TEXTS)).toEqual([{ level: 'hint', code: 'tile-not-named', where: '', params: { count: 1, tiles: 'TileHall' } }]);
+    const intro = (text: string) => GOOD_TEXTS.map((t) => (t.startsWith('EventIntro.text,') ? 'EventIntro.text,' + text : t));
+    expect(hint(TILES, intro('<color=#FFD700>⪻Place the {c:TileHall} tile⪼</color>'))).toEqual([]);
+    expect(hint(TILES, intro('Add the {ffg:TILE_ALLEY_1_MAD20} tile.'))).toEqual([]);
+    // Another tile of the same side, named, says which piece it is; one no event adds is not on the table
+    const more = [...TILES, '[TileHall2]', 'side=TileSideAlley1', 'xposition=7', 'yposition=0', '', '[TileStudy]', 'side=TileSideStudy', 'xposition=0', 'yposition=7', '', '[TileUnused]', 'side=TileSideAttic', 'xposition=14', 'yposition=0', ''];
+    const events = GOOD_EVENTS.map((l) => (l === 'remove=TokenLook' ? 'remove=TokenLook\r\nadd=TileHall2 TileStudy' : l));
+    expect(hint(more, intro('Place the {c:TileHall} tile.'), events)).toEqual([{ level: 'hint', code: 'tile-not-named', where: '', params: { count: 1, tiles: 'TileStudy' } }]);
+    expect(hint(more, intro('Place the {c:TileHall2} and {c:TileStudy} tiles.'), events)).toEqual([]);
+  });
+
+  it('Texts_SayNothingTheAppShows', () => {
+    // Where something goes, the app's map shows: a phrase that sends the table to it says nothing, as the skill's
+    // validator finds it, in Spanish and English
+    const hint = (text: string) =>
+      problems(write({ 'events.ini': GOOD_EVENTS, 'tiles.ini': TILES }, GOOD_TEXTS.map((t) => (t.startsWith('EventIntro.text,') ? 'EventIntro.text,' + text : t)))).filter((p) => p.code === 'text-app-shown');
+    const where = { where: 'texts English', key: 'EventIntro.text' };
+    expect(hint('Coloca la loseta de la calle como se ve en la app: empezáis en el espacio marcado')).toEqual([{ level: 'hint', code: 'text-app-shown', ...where, params: { key: 'EventIntro.text', phrase: 'como se ve en la app' } }]);
+    expect(hint('Coloca el pasillo, tal y como aparece en la aplicación.')).toEqual([{ level: 'hint', code: 'text-app-shown', ...where, params: { key: 'EventIntro.text', phrase: 'tal y como aparece en la aplicación' } }]);
+    expect(hint('Place the hall as shown in the app.')).toEqual([{ level: 'hint', code: 'text-app-shown', ...where, params: { key: 'EventIntro.text', phrase: 'as shown in the app' } }]);
+    // The official formulas, and the app's menus a text sends to, are not that
+    expect(hint('Coloca el módulo {c:TileHall} y una ficha de Pared en el lugar señalado. Coloca a los investigadores como se indica.')).toEqual([]);
+    expect(hint('Puedes leer el diario en el menú de Objetos de la aplicación.')).toEqual([]);
   });
 
   it('Start_SaysHowManyCluesEachInvestigatorBeginsWith', () => {
@@ -285,7 +315,8 @@ describe('QuestChecksTests', () => {
     expect(hint(GOOD_EVENTS, GOOD_TEXTS)).toEqual([{ level: 'hint', code: 'start-no-clues', where: '' }]);
     const intro = (text: string) => GOOD_TEXTS.map((t) => (t.startsWith('EventIntro.text,') ? 'EventIntro.text,' + text : t));
     expect(hint(GOOD_EVENTS, intro('Welcome. Each investigator begins with two Clues.'))).toEqual([]);
-    expect(hint(GOOD_EVENTS, intro('<color=#7CFC00>«Cada investigador empieza con 2{clue}»</color>'))).toEqual([]);
+    expect(hint(GOOD_EVENTS, intro('<color=#7CFC00>«Cada investigador comienza con 2{clue}»</color>'))).toEqual([]);
+    expect(hint(GOOD_EVENTS, intro('Cada investigador empieza con 2 Pistas.'))).toEqual([]);
     expect(hint(GOOD_EVENTS, intro('Empezáis sin Pistas.'))).toEqual([]);
     expect(hint(GOOD_EVENTS, intro('{qst:StartClues}'))).toEqual([{ level: 'hint', code: 'start-no-clues', where: '' }]);
     expect(hint(GOOD_EVENTS, [...intro('{qst:StartClues}'), 'StartClues,You begin with 1 Clue'])).toEqual([]);

@@ -6,13 +6,13 @@
 // reads loosely is never rewritten by just looking at it. Not in Valkyrie.
 import { useLayoutEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { EventManager, Game, ValkyrieConstants } from '@universalis/engine';
+import { EventManager, Game, QuestData, ValkyrieConstants } from '@universalis/engine';
 import { languageCode } from '../ui/languages.ts';
 import { RICH_TAG } from '../ui/links.ts';
 import { withSymbols } from '../ui/Symbols.tsx';
 import { Palette, cssOf } from './Colours.tsx';
 import { StyleMenu } from './StyleMenu.tsx';
-import type { TextStyle } from './textStyles.ts';
+import { stylesFor, type TextStyle } from './textStyles.ts';
 import { edi } from './text.ts';
 
 /** The symbols' codes and what a game draws for each ({will} and its character): the packs' too, or only the row's. */
@@ -270,7 +270,8 @@ export function RichField({ label, value, onDone, multiline = false, symbols = f
   };
   /**
    * A format around what is selected, which stays selected; with nothing selected, its example where the caret is,
-   * selected to be typed over (or the caret after a mark that has none).
+   * selected to be typed over (or the caret after a mark that has none). One that writes a whole sentence (Place the
+   * tile) takes the place of what is selected.
    */
   const applyStyle = (style: TextStyle) => {
     setStyles(null);
@@ -281,10 +282,11 @@ export function RichField({ label, value, onDone, multiline = false, symbols = f
     if (!range.collapsed) chosen.appendChild(range.cloneContents());
     const selected = serialize(chosen);
     let text: string;
-    if (selected === '') {
+    if (selected === '' || style.replaces === true) {
       const [before, example, after] = style.write();
       text = before + MARK_START + example + MARK_END + after;
-      range.collapse(true);
+      if (selected === '') range.collapse(true);
+      else range.deleteContents();
     } else {
       const [open, close] = style.wrap();
       text = open + MARK_START + selected + MARK_END + close;
@@ -322,6 +324,14 @@ export function RichField({ label, value, onDone, multiline = false, symbols = f
       e.preventDefault();
       command(e.key === 'b' ? 'bold' : 'italic');
     }
+  };
+  /** The tiles the event whose dialog this is adds, which the Styles menu's Place the tile names. */
+  const tiles = (): string[] => {
+    if (textKey === undefined || !textKey.endsWith('.text')) return [];
+    const components = Game.get().currentQuest?.qd.components;
+    const event = components?.get(textKey.substring(0, textKey.length - '.text'.length));
+    if (!(event instanceof QuestData.Event)) return [];
+    return event.addComponents.filter((n) => components!.get(n) instanceof QuestData.Tile);
   };
   const chars = symbols ? symbolMap(false) : null;
   // The formats are Mansions' (its symbols, its explorations): Descent's texts have none yet
@@ -396,7 +406,7 @@ export function RichField({ label, value, onDone, multiline = false, symbols = f
           onClose={() => setPalette(null)}
         />
       )}
-      {styles !== null && <StyleMenu anchor={styles} multiline={multiline} onPick={applyStyle} onClose={() => setStyles(null)} />}
+      {styles !== null && <StyleMenu anchor={styles} multiline={multiline} styles={stylesFor(tiles())} onPick={applyStyle} onClose={() => setStyles(null)} />}
     </div>
   );
 }

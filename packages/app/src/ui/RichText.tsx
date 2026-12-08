@@ -1,10 +1,12 @@
 // Unity's rich text, which Valkyrie's texts use (<b>, <i>, <color=…>, <size=…>), as React elements, with the games'
 // symbols drawn (Symbols.tsx). Scenario texts come from their authors, so nothing is ever read as HTML: anything that is
 // not one of these tags stays text. Where asked (links), the web addresses and emails authors write become links.
+// The quest's UI texts marked richText are TextMesh Pro's in Valkyrie, with more tags: those go to tmpText.tsx (tmp).
 // Not ported from Valkyrie.
 import type { CSSProperties, ReactNode } from 'react';
 import { RICH_TAG, linkParts } from './links.ts';
 import { withSymbols } from './Symbols.tsx';
+import { TmpText } from './tmpText.tsx';
 
 export { plainText } from './links.ts';
 
@@ -32,7 +34,8 @@ function withLinks(text: string, key: string, links: boolean): ReactNode[] {
   );
 }
 
-export function RichText({ text, links = false }: { text: string; links?: boolean }) {
+export function RichText({ text, links = false, tmp = false }: { text: string; links?: boolean; tmp?: boolean }) {
+  if (tmp) return <TmpText text={text} />;
   const lines = (part: string, key: string): ReactNode[] =>
     part.split('\n').flatMap((line, i) => (i === 0 ? withLinks(line, `${key}-${i}`, links) : [<br key={`${key}-${i}`} />, ...withLinks(line, `${key}-${i}`, links)]));
   const root: Open = { tag: '', style: null, children: [] };

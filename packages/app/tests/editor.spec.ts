@@ -593,6 +593,43 @@ test('puts the format of each kind of thing a text says around what is selected,
   await expect(bottom.getByRole('button', { name: 'Event0.button1 en Español' })).toHaveText('<color=#7B68EE>{action}</color> Mirar y Registrar</b>');
 });
 
+test('places the tiles an event adds by their official names, from the Styles menu', async ({ page }) => {
+  await openEditor(page);
+  await page.getByRole('button', { name: 'Nuevo' }).click();
+  await page.getByLabel('Nombre de carpeta del escenario').fill('Modulos');
+  await page.getByRole('button', { name: 'Crear' }).click();
+  await page.getByRole('button', { name: /Modulos/ }).click();
+  const list = page.locator('.editor-components');
+  await list.getByRole('button', { name: '{Nuevo Tablero}' }).click();
+  await list.getByRole('button', { name: '{Nuevo Evento}' }).click();
+  // An event that adds the tile, written by hand
+  await page.getByRole('button', { name: 'Modo texto' }).click();
+  await page.getByLabel('Su sección del .ini').fill('[Event0]\nbuttons=1\nadd=Tile0');
+  await page.getByRole('button', { name: 'Aplicar' }).click();
+  await page.getByRole('button', { name: 'Modo texto' }).click();
+  const bottom = page.locator('.editor-bottom');
+  const dialog = page.getByRole('textbox', { name: 'Diálogo', exact: true });
+  const tools = page.locator('.editor-rich').filter({ has: dialog }).getByRole('toolbar', { name: 'Formato del texto' });
+  const menu = page.getByRole('menu', { name: 'Estilos' });
+
+  // The room by the story's name, and where it goes, which the app shows: the checks hint at both
+  await dialog.fill('Coloca la loseta del vestíbulo como se ve en la app');
+  await dialog.blur();
+  await expect(bottom.locator('[data-code="text-app-shown"]')).toHaveCount(1);
+  await expect(bottom.locator('[data-code="tile-not-named"]')).toHaveCount(1);
+
+  // Selected, Place the tile puts the store's sentence in its place, the tile by {c:}, which a game shows by its name
+  await dialog.selectText();
+  await tools.getByRole('button', { name: 'Estilos', exact: true }).click();
+  await expect(menu.getByRole('menuitem')).toHaveCount(14);
+  await menu.getByRole('menuitem', { name: 'Colocar el módulo', exact: true }).click();
+  await dialog.blur();
+  await expect(bottom.locator('[data-code="text-app-shown"]')).toHaveCount(0);
+  await expect(bottom.locator('[data-code="tile-not-named"]')).toHaveCount(0);
+  await bottom.getByRole('tab', { name: 'Textos' }).click();
+  await expect(bottom.getByRole('button', { name: 'Event0.text en Español' })).toHaveText('<color=#FFD700>⪻Coloca el módulo {c:Tile0}⪼</color>');
+});
+
 test("sets the scenario's fields and those of tiles, tokens and doors as Valkyrie's panels do", async ({ page }) => {
   await openEditor(page);
   await page.getByRole('button', { name: 'Nuevo' }).click();

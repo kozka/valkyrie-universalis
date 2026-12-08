@@ -15,8 +15,8 @@ relee con estos criterios, haciendo de lector exigente.
 ## 1. Cómo se hace
 
 1. **Antes de revisar la calidad, que funcione**: `validar.py` sin errores. Sus sugerencias se miran
-   una a una (las Pistas iniciales, el movimiento gratis al explorar): o se arreglan o se ignoran a
-   propósito.
+   una a una (las Pistas iniciales, el movimiento al explorar, los módulos sin nombrar, las frases que
+   remiten a la app): o se arreglan o se ignoran a propósito.
 2. **Recorrido razonado, como una mesa**: con `grafo.py` delante, el revisor juega el escenario de
    cabeza ronda a ronda, con el mínimo y el máximo de investigadores: qué ve al empezar, qué
    pulsaría una mesa normal (no la que ya sabe la solución), qué encuentra, qué decide, dónde se
@@ -41,7 +41,7 @@ caminos que no se toman, dónde se para el camino a un final). Sus cifras orient
 | **Desafío** | Justo con el mínimo y el máximo de jugadores; enigmas que se piensan | Imposible con 2 o trivial con 5; enigmas que se adivinan; bloqueos | Equilibrado con el número típico; algún enigma se resuelve a ciegas | Escala con `#heroes`; los enigmas se resuelven con lo leído; perder se entiende |
 | **Implicación** | Decisiones que pesan, respuestas del personaje, detalles opcionales | Ninguna decisión; el grupo solo pulsa «Continuar» | Alguna decisión, sin eco posterior | Decisiones cada 2-3 rondas con consecuencias visibles; el escenario recuerda lo que hicieron |
 | **Prosa** | Vicios de principiante, largo de los textos, voz (`escritura.md`) | Frases gastadas, adjetivos, textos de 200 palabras, todos hablan igual | Correcta, sin voz propia; algún texto largo | Detalles concretos, ritmo de frase, cada personaje suena distinto, cabe en la ventana |
-| **Claridad** | Arranque, objetivo, plazos y finales se entienden | No se sabe con qué se empieza, qué hacer ni por qué se ha perdido | Se entiende con alguna duda | El arranque dice con cuántas Pistas empieza cada investigador; objetivo claro al revelarse, avisos antes de perder, cada final dice por qué |
+| **Claridad** | Arranque, objetivo, plazos y finales se entienden; las instrucciones, con las fórmulas de siempre (`formato-textos.md` §3) | No se sabe con qué se empieza, qué hacer ni por qué se ha perdido; instrucciones con frases propias o que no dicen qué módulo coger | Se entiende con alguna duda; alguna instrucción explica lo que ya enseña la app | El arranque dice con cuántas Pistas empieza cada investigador; cada módulo se coloca por su nombre (`{c:…}`); objetivo claro al revelarse, avisos antes de perder, cada final dice por qué |
 | **Historia** | Premisa, verdad oculta, giro, precio del final | Lineal y previsible; giro sin preparar o ninguno | Buena premisa, giro esperable | El giro se planta y se cobra; el final tiene precio y deja una pregunta |
 | **Investigación** | Que la mesa decida qué mirar por lo que sabe (`investigacion.md`) | Hay que pulsarlo todo: salas sin describir, fichas genéricas, pistas que no se usan | Se describe lo que hay, pero las pistas solo abren puertas | Salas descritas con fichas coherentes; pistas que abren conversaciones y decisiones; tres caminos para lo imprescindible; tiradas que dicen algo según los éxitos |
 | **Producción** | Imágenes, sonido, presentación (`desafios.md` §7) | Sin nada propio; descripción pobre | Algo de imagen o sonido; descripción correcta | UI e imágenes en los momentos clave, sonido propio, descripción que vende y avisa de lo que pide |

@@ -3,7 +3,7 @@
 // sized with its corner (a text's right edge changes its aspect), or moved with the arrows. What changes is the
 // element's place, size and aspect, through the session, so Undo takes it back. Not in Valkyrie, whose editor shows a
 // UI element only by playing the scenario.
-import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
+import { useEffect, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent } from 'react';
 import { createPortal } from 'react-dom';
 import { ColorUtil, Game, ImageData, QUEST_SELECTION, QuestData, TextAlignment, floatToString } from '@universalis/engine';
 import { pictureUrl } from '../board/pictures.ts';
@@ -94,6 +94,7 @@ function Element({
         style={{
           ...at,
           fontSize: text ? questUIFontSize(ui.textSize, screen) : undefined,
+          ...({ '--tmp-font-size': text ? `${questUIFontSize(ui.textSize, screen)}px` : undefined } as CSSProperties),
           color: text ? ColorUtil.fromName(ui.textColor) : undefined,
           background: text && ui.textBackgroundColor !== 'transparent' ? ColorUtil.fromName(ui.textBackgroundColor) : undefined,
           borderWidth: text && ui.border ? questUIBorder(screen) : undefined,
@@ -103,7 +104,14 @@ function Element({
         onPointerDown={(e) => onDown(e, ui, 'move', aspect)}
       >
         {text ? (
-          <RichText text={ui.uiText.translate()} />
+          ui.richText ? (
+            // TextMesh Pro's lines across the whole element (ui/tmpText.tsx)
+            <span style={{ alignSelf: 'stretch', lineHeight: 'var(--font-line-height, 1.15)' }}>
+              <RichText text={ui.uiText.translate()} tmp />
+            </span>
+          ) : (
+            <RichText text={ui.uiText.translate()} />
+          )
         ) : url !== null ? (
           <img src={url} alt="" draggable={false} onLoad={(e) => e.currentTarget.naturalHeight > 0 && setAspect(e.currentTarget.naturalWidth / e.currentTarget.naturalHeight)} />
         ) : (

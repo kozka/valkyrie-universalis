@@ -152,17 +152,20 @@ EDITOR_COLOUR_OTHER,Another colour
 EDITOR_STYLES,Styles
 EDITOR_STYLES_TITLE,The format of each kind of thing a text says: around what is selected, or written where the caret is
 EDITOR_STYLE_TEST,Test
-EDITOR_STYLE_TEST_TEXT,Make a {0} test (2).
+EDITOR_STYLE_TEST_TEXT,{0}:2
 EDITOR_STYLE_GAIN,What is gained
 EDITOR_STYLE_GAIN_TEXT,You gain 1{clue}
 EDITOR_STYLE_LOSS,What is lost
 EDITOR_STYLE_LOSS_TEXT,You suffer 1 Horror
-EDITOR_STYLE_MOVE,Free move after exploring
-EDITOR_STYLE_MOVE_TEXT,The investigator who explored may move 1 space into the revealed area for free
+EDITOR_STYLE_MOVE,Move into the explored area
+EDITOR_STYLE_MOVE_TEXT,You may move 1 space into the explored area
 EDITOR_STYLE_CLUES,Clues at the start
 EDITOR_STYLE_CLUES_TEXT,Each investigator starts with 2{clue}
 EDITOR_STYLE_PLACE,Place on the board
-EDITOR_STYLE_PLACE_TEXT,Place a Cultist here
+EDITOR_STYLE_PLACE_TEXT,Place a Cultist as indicated
+EDITOR_STYLE_TILE,Place the tile
+EDITOR_STYLE_TILE_ONE,Place the {0} tile
+EDITOR_STYLE_TILE_MANY,Place the {0} and {1} tiles
 EDITOR_STYLE_NOTE,Note
 EDITOR_STYLE_NOTE_TEXT,Note: {0}
 EDITOR_STYLE_NOTE_SAMPLE,explain the rule here.
@@ -343,7 +346,7 @@ PROBLEM_EVENT_LIST_FIRST,{key} lists {count} events: only the first one that can
 PROBLEM_EVENT_MISSING,It goes on to {target}, which does not exist: Valkyrie skips it.
 PROBLEM_EVENT_NO_TEXT,It shows a dialog with no text.
 PROBLEM_EVENT_NOT_EVENT,It goes on to {target}, which is a {type} and not an event: Valkyrie leaves it out.
-PROBLEM_EXPLORE_NO_MOVE,Exploration tokens that never say that whoever explored may move into the new area, as the official app does at the end ({count}: {tokens}). Styles › Free move after exploring writes it.
+PROBLEM_EXPLORE_NO_MOVE,Exploration tokens that never say that whoever explored may move into the new area, as the official app does at the end ({count}: {tokens}). Styles › Move into the explored area writes it.
 PROBLEM_FILE_LETTER_CASE,It names {file}, but the file is {actual}: only Windows finds it.
 PROBLEM_FOLDER_DEFAULT_NAME,The folder is called {folder}: give it a name of its own, or it can clash with other scenarios.
 PROBLEM_FOLDER_SPACES,The folder's name, {folder}, has spaces: Valkyrie's package will not work.
@@ -478,6 +481,7 @@ PROBLEM_TEST_NO_OPERATOR,Two tests in a row with no AND or OR between them.
 PROBLEM_TEST_OPERATOR_UNKNOWN,{value} is neither AND nor OR: Valkyrie cannot load the scenario.
 PROBLEM_TEST_PARENTHESES_UNPAIRED,Its tests open and close a different number of parentheses.
 PROBLEM_TEST_PARENTHESIS_UNKNOWN,{value} is not a parenthesis: Valkyrie cannot load the scenario.
+PROBLEM_TEXT_APP_SHOWN,{key} says «{phrase}»: the app already shows where everything goes. «Place the … tile» or «… as indicated» is enough.
 PROBLEM_TEXT_COLOUR_QUOTED,{key} gives the colour {colour} in quotes: write it without them.
 PROBLEM_TEXT_COLOUR_UNKNOWN,{key} has the colour {colour}, which is neither #RRGGBB nor a colour Valkyrie knows (red, green, yellow…).
 PROBLEM_TEXT_COMPONENT_MISSING,{key} shows {name}, which is not a component of the scenario: the mark is shown as it is.
@@ -503,6 +507,7 @@ PROBLEM_TEXTS_MISSING_LANGUAGE,{count} texts of {language} are missing in this l
 PROBLEM_TEXTS_ORPHANS,{count} texts belong to no component (such as {example}).
 PROBLEM_TILE_BOTH_SIDES,It uses both sides of one piece ({side} and {reverse}): they cannot be on the board at once.
 PROBLEM_TILE_CUSTOM_IMAGE_FORMAT,A tile's own picture needs format 21.
+PROBLEM_TILE_NOT_NAMED,Tiles that no text names ({count}: {tiles}): the table has to know which piece to take. In the text of the event that places it, Styles › Place the tile writes «Place the … tile» with its official name, in each player's language.
 PROBLEM_TILE_NO_SIDE,It has neither a side nor a picture of its own: Valkyrie stops when it places the tile.
 PROBLEM_TILE_SIDE_TWICE,{side} is on {tiles}: the box has one piece of it.
 PROBLEM_TILE_SIDE_UNKNOWN,{side} is not a tile side of the packs: Valkyrie stops when it places the tile.

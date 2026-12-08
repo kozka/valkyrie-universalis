@@ -46,6 +46,12 @@ componente). El significado exacto de cada clave está en `formato-escenario.md`
 - Narración en segunda persona con **vosotros** (o tú en cartas personales); los personajes pueden
   tratar de usted. Términos oficiales: "tirada de {observation}", "sufres 1 de Horror", "ficha de
   Búsqueda", "Objeto único", "ganas 1 Pista" (`reglas-mom.md` §17).
+- **Lo de siempre, con las fórmulas de siempre** (`formato-textos.md` §3), las de la app oficial que
+  repite casi toda la tienda: «Coloca el módulo {c:TileX}», «Coloca una ficha de Búsqueda en el lugar
+  señalado», «Coloca a los investigadores en el lugar señalado», «Cada investigador comienza con
+  2{clue}», «Tienes la oportunidad de moverte 1 espacio hacia la zona explorada», botones «Éxito» y
+  «Fallo». El módulo, siempre por su nombre (`{c:TileX}`), y nada de explicar lo que la app ya enseña
+  («como se ve en la app», «junto al aparcamiento»).
 - Tras escribir: `python scripts/validar.py <carpeta>` y `python scripts/grafo.py <carpeta>`.
 
 ## 1. Arranque y preparación
@@ -101,24 +107,27 @@ buttons=0
 ```text
 EventPrologo.text,"<i>Arkham, otoño de 1926.</i>\n\nUna carta sin remite os cita esta noche en la casa de Elias Thorne."
 EventPrologo.button1,Continuar
-EventColocarInicio.text,Coloca {c:TileVestibulo}.
+EventColocarInicio.text,"La puerta de la calle se cierra a vuestra espalda.\n\n<color=#FFD700>⪻Coloca el módulo {c:TileVestibulo}⪼</color>"
 EventColocarInicio.button1,Continuar
-EventColocarInvestigadores.text,"Lo único que tenéis es la carta y lo que habéis averiguado por el camino.\n\n<color=#FFD700>⪻Colocad a los investigadores en el espacio indicado⪼</color>\n<color=#7CFC00>«Cada investigador empieza con 2{clue}»</color>"
+EventColocarInvestigadores.text,"Lo único que tenéis es la carta y lo que habéis averiguado por el camino.\n\n<color=#FFD700>⪻Coloca a los investigadores en el lugar señalado⪼</color>\n<color=#7CFC00>«Cada investigador comienza con 2{clue}»</color>"
 EventColocarInvestigadores.button1,Continuar
-EventColocarFichas.text,Coloca una ficha de Búsqueda y una de Exploración donde se indica.
+EventColocarFichas.text,<color=#FFD700>⪻Coloca una ficha de Búsqueda y una de Exploración en los lugares señalados⪼</color>
 EventColocarFichas.button1,Empezar
 ```
 
 - Cada evento "Coloca…" lleva la posición del componente: la cámara va ahí.
+- **El módulo, por su nombre**: `{c:TileVestibulo}` muestra el nombre oficial del módulo en el idioma de
+  cada jugador, el que la mesa busca entre las piezas. El de la historia («el vestíbulo») va en la
+  narración; dónde se coloca lo enseña la app, sin decirlo («como se ve en la app», «junto a la
+  calle»: sobra). `validar.py` avisa de los módulos que no nombra ningún texto.
 - `TokenInvestigadores` se añade y se quita: solo marca dónde empiezan.
 - **Pistas iniciales**: dilo siempre al colocar a los investigadores, en verde: «Cada investigador
-  empieza con 2{clue}». Lo dicen más del 80 % de los escenarios de la tienda (144 de 170), y lo normal
+  comienza con 2{clue}». Lo dicen más del 80 % de los escenarios de la tienda (144 de 170), y lo normal
   es 2 por investigador (70 escenarios) o 1 (41); con 0, dilo igual («Empezáis sin Pistas»). Las
   Pistas no son pertenencias: se reparten exactamente como diga la app (`reglas-mom.md` §3.2). Una
   frase de ambiente delante (qué sabéis ya, qué traéis) explica de dónde salen. `validar.py` sugiere
   añadirlo si no lo encuentra en el arranque: lo que lanza `EventStart` y lo que sigue, con las UI
   que añade y sus botones (no las fichas, que se pulsan después).
-- `{c:TileX}` muestra el nombre oficial de la loseta en el idioma del jugador.
 - Objetos iniciales: QItem con `starting=True` (§12). Prólogo con imagen: §14.
 - `nuevo_escenario.py` genera un arranque como este, con las Pistas iniciales de `--pistas`, el plazo
   calculado según `--duracion` y `objetivo=1` provisional hasta que haya varias fuentes de progreso (§8).
@@ -156,9 +165,9 @@ add=TokenEscritorio TokenBanco
 ```text
 TokenExplorarTaller.text,Una puerta entornada. Por la rendija se ve el resplandor de una lámpara.
 TokenExplorarTaller.button1,{action} Explorar
-EventRevelarTaller.text,"<b>El taller</b>\nColoca {c:TileTaller} y una ficha de Pared donde se indica. Cientos de relojes desmontados cubren cada superficie."
+EventRevelarTaller.text,"<b>El taller</b>\nCientos de relojes desmontados cubren cada superficie.\n\n<color=#FFD700>⪻Coloca el módulo {c:TileTaller} y una ficha de Pared en el lugar señalado⪼</color>"
 EventRevelarTaller.button1,Continuar
-EventColocarFichasTaller.text,Coloca una ficha de Búsqueda y una de Interacción donde se indica.
+EventColocarFichasTaller.text,<color=#FFD700>⪻Coloca una ficha de Búsqueda y una de Interacción en los lugares señalados⪼</color>
 EventColocarFichasTaller.button1,Continuar
 ```
 
@@ -206,7 +215,9 @@ TokenExplorarEscalera.button2,{action} Forzar la puerta
   investigador: usa una variable que pones a 1 al dar la llave, o pregunta ("¿Tenéis la llave?").
 - **Entrar en la zona explorada (hazlo siempre)**: la app oficial cierra casi todas las
   exploraciones con un último mensaje, **enfocando la puerta**, que deja entrar a quien ha explorado
-  sin gastar movimiento. Es lo que la mesa espera; sin él, explorar se come el turno. Ponlo como
+  sin gastar movimiento, siempre con la misma frase: «Tienes la oportunidad de moverte 1 espacio
+  hacia la zona explorada» (55 escenarios de la tienda, y 58 más con «avanzar»; *La bruma maldita 2*
+  también). Es lo que la mesa espera; sin él, explorar se come el turno. Ponlo como
   **último evento de la cadena** (después de colocar las fichas), con `xposition`/`yposition` de la
   puerta. Si la cadena también se usa para otras cosas (reponer fichas, una escena que coloca la loseta),
   enciende una variable al revelar y que el mensaje solo salga con ella:
@@ -229,7 +240,7 @@ xposition=5.25
 yposition=0
 ```
 ```text
-EventEntrarTaller.text,<color=#7CFC00>«Quien ha explorado puede moverse gratis 1 espacio a la zona que acaba de revelar»</color>
+EventEntrarTaller.text,<color=#7CFC00>«Tienes la oportunidad de moverte 1 espacio hacia la zona explorada»</color>
 ```
   Si quien abre la puerta no puede entrar (le pasa algo que lo saca del tablero, la puerta se
   atasca), apaga la variable en ese evento. Las fichas de **Vistazo** (la otra cara) son distintas:
@@ -272,9 +283,9 @@ event1=
 ```text
 TokenPerchero.text,Un perchero del que cuelgan un gabán húmedo y un paraguas roto.
 TokenPerchero.button1,<color=#7B68EE>{action}</color> Registrar los bolsillos
-EventPercheroTirada.text,"El gabán todavía gotea.\n<color=#BDB76B>━━━━⊱⋆⊰━━━━</color>\nRealiza una tirada de <color=#00BFFF><b>{observation}</b></color> (1)."
-EventPercheroTirada.button1,Superada
-EventPercheroTirada.button2,Fallada
+EventPercheroTirada.text,"El gabán todavía gotea.\n<color=#BDB76B>━━━━⊱⋆⊰━━━━</color>\n<color=#00BFFF><b>{observation}</b></color>:1"
+EventPercheroTirada.button1,Éxito
+EventPercheroTirada.button2,Fallo
 EventPercheroExito.text,"En un bolsillo hay un recibo de una librería de viejo.\n\n<color=#7CFC00>«Ganas 1{clue}»</color>"
 EventPercheroExito.button1,Continuar
 EventPercheroFallo.text,Solo encuentras pelusa y un botón suelto.
@@ -390,17 +401,17 @@ EventMargaretElias.button1,Continuar
      ```
      Guarda quién fue en `quienN` y cambia `{c:EventMordisco}` por el apodo en todos los textos.
 - En Descent sí se eligen héroes pulsando su retrato (`minhero`/`maxhero`), porque allí no se quitan.
-- Un personaje que **se mueve**: retira su ficha y añádela en otra posición ("Mueve a Margaret al
-  espacio indicado"). Un personaje que se convierte en monstruo: `remove=TokenX` + un Spawn en su
+- Un personaje que **se mueve**: retira su ficha y añádela en otra posición ("Mueve la ficha de
+  Personaje al lugar señalado", la fórmula de la tienda). Un personaje que se convierte en monstruo: `remove=TokenX` + un Spawn en su
   posición.
 - Personajes únicos con nombre: `TokenRichardBechman`…; genéricos: `TokenWhiteWoman`,
   `TokenGreyMan`… (`buscar.py --tipo fichas --clase personaje`).
 
 ## 6. Tiradas
 
-**Superada / fallada**: dos botones con colores. Escribe la dificultad entre paréntesis, con el
-atributo en azul: "Realiza una tirada de <color=#00BFFF><b>{lore}</b></color> (2)." (= hacen falta 2
-Éxitos).
+**Éxito / Fallo**: dos botones con colores, «Éxito» y «Fallo» (los nombres de casi toda la tienda).
+Tras el separador, el atributo en azul y los éxitos que hacen falta detrás, como *La bruma maldita 2*:
+`<color=#00BFFF><b>{lore}</b></color>:2` (= hacen falta 2 Éxitos).
 
 **Acumulativa (cuota)**: un selector 0-10 y un solo botón. Los éxitos se suman entre intentos;
 al llegar a `quota` sigue por `event1` (y el contador vuelve a 0); si no, por `event2`.
@@ -414,7 +425,7 @@ event1=EventPuertaCede
 event2=EventPuertaAguanta
 ```
 ```text
-EventForzarPuerta.text,"Embestís la puerta.\n<color=#BDB76B>━━━━⊱⋆⊰━━━━</color>\nRealiza una tirada de <color=#00BFFF><b>{strength}</b></color> e indica tus éxitos.\n<color=#7D90A6>Nota: se acumulan entre intentos; la puerta cede con 3.</color>"
+EventForzarPuerta.text,"Embestís la puerta.\n<color=#BDB76B>━━━━⊱⋆⊰━━━━</color>\n<color=#00BFFF><b>{strength}</b></color>\n<color=#7D90A6>Nota: los éxitos se acumulan entre intentos; la puerta cede con 3.</color>"
 EventForzarPuerta.button1,Confirmar
 EventForzarPuerta.button2,Confirmar
 ```
@@ -681,7 +692,7 @@ event1=
 audio=AudioMonsterGeneric1
 ```
 ```text
-SpawnSotanoSectario.text,Un {type} surge de entre los engranajes. Colócalo en el lugar indicado.
+SpawnSotanoSectario.text,"Un {type} surge de entre los engranajes.\n\n<color=#FFD700>⪻Coloca un Sectario en el lugar señalado⪼</color>"
 SpawnSotanoSectario.button1,Continuar
 ```
 

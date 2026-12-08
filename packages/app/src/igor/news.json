@@ -2,6 +2,27 @@
  "_about": "Lo que Igor anuncia al abrir su ventana: una aventura nueva, una que se quiera promocionar o un aviso. Cada noticia se muestra entre «from» y «until» (incluidos); la más reciente que el jugador no haya visto va en el saludo, y todas en «¿Hay alguna novedad?». «scenario» es la clave de la tienda (como en guide/MoM.json) y puede faltar en un aviso sin aventura. «text» va por idioma de Valkyrie; sin el del jugador, se usa el inglés. Cómo añadir una: docs/guia-escenarios.md, «Igor».",
  "news": [
   {
+   "id": "2026-12-invierno-ultima-campanada",
+   "scenario": "TheLastBell",
+   "from": "2026-12-08",
+   "until": "2027-02-15",
+   "text": {
+    "Spanish": "Para estas noches de invierno le recomiendo «La última campanada»: una invitación de Nochebuena, una mansión aislada por la nieve y algo siniestro tras los adornos. Ideal si empieza o juega de vez en cuando.",
+    "English": "For these winter nights I recommend “The Last Bell”: a Christmas Eve invitation, a manor cut off by the snow and something sinister behind the decorations. Ideal for newcomers and casual players.",
+    "French": "Pour ces nuits d’hiver, je vous recommande « La dernière cloche » : une invitation pour la veille de Noël, un manoir isolé par la neige et quelque chose de sinistre derrière les décorations. Idéal pour débuter ou jouer de temps en temps.",
+    "German": "Für diese Winternächte empfehle ich Ihnen „The Last Bell“: eine Einladung zum Heiligabend, ein eingeschneites, abgelegenes Herrenhaus und etwas Unheimliches hinter dem Festschmuck. Ideal für Einsteiger und Gelegenheitsspieler.",
+    "Italian": "Per queste notti d’inverno le consiglio «L’ultima campana»: un invito per la vigilia di Natale, una villa isolata dalla neve e qualcosa di sinistro dietro le decorazioni. Ideale per chi comincia o gioca ogni tanto.",
+    "Portuguese": "Para estas noites de inverno recomendo «The Last Bell»: um convite para a véspera de Natal, uma mansão isolada pela neve e algo sinistro por trás dos enfeites. Ideal para quem está começando ou joga de vez em quando.",
+    "Polish": "Na te zimowe noce polecam panu „Ostatni dzwonek”: zaproszenie na Wigilię, odcięty przez śnieg dwór i coś złowieszczego za świątecznymi ozdobami. Idealny dla początkujących i grających od czasu do czasu.",
+    "Czech": "Na tyto zimní noci vám doporučuji „The Last Bell“: pozvání na Štědrý večer, sídlo odříznuté sněhem a něco zlověstného za vánoční výzdobou. Ideální pro začátečníky i příležitostné hráče.",
+    "Russian": "Для этих зимних ночей я рекомендую Вам «The Last Bell»: приглашение на Сочельник, отрезанный снегом особняк и нечто зловещее за праздничным убранством. Идеально для новичков и тех, кто играет время от времени.",
+    "Ukrainian": "Для цих зимових ночей я раджу Вам «The Last Bell»: запрошення на Святвечір, відрізаний снігом маєток і щось зловісне за святковими прикрасами. Ідеально для новачків і тих, хто грає час від часу.",
+    "Chinese": "在這些冬夜裡，我向您推薦「The Last Bell」：一封平安夜的邀請、一座被大雪隔絕的宅邸，以及節慶裝飾背後的不祥之物。最適合新手與偶爾遊玩的玩家。",
+    "Japanese": "冬の夜長には「The Last Bell」をおすすめいたします。クリスマス・イブの招待状、雪に閉ざされた屋敷、そして飾りつけの陰に潜む不吉な何かでございます。初めての方にも、たまに遊ばれる方にも最適かと。",
+    "Korean": "이 겨울밤에는 「The Last Bell」을 추천해 드립니다: 크리스마스이브의 초대장, 눈에 고립된 저택, 그리고 장식 뒤에 숨은 불길한 무언가가 기다립니다. 처음 하시는 분이나 가끔 즐기시는 분께 안성맞춤입니다."
+   }
+  },
+  {
    "id": "2026-10-halloween-poseida",
    "scenario": "Possessed",
    "from": "2026-10-20",

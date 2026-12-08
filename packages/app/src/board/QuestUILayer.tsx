@@ -6,6 +6,7 @@ import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { TextAlignment, type Color, type Quest, type Texture2D } from '@universalis/engine';
 import { ReadAloud } from '../ui/ReadAloud.tsx';
 import { RichText } from '../ui/RichText.tsx';
+import { tmpPlainText } from '../ui/tmpParse.ts';
 import { spokenText } from '../ui/spokenText.ts';
 import { run } from '../ui/run.ts';
 import { switchOn } from '../ui/preferences.ts';
@@ -18,6 +19,11 @@ import { board } from './registry.ts';
 
 function css(c: Color): string {
   return `rgb(${Math.round(c.r * 255)} ${Math.round(c.g * 255)} ${Math.round(c.b * 255)} / ${c.a})`;
+}
+
+/** The colour without its alpha: a TextMesh Pro text fades as a whole (board.css), its own colours too. */
+function opaque(c: Color): string {
+  return `rgb(${Math.round(c.r * 255)} ${Math.round(c.g * 255)} ${Math.round(c.b * 255)})`;
 }
 
 function useScreenSize(): ScreenSize {
@@ -133,6 +139,7 @@ function QuestUIElement({ component, screen }: { component: Quest.UI; screen: Sc
     height: rect.height,
     '--colour': css(colour),
     '--alpha': colour.a,
+    '--text-colour': opaque(colour),
     '--border': `${qUI.border ? questUIBorder(screen) : 0}px`,
     ...(text !== null ? { color: css(colour), backgroundColor: component.textBackground !== null ? css(component.textBackground) : 'transparent' } : {}),
   } as CSSProperties;
@@ -140,17 +147,23 @@ function QuestUIElement({ component, screen }: { component: Quest.UI; screen: Sc
     text !== null ? (
       <span
         className={`quest-ui-text ${qUI.richText ? 'rich' : ''}`}
-        style={{ fontSize: questUIFontSize(qUI.textSize, screen), justifyContent: ALIGN[qUI.textAlignment] ?? 'center' }}
+        style={
+          {
+            fontSize: questUIFontSize(qUI.textSize, screen),
+            '--tmp-font-size': `${questUIFontSize(qUI.textSize, screen)}px`,
+            justifyContent: ALIGN[qUI.textAlignment] ?? 'center',
+          } as CSSProperties
+        }
       >
         <span>
-          <RichText text={text} />
+          <RichText text={text} tmp={qUI.richText} />
         </span>
       </span>
     ) : component.image?.sprite ? (
       <UIPicture texture={component.image.sprite} rect={rect} />
     ) : null;
   const label = text === null ? pictureLabel(qUI.imageName) : undefined;
-  const speaker = text !== null ? <UISpeaker name={qUI.sectionName} text={text} rect={rect} alpha={colour.a} /> : null;
+  const speaker = text !== null ? <UISpeaker name={qUI.sectionName} text={qUI.richText ? tmpPlainText(text) : text} rect={rect} alpha={colour.a} /> : null;
   if (control === undefined) {
     return (
       <>
@@ -202,6 +215,7 @@ export function QuestUILayer() {
           // The border takes the element's colour (UIElementBorder.SetColor); a picture fades, its text and background change
           element.style.setProperty('--colour', colour);
           element.style.setProperty('--alpha', String(component.getColor().a));
+          element.style.setProperty('--text-colour', opaque(component.getColor()));
           if (component.uiText !== null) {
             const speaker = layer.current?.querySelector<HTMLElement>(`[data-quest-ui-speaker="${CSS.escape(element.dataset.questUi ?? '')}"]`);
             if (speaker) speaker.style.visibility = component.getColor().a > SPEAKER_ALPHA ? 'visible' : 'hidden';

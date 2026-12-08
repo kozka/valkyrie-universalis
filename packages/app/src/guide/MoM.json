@@ -8726,6 +8726,65 @@
     "comments": ""
    }
   },
+  "TheLastBell": {
+   "store": {
+    "names": {
+     "Spanish": "La última campanada",
+     "English": "The Last Bell"
+    },
+    "synopsis": {
+     "Spanish": "Una invitación de Nochebuena os lleva a una mansión aislada donde algo siniestro os aguarda.",
+     "English": "A Christmas Eve invitation leads to a secluded manor, where something sinister awaits."
+    },
+    "author": "",
+    "players": [
+     2,
+     3
+    ],
+    "authorLength": [
+     90,
+     140
+    ],
+    "realLength": 123,
+    "plays": 11,
+    "rating": 8.09,
+    "winRatio": 1.0,
+    "difficulty": 0.6,
+    "packs": [
+     "BtT",
+     "SoA"
+    ],
+    "updated": "2026-12-07T21:58:31Z",
+    "url": "https://raw.githubusercontent.com/menios8787/TheLastBell/main/",
+    "image": "thelastbell.jpg"
+   },
+   "files": {
+    "languages": [
+     "English",
+     "French",
+     "Italian",
+     "Polish",
+     "Spanish"
+    ],
+    "quests": 1,
+    "events": 241,
+    "tiles": 13,
+    "spawns": 5,
+    "puzzles": 1,
+    "words": 12117
+   },
+   "computed": [],
+   "judged": {
+    "setting": "mansion",
+    "tags": [],
+    "idealPlayers": null,
+    "notes": "Nochebuena. Elegante y sencillo de ganar; recomendado por Vidimus para principiantes y jugadores ocasionales (diciembre de 2026)."
+   },
+   "review": {
+    "reviewed": false,
+    "comments": ""
+   }
+  },
   "TheRestlessFog": {
    "store": {
     "names": {

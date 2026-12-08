@@ -73,7 +73,7 @@ Cada ficha de esa sala corresponde a algo de ese texto, y lo que el texto no men
 (salvo lo escondido a propósito, que se gana con una tirada o un dato: §8).
 
 ```text
-EventExplorarDespacho.text,"Coloca {c:TileDespacho}. Huele a tabaco frío. Sobre la mesa, cuadernos abiertos y revueltos, como si alguien buscara algo con prisa. Al fondo, junto a la ventana, una mancha oscura en la alfombra. Un archivador de roble ocupa la pared del este."
+EventExplorarDespacho.text,"Huele a tabaco frío. Sobre la mesa, cuadernos abiertos y revueltos, como si alguien buscara algo con prisa. Al fondo, junto a la ventana, una mancha oscura en la alfombra. Un archivador de roble ocupa la pared del este.\n\n<color=#FFD700>⪻Coloca el módulo {c:TileDespacho}⪼</color>"
 ```
 
 Tres fichas: los cuadernos (Búsqueda), la mancha (Vistazo) y el archivador (Búsqueda). La mesa ya

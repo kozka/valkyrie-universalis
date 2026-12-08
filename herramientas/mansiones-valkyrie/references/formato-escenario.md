@@ -163,7 +163,7 @@ subcarpetas permitidas). `quest.ini` siempre se lee aunque no esté en la lista.
 .,Spanish
 quest.name,La biblioteca de Miskatonic
 quest.description,"Una carta urgente os cita en la biblioteca.\n\n<i>Escenario de investigación.</i>"
-EventInicio.text,"La lluvia golpea los ventanales.\nColoca {c:TileVestibulo} como se indica."
+EventInicio.text,"La lluvia golpea los ventanales.\nColoca el módulo {c:TileVestibulo}."
 EventInicio.button1,Continuar
 TokenEstanteria.text,|||Alguien ha escrito "NO LEAS" en el lomo de un libro.|||
 // esto es un comentario
@@ -318,7 +318,7 @@ Consecuencias de diseño:
 
 ### 6.2 Tiradas: botones o cuota
 
-**Superada/Fallada** (lo más habitual):
+**Éxito/Fallo** (lo más habitual):
 
 ```ini
 [EventForzarCerradura]
@@ -329,9 +329,9 @@ buttoncolor1="green"
 buttoncolor2="red"
 ```
 ```text
-EventForzarCerradura.text,Intentas forzar la cerradura. Realiza una tirada de {observation} (2).
-EventForzarCerradura.button1,Superada
-EventForzarCerradura.button2,Fallada
+EventForzarCerradura.text,"Intentas forzar la cerradura.\n<color=#00BFFF><b>{observation}</b></color>:2"
+EventForzarCerradura.button1,Éxito
+EventForzarCerradura.button2,Fallo
 ```
 
 **Cuota (`quota`)**: muestra un selector numérico 0–10 y un solo botón (`button1`). Los éxitos se
@@ -478,7 +478,7 @@ event1=EventTrasAparicion
 audio=AudioMonsterGeneric4
 ```
 ```text
-SpawnSotanoSectario.text,Un {type} surge de las sombras. Colócalo en el lugar indicado.
+SpawnSotanoSectario.text,Un {type} surge de las sombras. Coloca un Sectario en el lugar señalado.
 SpawnSotanoSectario.button1,Continuar
 ```
 

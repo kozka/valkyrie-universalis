@@ -286,6 +286,8 @@
 
 :root[data-game='MoM'][data-official-fonts~='MoM'] {
   --font: 'MAD Garamond Pro', 'EB Garamond', Garamond, serif;
+  /* Its own line height (hhea: 725 + 275 + 75 of 1000), which TextMesh Pro uses (ui/tmpParse.ts) */
+  --font-line-height: 1.075;
   --font-heading: 'Old Newspaper Types', 'MAD Garamond Pro', 'EB Garamond', serif;
   --font-symbol: 'MAD Garamond Pro';
 }
@@ -295,6 +297,8 @@
    Windlass has no accented letters, which come from the text font */
 :root[data-game='D2E'][data-official-fonts~='D2E'] {
   --font: 'Gara Scenario Descent', 'EB Garamond', 'Descent Symbols', Garamond, serif;
+  /* Its own line height (hhea: 714 + 269 + 74 of 1000), which TextMesh Pro uses (ui/tmpParse.ts) */
+  --font-line-height: 1.057;
   --font-heading: 'Windlass', 'Gara Scenario Descent', 'EB Garamond', serif;
   --font-symbol: 'Descent Symbols', 'Gara Scenario Descent';
 }

@@ -45,9 +45,13 @@ Las cinco fases de `diseno-escenarios.md` §4 son el esqueleto; esto es lo que l
   la pantalla de un móvil y cansan al lector. Lo largo, en una UI de diario o carta que se lee con
   calma (`patrones.md` §14).
 - **Instrucciones de juego aparte de la narración**: primero lo que se ve; después, tras el
-  separador y cada una en su línea, lo que hay que hacer, con el color de su clase («Realiza una
-  tirada de <color=#00BFFF><b>{lore}</b></color> (2).», `<color=#7CFC00>«Ganas 1{clue}»</color>`):
+  separador y cada una en su línea, lo que hay que hacer, con el color de su clase
+  (`<color=#00BFFF><b>{lore}</b></color>:2`, `<color=#7CFC00>«Ganas 1{clue}»</color>`):
   `formato-textos.md`.
+- **Las instrucciones, con las fórmulas de siempre** (`formato-textos.md` §3): «Coloca el módulo
+  {c:TileX}», «… en el lugar señalado», «Tienes la oportunidad de moverte 1 espacio hacia la zona
+  explorada». La creatividad va en la narración; en lo que hay que hacer, la mesa agradece leer lo
+  que ya conoce.
 
 ## 3. Personajes
 
@@ -77,6 +81,8 @@ Las cinco fases de `diseno-escenarios.md` §4 son el esqueleto; esto es lo que l
 | Textos que no caben en la ventana (más de 110 palabras) | Partir en dos eventos o pasar a una UI de diario. |
 | Diálogos sin voz: todos hablan igual | Un rasgo de habla por personaje. |
 | Nombres técnicos en el texto («ve a TileSotano») | `{c:TileSotano}` o `{c:QItemDiario}`, que Valkyrie cambia por el nombre que ve el jugador. |
+| «Coloca la loseta del vestíbulo junto al aparcamiento, como se ve en la app.» | «Coloca el módulo {c:TileVestibulo}.» El nombre oficial dice qué pieza coger; dónde va ya lo enseña la app. |
+| Una fórmula propia para lo de siempre: «Quien ha explorado puede moverse gratis 1 espacio a la zona que acaba de revelar.» | La de la app oficial, que la mesa ya conoce: «Tienes la oportunidad de moverte 1 espacio hacia la zona explorada.» |
 
 Las frases gastadas que el editor de Valkyrie Universalis señala («un escalofrío recorre…», «de
 repente», «sin previo aviso», «un silencio sepulcral») están en su comprobación de textos; aquí,

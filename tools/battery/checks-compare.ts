@@ -259,6 +259,8 @@ const MESSAGES: [string, RegExp][] = [
   ['text-colour-unknown', /color '.*' desconocido: usa #RRGGBB/],
   ['explore-no-move', /fichas de Exploración no dicen al final que quien explora/],
   ['start-no-clues', /al empezar no se dice con cuántas Pistas empieza/],
+  ['tile-not-named', /no se nombran? en ningún texto/],
+  ['text-app-shown', /sobra: la app ya enseña dónde va cada cosa/],
   ['ui-over-phase-bar', /se monta encima del nombre de la fase/],
   ['ui-near-phase-bar', /roza la barra de fases/],
   ['text-symbol-d2e', /es un símbolo de Descent, no de MoM/],

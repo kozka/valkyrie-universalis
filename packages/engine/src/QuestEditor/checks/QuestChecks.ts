@@ -272,6 +272,17 @@ const CLUES_SAID = new RegExp(
 const QST_SIMPLE = /\{qst:([^{}:]+)[^{}]*\}/g;
 
 /**
+ * A phrase that sends the table to what the app shows to say where something goes, which the app already shows (the
+ * skill's formato-textos.md §3; the validator's APP_SHOWN): "como se ve en la app", "as shown in the app".
+ */
+const APP_SHOWN = new RegExp(
+  '\\b(?:tal\\s+(?:y\\s+)?)?como\\s+(?:se\\s+)?(?:ve|ves|veis|vemos|muestra|indica|aparece|sale|ense[ñn]a)n?\\s+en\\s+(?:la\\s+)?(?:app|aplicaci[óo]n|pantalla)\\b' +
+    '|\\bseg[úu]n\\s+(?:se\\s+)?(?:ve|muestra|indica)n?\\s+en\\s+(?:la\\s+)?(?:app|aplicaci[óo]n|pantalla)\\b' +
+    '|\\bas\\s+(?:shown|seen|displayed|indicated|pictured)\\s+(?:in|on)\\s+the\\s+(?:app|application|screen)\\b',
+  'i',
+);
+
+/**
  * Mansions' phase bar (NextStageButton): from the first tile on, its buttons and the phase's name take the bottom 2.5 of
  * the screen's 30 units of height, the name from 28.2. As fractions of the height, from the top:
  */
@@ -475,6 +486,7 @@ class QuestCheck {
       this.checkFigures();
       this.checkExploreMove();
       this.checkStartClues();
+      this.checkTileNames();
       this.checkUIPhaseBar();
     } else {
       this.checkShop();
@@ -1435,6 +1447,10 @@ class QuestCheck {
           else if (lookup.dict === 'ffg' && this.ffg !== null && !this.ffg.keyExists(lookup.key)) this.problems.hint('text-ffg-unknown', where, { key, name: lookup.key }, key);
         }
         if (this.mom && value.includes('{rnd:hero}') && /\.button[123]$/.test(key)) this.problems.hint('text-random-hero-button', where, { key }, key);
+        if (this.mom) {
+          const app = APP_SHOWN.exec(value);
+          if (app !== null) this.problems.hint('text-app-shown', where, { key, phrase: app[0] }, key);
+        }
         // Rich text: what a reader would see as it is, or formatted where the author did not mean it
         if (this.mom) {
           for (const p of richTagProblems(value)) {
@@ -1581,6 +1597,31 @@ class QuestCheck {
       }
     }
     if (start.size > 0 && !texts.some((t) => CLUES_SAID.test(t))) this.problems.hint('start-no-clues', '');
+  }
+
+  /**
+   * The table has to know which piece to take: nearly every scenario in the store names a tile with {c:Tile…}, which
+   * Valkyrie turns into the tile's official name in each player's language, or with its {ffg:…} key (the skill's
+   * formato-textos.md §3). A hint for the tiles an event adds that no text names, as the skill's validator reads it: any
+   * text, in any language, naming a tile of the same side.
+   */
+  private checkTileNames(): void {
+    const all = [...this.files.texts.values()].flatMap((entries) => [...entries.values()]).join('\n');
+    const named = new Set<string>();
+    for (const m of all.matchAll(/\{c:([^{}]+)\}/g)) {
+      const c = this.raw.get(m[1]!);
+      if (c !== undefined && c.type === 'Tile') named.add(c.data.get('side') ?? '');
+    }
+    const added = new Set<string>();
+    for (const c of this.raw.values()) {
+      if (c.type !== null && EVENT_TYPES.has(c.type)) for (const n of (c.data.get('add') ?? '').split(/\s+/)) if (this.raw.has(n)) added.add(n);
+    }
+    const unnamed = this.ofType('Tile').filter((n) => {
+      const side = this.raw.get(n)!.data.get('side') ?? '';
+      const key = this.game.cd.tryGet(TileSideData, side)?.name.fullKey ?? '';
+      return added.has(n) && !named.has(side) && !(key !== '' && all.includes(key));
+    });
+    if (unnamed.length > 0) this.problems.hint('tile-not-named', '', { count: unnamed.length, tiles: unnamed.slice(0, 8).join(', ') + (unnamed.length > 8 ? '…' : '') });
   }
 
   /**

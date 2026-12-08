@@ -1,14 +1,27 @@
 // The formats of a scenario's texts (src/editor/textStyles.ts), as the skill mansiones-valkyrie sets them out in
 // references/formato-textos.md: what each one writes in the editor's language, with its tags closed as the checks
-// want them, and the free move after exploring as the check of explorations looks for it. Not ported from Valkyrie.
+// want them, the move into the explored area as the check of explorations looks for it, and the sentence that places
+// an event's tiles by their official names. Not ported from Valkyrie.
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { DictionaryI18n, LocalizationRead, richTagProblems } from '@universalis/engine';
-import { TEXT_STYLES } from '../src/editor/textStyles.ts';
+import { stylesFor, TEXT_STYLES, tileStyle } from '../src/editor/textStyles.ts';
 
 const folder = path.join(import.meta.dirname, '..', 'src', 'editor', 'i18n');
 const style = (id: string) => TEXT_STYLES.find((s) => s.id === id)!;
+
+/** Runs what is given with the editor's texts in Spanish. */
+function inSpanish(run: () => void): void {
+  const dictionary = LocalizationRead.selectDictionary('edi')!;
+  const before = dictionary.currentLanguage;
+  dictionary.currentLanguage = 'Spanish';
+  try {
+    run();
+  } finally {
+    dictionary.currentLanguage = before;
+  }
+}
 
 describe('the formats of the texts', () => {
   beforeAll(() => {
@@ -20,11 +33,13 @@ describe('the formats of the texts', () => {
   });
 
   it('write the palette of the skill', () => {
-    expect(style('TEST').write()).toEqual(['Make a <color=#00BFFF><b>', '{observation}', '</b></color> test (2).']);
+    // A test as La bruma maldita 2 writes it: the skill in blue, the successes it needs after a colon
+    expect(style('TEST').write()).toEqual(['<color=#00BFFF><b>', '{observation}', '</b></color>:2']);
     expect(style('TEST').wrap()).toEqual(['<color=#00BFFF><b>', '</b></color>']);
     expect(style('GAIN').write().join('')).toBe('<color=#7CFC00>«You gain 1{clue}»</color>');
     expect(style('LOSS').write().join('')).toBe('<color=#DC143C>«⚠ You suffer 1 Horror»</color>');
     expect(style('CLUES').write().join('')).toBe('<color=#7CFC00>«Each investigator starts with 2{clue}»</color>');
+    expect(style('PLACE').write().join('')).toBe('<color=#FFD700>⪻Place a Cultist as indicated⪼</color>');
     expect(style('PLACE').wrap()).toEqual(['<color=#FFD700>⪻', '⪼</color>']);
     expect(style('NOTE').write()).toEqual(['<color=#7D90A6>Note: ', 'explain the rule here.', '</color>']);
     expect(style('WARNING').write().join('')).toBe('<color=#FF8C00>⚠ Very little time is left ⚠</color>');
@@ -38,28 +53,38 @@ describe('the formats of the texts', () => {
   });
 
   it('close every tag they open, around what is selected too', () => {
-    for (const s of TEXT_STYLES) {
+    for (const s of stylesFor(['TileHall', 'TileStudy'])) {
       expect(richTagProblems(s.write().join('')), s.id).toEqual([]);
       expect(richTagProblems(s.wrap().join('<b>chosen</b>')), s.id).toEqual([]);
     }
   });
 
-  it('say the free move as the check of explorations looks for it, in each language', () => {
+  it('say what is always said with the words of the store, in each language', () => {
     // QuestChecks.checkExploreMove, as the skill's validator
     const said = /mover(se|te|os)|entrar? en la (zona|sala|habitación)|may move|move into/i;
-    expect(style('MOVE').write().join('')).toBe('<color=#7CFC00>«The investigator who explored may move 1 space into the revealed area for free»</color>');
+    expect(style('MOVE').write().join('')).toBe('<color=#7CFC00>«You may move 1 space into the explored area»</color>');
     expect(style('MOVE').write().join('')).toMatch(said);
-    const dictionary = LocalizationRead.selectDictionary('edi')!;
-    const before = dictionary.currentLanguage;
-    dictionary.currentLanguage = 'Spanish';
-    try {
-      expect(style('MOVE').write().join('')).toBe('<color=#7CFC00>«Quien ha explorado puede moverse gratis 1 espacio a la zona que acaba de revelar»</color>');
+    inSpanish(() => {
+      expect(style('MOVE').write().join('')).toBe('<color=#7CFC00>«Tienes la oportunidad de moverte 1 espacio hacia la zona explorada»</color>');
       expect(style('MOVE').write().join('')).toMatch(said);
-      expect(style('CLUES').write().join('')).toBe('<color=#7CFC00>«Cada investigador empieza con 2{clue}»</color>');
-      expect(style('TEST').write()).toEqual(['Realiza una tirada de <color=#00BFFF><b>', '{observation}', '</b></color> (2).']);
+      expect(style('CLUES').write().join('')).toBe('<color=#7CFC00>«Cada investigador comienza con 2{clue}»</color>');
+      expect(style('PLACE').write().join('')).toBe('<color=#FFD700>⪻Coloca un Sectario en el lugar señalado⪼</color>');
+      expect(style('TEST').write()).toEqual(['<color=#00BFFF><b>', '{observation}', '</b></color>:2']);
       expect(style('NOTE').wrap()).toEqual(['<color=#7D90A6>Nota: ', '</color>']);
-    } finally {
-      dictionary.currentLanguage = before;
-    }
+    });
+  });
+
+  it("place an event's tiles by their official names, in the text of an event that adds them", () => {
+    // Valkyrie's {c:…} gives each tile's name in the player's language: the piece the table looks for
+    expect(tileStyle(['TileHall']).write()).toEqual(['<color=#FFD700>⪻Place the {c:TileHall} tile⪼</color>', '', '']);
+    expect(tileStyle(['TileHall', 'TileStudy', 'TileAttic']).write().join('')).toBe('<color=#FFD700>⪻Place the {c:TileHall}, {c:TileStudy} and {c:TileAttic} tiles⪼</color>');
+    inSpanish(() => {
+      expect(tileStyle(['TileHall']).write().join('')).toBe('<color=#FFD700>⪻Coloca el módulo {c:TileHall}⪼</color>');
+      expect(tileStyle(['TileHall', 'TileStudy']).write().join('')).toBe('<color=#FFD700>⪻Coloca los módulos {c:TileHall} y {c:TileStudy}⪼</color>');
+    });
+    // It takes the place of what is selected (a room named by the story, where it goes), and only where tiles are added
+    expect(tileStyle(['TileHall']).replaces).toBe(true);
+    expect(stylesFor([])).toBe(TEXT_STYLES);
+    expect(stylesFor(['TileHall']).map((s) => s.id)).toEqual(['TEST', 'GAIN', 'LOSS', 'MOVE', 'CLUES', 'PLACE', 'TILE', 'NOTE', 'WARNING', 'RULES', 'MYTHOS', 'DIVIDER', 'HERO', 'ACTION']);
   });
 });

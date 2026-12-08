@@ -118,8 +118,17 @@
   overflow-wrap: break-word;
 }
 
+/*
+ * TextMesh Pro (ui/tmpText.tsx): keeps the spaces an author writes, also at the start of a line (The Last Bell:
+ * "\n La nieve…"), spaces its lines by the font's own line height (theme.css), and its own colours fade with the
+ * element.
+ */
 .quest-ui-text.rich {
   overflow: visible;
+  white-space: pre-wrap;
+  line-height: var(--font-line-height, 1.15);
+  color: var(--text-colour, inherit);
+  opacity: var(--alpha, 1);
 }
 
 .quest-ui-picture {
