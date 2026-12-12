@@ -416,3 +416,15 @@ PACK_DUPLICATE,[{0}]이(가) {1}과(와) {2}에 모두 있습니다. 첫 번째�
 PACK_NAME_TAKEN,[{0}]은(는) 이미 팩 {1}에서 정의되어 있습니다. 둘 중 하나만 적용됩니다. 직접 만든 것에 고유한 이름을 쓰세요.
 PACK_MISSING_IMAGE,{0}, [{1}]: 이미지 {2}이(가) 팩 안에 없습니다(.png, .jpg, .dds… 를 붙여도). 이미지 없이 표시됩니다.
 PACK_IMAGE_ROOTED,{0}, [{1}]: 이미지 {2}이(가) 슬래시로 시작해 Valkyrie가 팩 밖에서 찾습니다. 슬래시를 지우세요.
+PUZZLE_LOCK_KEY,열쇠 블록
+PUZZLE_LOCK_RESET,초기화
+PUZZLE_PIPE_CELL,파이프 {0}
+PUZZLE_ROTATE_DIAL,다이얼 {0}: {1} / {2}
+MINIMAP_BUTTON,지도
+MINIMAP_LABEL,보드 지도
+HIGH_CONTRAST,고대비
+COLOUR_ASTROLOGY,점성술 천
+COLOUR_VELVET,진홍빛 벨벳
+COLOUR_TAROT,타로 자두
+COLOUR_MAHOGANY,오래된 마호가니
+REMEMBER_GAME,게임 선택 기억하기

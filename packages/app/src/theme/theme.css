@@ -14,6 +14,10 @@
   --tone-green: #15281f;
   --tone-red: #2a1013;
   --tone-blue: #0f1b2d;
+  --tone-astrology: #141a33;
+  --tone-velvet: #3a0f18;
+  --tone-tarot: #291636;
+  --tone-mahogany: #331c12;
   /* Surfaces: the page, and the felt under the board in a game */
   --background: var(--tone-black);
   --table: var(--tone-pure);
@@ -215,6 +219,39 @@
 :root[data-felt='blue'] {
   --table: var(--tone-blue);
   --table-grain: 1;
+}
+
+:root[data-felt='astrology'] {
+  --table: var(--tone-astrology);
+  --table-grain: 1;
+}
+
+:root[data-felt='velvet'] {
+  --table: var(--tone-velvet);
+  --table-grain: 1;
+}
+
+:root[data-felt='tarot'] {
+  --table: var(--tone-tarot);
+  --table-grain: 1;
+}
+
+:root[data-felt='mahogany'] {
+  --table: var(--tone-mahogany);
+  --table-grain: 1;
+}
+
+:root[data-high-contrast] {
+  --panel: #000000;
+  --card: #000000;
+  --line: #ffeb3b;
+  --edge: #ffeb3b;
+  --card-edge: #ffeb3b;
+  --text: #ffffff;
+  --text-bright: #ffffff;
+  --card-text: #ffffff;
+  --accent: #ffeb3b;
+  --accent-bright: #fff176;
 }
 
 /* Mansions with the official import: Valkyrie's fonts for it (MADGaramondPro, OldNewspaperTypes), loaded from the

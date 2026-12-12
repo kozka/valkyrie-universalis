@@ -18,8 +18,8 @@ export type Tone = (typeof TONES)[number];
 export const THEMES = ['universalis', 'classic', ...TONES] as const;
 export type Theme = (typeof THEMES)[number];
 
-/** The felts, the default first: pure black without grain, as Valkyrie's camera clears to black, or a colour. */
-export const FELTS = ['pure', ...TONES] as const;
+/** The felts, the default first: pure black without grain, as Valkyrie's camera clears to black, or a colour / table mat. */
+export const FELTS = ['pure', ...TONES, 'astrology', 'velvet', 'tarot', 'mahogany'] as const;
 export type Felt = (typeof FELTS)[number];
 
 /** How far the board leans, in degrees: as little as Valkyrie's camera, the default, or like a table seen from a chair. */
@@ -48,7 +48,7 @@ export type PieceSize = keyof typeof PIECE_SIZES;
  * and the camera keeping what an event shows in the middle of the screen's width, above or below its window
  * (`centreFirst`, board/focus.ts), nearer Valkyrie's camera than the free part beside a tall window.
  */
-export const SWITCHES = ['confirmPhase', 'keepZoom', 'hideCursor', 'autoRead', 'horrorReminder', 'blankTiles', 'autoTranslate', 'buttonHints', 'gameTimer', 'scenarioFaults', 'tvMode', 'clickSound', 'buttonsApart', 'epicSpawns', 'centreFirst'] as const;
+export const SWITCHES = ['confirmPhase', 'keepZoom', 'hideCursor', 'autoRead', 'horrorReminder', 'blankTiles', 'autoTranslate', 'buttonHints', 'gameTimer', 'scenarioFaults', 'tvMode', 'clickSound', 'buttonsApart', 'epicSpawns', 'centreFirst', 'highContrast', 'rememberGame'] as const;
 export type Switch = (typeof SWITCHES)[number];
 
 const SECTION = 'Universalis';
@@ -255,17 +255,29 @@ export function resetOptions(): void {
   update();
 }
 
+export function defaultGame(): string {
+  return Game.game?.config.data.get('UserConfig', 'defaultGame') ?? '';
+}
+
+export function setDefaultGame(value: string): void {
+  const game = Game.get();
+  game.config.data.add('UserConfig', 'defaultGame', value);
+  game.config.save();
+}
+
 /** Gives the page, and the browser's bars around it, the chosen theme, lays the chosen felt, leans the board, and sizes
  * the text and the pieces. */
 export function applyPreferences(): void {
   const root = document.documentElement;
   root.dataset.theme = theme();
-  root.dataset.felt = felt();
+  const questMat = Game.game?.currentQuest?.qd.quest.tableMat ?? '';
+  root.dataset.felt = questMat !== '' && questMat !== 'none' ? questMat : felt();
   // Not in Valkyrie: the television mode makes everything a fifth bigger, on top of the text size (theme.css, data-tv)
   const tv = switchOn('tvMode');
   const size = TEXT_SIZES[textSize()] * (tv ? 1.2 : 1);
   root.style.fontSize = size === 100 ? '' : `${size}%`;
   root.toggleAttribute('data-tv', tv);
+  root.toggleAttribute('data-high-contrast', switchOn('highContrast'));
   root.toggleAttribute('data-buttons-apart', switchOn('buttonsApart'));
   root.toggleAttribute('data-hide-cursor', switchOn('hideCursor'));
   root.dataset.itemSize = itemSize();

@@ -416,3 +416,15 @@ PACK_DUPLICATE,[{0}] jest w {1} i w {2}: liczy się tylko pierwszy. Nadaj każde
 PACK_NAME_TAKEN,[{0}] definiuje już pakiet {1}: liczy się tylko jeden z nich. Nadaj swojemu własną nazwę.
 PACK_MISSING_IMAGE,{0}, [{1}]: obrazu {2} nie ma w pakiecie (ani jako .png, .jpg, .dds…): będzie wyświetlany bez obrazu.
 PACK_IMAGE_ROOTED,{0}, [{1}]: obraz {2} zaczyna się od ukośnika, więc Valkyrie szuka go poza pakietem. Usuń ukośnik.
+PUZZLE_LOCK_KEY,Blok klucza
+PUZZLE_LOCK_RESET,Resetuj
+PUZZLE_PIPE_CELL,Przewód {0}
+PUZZLE_ROTATE_DIAL,Tarcza {0}: {1} / {2}
+MINIMAP_BUTTON,Mapa
+MINIMAP_LABEL,Mapa planszy
+HIGH_CONTRAST,Wysoki kontrast
+COLOUR_ASTROLOGY,Sukno astrologiczne
+COLOUR_VELVET,Karmazynowy aksamit
+COLOUR_TAROT,Śliwkowy tarot
+COLOUR_MAHOGANY,Postarzany mahoń
+REMEMBER_GAME,Zapamiętaj wybór gry

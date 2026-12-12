@@ -416,3 +416,15 @@ PACK_DUPLICATE,[{0}] 同時在 {1} 和 {2} 中：只有第一個有效。請替�
 PACK_NAME_TAKEN,[{0}] 已由內容包 {1} 定義：兩者只有一個有效。請替你的取一個自己的名稱。
 PACK_MISSING_IMAGE,{0}，[{1}]：圖片 {2} 不在內容包中（加上 .png、.jpg、.dds… 也沒有）：將不顯示圖片。
 PACK_IMAGE_ROOTED,{0}，[{1}]：圖片 {2} 以斜線開頭，所以 Valkyrie 會到內容包外尋找。請拿掉斜線。
+PUZZLE_LOCK_KEY,钥匙块
+PUZZLE_LOCK_RESET,重置
+PUZZLE_PIPE_CELL,管道 {0}
+PUZZLE_ROTATE_DIAL,转盘 {0}: {1} / {2}
+MINIMAP_BUTTON,地图
+MINIMAP_LABEL,版图地图
+HIGH_CONTRAST,高对比度
+COLOUR_ASTROLOGY,占星桌布
+COLOUR_VELVET,绯红天鹅绒
+COLOUR_TAROT,塔罗梅紫
+COLOUR_MAHOGANY,陈年桃花心木
+REMEMBER_GAME,记住我的游戏选择

@@ -26,6 +26,9 @@ import {
   type NextStageButton,
   type PuzzleCodeWindow,
   type PuzzleImageWindow,
+  type PuzzleLockWindow,
+  type PuzzlePipeWindow,
+  type PuzzleRotateWindow,
   type PuzzleSlideWindow,
   type PuzzleTowerWindow,
   type Quest,
@@ -250,6 +253,18 @@ export class ReactUI implements GameUI {
 
   puzzleTowerWindow(window: PuzzleTowerWindow): void {
     openWindow({ kind: 'puzzle-tower', tag: Game.DIALOG, window });
+  }
+
+  puzzleLockWindow(window: PuzzleLockWindow): void {
+    openWindow({ kind: 'puzzle-lock', tag: Game.DIALOG, window });
+  }
+
+  puzzlePipeWindow(window: PuzzlePipeWindow): void {
+    openWindow({ kind: 'puzzle-pipe', tag: Game.DIALOG, window });
+  }
+
+  puzzleRotateWindow(window: PuzzleRotateWindow): void {
+    openWindow({ kind: 'puzzle-rotate', tag: Game.DIALOG, window });
   }
 
   activateDialog(window: ActivateDialog): void {
