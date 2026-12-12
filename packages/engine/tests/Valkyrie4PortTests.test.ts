@@ -91,3 +91,95 @@ describe('Valkyrie 4 ported puzzles', () => {
     expect(side.getWorldSize(90)).toEqual({ x: 3.5, y: 7 });
   });
 });
+
+import { DictionaryI18n, Game, LocalizationRead, QuestData, PuzzleLockWindow, PuzzlePipeWindow, PuzzleRotateWindow } from '../src/index.ts';
+
+describe('Valkyrie 4 puzzle windows and quest tableMat', () => {
+  it('QuestData.Quest parses tablemat= from INI', () => {
+    const prevGame = Game.game;
+    const prevQst = LocalizationRead.dicts.get('qst');
+    Game.game = {
+      currentLang: 'English',
+      gameType: { typeName: () => 'MoM', maxHeroes: () => 4, defaultHeroes: () => 4 },
+      questsList: { quest_list_mode: 0 },
+    } as unknown as Game;
+    LocalizationRead.dicts.set('qst', new DictionaryI18n(['.,English']));
+    try {
+      const q = new QuestData.Quest(
+        'test',
+        new Map([
+          ['format', '21'],
+          ['type', 'MoM'],
+          ['tablemat', 'velvet'],
+        ]),
+      );
+      expect(q.tableMat).toBe('velvet');
+    } finally {
+      Game.game = prevGame;
+      if (prevQst) LocalizationRead.dicts.set('qst', prevQst);
+      else LocalizationRead.dicts.delete('qst');
+    }
+  });
+
+  it('PuzzleLockWindow, PuzzlePipeWindow, and PuzzleRotateWindow manage state and finish/close', () => {
+    let closedCalled = false;
+    let endedCalled = false;
+    let uiCalls = 0;
+    const puzzleMap = new Map();
+    const fakeUi = {
+      puzzleLockWindow: () => uiCalls++,
+      puzzlePipeWindow: () => uiCalls++,
+      puzzleRotateWindow: () => uiCalls++,
+      destroyTag: () => {},
+      findTag: () => false,
+    };
+    const fakeQuest = {
+      puzzle: puzzleMap,
+      eManager: {
+        currentEvent: {} as unknown,
+        triggerEvent: () => {
+          closedCalled = true;
+        },
+        endEvent: () => {
+          endedCalled = true;
+        },
+      },
+    };
+    const prevGame = Game.game;
+    Game.game = { currentQuest: fakeQuest, ui: fakeUi } as unknown as Game;
+    try {
+      const makeEvent = (cls: string, name: string) =>
+        ({
+          qEvent: { sectionName: name, puzzleClass: cls, puzzleLevel: 1, puzzleAltLevel: 4 },
+          getButtons: () => [{ getLabel: () => ({ translate: () => 'Done' }) }],
+        }) as unknown as ConstructorParameters<typeof PuzzleLockWindow>[0];
+
+      const lockWin = new PuzzleLockWindow(makeEvent('lock', 'PuzLock'));
+      expect(uiCalls).toBe(1);
+      lockWin.moveBlock(1, -1);
+      lockWin.reset();
+      lockWin.close();
+      expect(closedCalled).toBe(true);
+      expect(puzzleMap.has('PuzLock')).toBe(true);
+      lockWin.finished();
+      expect(endedCalled).toBe(true);
+      expect(puzzleMap.has('PuzLock')).toBe(false);
+
+      const pipeWin = new PuzzlePipeWindow(makeEvent('pipe', 'PuzPipe'));
+      pipeWin.rotate(0, 0);
+      pipeWin.close();
+      expect(puzzleMap.has('PuzPipe')).toBe(true);
+      pipeWin.finished();
+      expect(puzzleMap.has('PuzPipe')).toBe(false);
+
+      const rotWin = new PuzzleRotateWindow(makeEvent('rotate', 'PuzRot'));
+      rotWin.rotateDial(0);
+      rotWin.close();
+      expect(puzzleMap.has('PuzRot')).toBe(true);
+      rotWin.finished();
+      expect(puzzleMap.has('PuzRot')).toBe(false);
+    } finally {
+      Game.game = prevGame;
+    }
+  });
+});
