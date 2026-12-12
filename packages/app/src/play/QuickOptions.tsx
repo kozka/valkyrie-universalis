@@ -1,7 +1,6 @@
 // Not in Valkyrie: the options a player may want to change in the middle of a game, opened from the game's menu
 // (GameMenuWindow): the sizes, the sound, the advanced switches that play changes, and the voice. The rest stays in
 // Options, on the main menu.
-import { useSyncExternalStore } from 'react';
 import { CommonStringKeys } from '@universalis/engine';
 import { ItemSizeChoice, MonsterPlaceChoice, OnOff, PieceSizeChoice, TextSizeChoice, Volumes } from '../screens/OptionsScreen.tsx';
 import { toggleFullscreen, useFullscreen } from '../ui/fullscreen.ts';
@@ -10,24 +9,14 @@ import { useUI } from '../ui/store.ts';
 import { uni, val } from '../ui/text.ts';
 import { VoiceOptions } from '../ui/VoiceOptions.tsx';
 
-let open = false;
-const listeners = new Set<() => void>();
-
 export function openQuickOptions(on = true): void {
-  open = on;
-  for (const listener of listeners) listener();
+  useUI.setState({ quickOptionsOpen: on });
 }
 
 export function QuickOptions() {
   useUI((s) => s.revision);
   const full = useFullscreen();
-  const shown = useSyncExternalStore(
-    (listener) => {
-      listeners.add(listener);
-      return () => listeners.delete(listener);
-    },
-    () => open,
-  );
+  const shown = useUI((s) => s.quickOptionsOpen);
   if (!shown) return null;
   return (
     <div className="window-layer quick-options-layer">

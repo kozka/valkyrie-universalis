@@ -132,6 +132,10 @@ export interface UIState {
   appUpdate: boolean;
   /** The browser offers to install the app (host/pwa.ts). */
   canInstall: boolean;
+  /** In-game quick options dialog (play/QuickOptions.tsx). */
+  quickOptionsOpen: boolean;
+  /** Players' notes dialog (play/NotesWindow.tsx). */
+  notesOpen: boolean;
 }
 
 export const useUI = create<UIState>(() => ({
@@ -152,13 +156,19 @@ export const useUI = create<UIState>(() => ({
   scenarioReport: null,
   appUpdate: false,
   canInstall: false,
+  quickOptionsOpen: false,
+  notesOpen: false,
 }));
 
 /** Changes the store and counts a change, so the views read the engine again. A notice belongs to its screen. */
 export function update(change: Partial<UIState> = {}): void {
   useUI.setState((state) => {
     const leaving = change.screen !== undefined && change.screen.name !== state.screen.name;
-    return { ...(leaving ? { notice: null, scenarioReport: null } : {}), ...change, revision: state.revision + 1 };
+    return {
+      ...(leaving ? { notice: null, scenarioReport: null, quickOptionsOpen: false, notesOpen: false } : {}),
+      ...change,
+      revision: state.revision + 1,
+    };
   });
 }
 

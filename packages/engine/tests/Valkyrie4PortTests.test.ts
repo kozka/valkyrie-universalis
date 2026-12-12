@@ -90,20 +90,27 @@ describe('Valkyrie 4 ported puzzles', () => {
     expect(side.getWorldSize(0)).toEqual({ x: 7, y: 3.5 });
     expect(side.getWorldSize(90)).toEqual({ x: 3.5, y: 7 });
   });
+  it('TileSideData defaults pxPerSquare to 0 when Game.game is null', () => {
+    const prevGame = Game.game;
+    Game.game = null;
+    try {
+      const noPps = new TileSideData('TileSideNoPps', new Map(), '/tmp');
+      expect(noPps.pxPerSquare).toBe(0);
+
+      const relPps = new TileSideData('TileSideRelPps', new Map([['pps', '*2']]), '/tmp');
+      expect(relPps.pxPerSquare).toBe(0);
+    } finally {
+      Game.game = prevGame;
+    }
+  });
 });
 
-import { DictionaryI18n, Game, LocalizationRead, QuestData, PuzzleLockWindow, PuzzlePipeWindow, PuzzleRotateWindow } from '../src/index.ts';
+import { Game, QuestData, PuzzleLockWindow, PuzzlePipeWindow, PuzzleRotateWindow } from '../src/index.ts';
 
 describe('Valkyrie 4 puzzle windows and quest tableMat', () => {
   it('QuestData.Quest parses tablemat= from INI', () => {
     const prevGame = Game.game;
-    const prevQst = LocalizationRead.dicts.get('qst');
-    Game.game = {
-      currentLang: 'English',
-      gameType: { typeName: () => 'MoM', maxHeroes: () => 4, defaultHeroes: () => 4 },
-      questsList: { quest_list_mode: 0 },
-    } as unknown as Game;
-    LocalizationRead.dicts.set('qst', new DictionaryI18n(['.,English']));
+    Game.game = null;
     try {
       const q = new QuestData.Quest(
         'test',
@@ -113,11 +120,10 @@ describe('Valkyrie 4 puzzle windows and quest tableMat', () => {
           ['tablemat', 'velvet'],
         ]),
       );
+      expect(q.valid).toBe(true);
       expect(q.tableMat).toBe('velvet');
     } finally {
       Game.game = prevGame;
-      if (prevQst) LocalizationRead.dicts.set('qst', prevQst);
-      else LocalizationRead.dicts.delete('qst');
     }
   });
 
