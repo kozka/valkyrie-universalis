@@ -227,6 +227,13 @@ VOICE_DEEPGRAM_NO_KEY,Deepgram을 사용하려면 키를 입력하세요(console
 VOICE_DEEPGRAM_FAILED,Deepgram이 읽지 못했습니다: {0}. 대신 브라우저 음성이 읽었습니다.
 VOICE_DEEPGRAM_FAMILY,음성 종류
 VOICE_DEEPGRAM_OTHER,다른 음성(playground에서의 이름)
+VOICE_ELEVENLABS,ElevenLabs
+VOICE_ELEVENLABS_KEY,ElevenLabs API 키
+VOICE_ELEVENLABS_NO_VOICES,이 키로는 ElevenLabs에서 음성을 받지 못했습니다.
+VOICE_ELEVENLABS_NOTE,텍스트는 읽기 위해 ElevenLabs로 전송됩니다. 키는 이 브라우저에만 남고 백업에는 저장되지 않습니다. 무료 요금제는 개인 용도로만 쓸 수 있습니다.
+VOICE_ELEVENLABS_NO_KEY,ElevenLabs를 사용하려면 키를 입력하세요(elevenlabs.io, Developers → API keys). 그동안은 브라우저 음성이 읽습니다.
+VOICE_ELEVENLABS_FAILED,ElevenLabs가 읽지 못했습니다: {0}. 대신 브라우저 음성이 읽었습니다.
+VOICE_ELEVENLABS_OTHER,다른 음성(ElevenLabs에서의 ID)
 HORROR_REMINDER,괴물이 활성화된 뒤 공포 판정을 알림
 HORROR_REMINDER_TEXT,공포 단계: 각 조사자는 범위 안에서 공포 수치가 가장 높은 괴물을 상대로 공포 판정을 합니다.
 BLANK_TILES,타일이 없으면 멈추지 않고 빈 타일을 놓기

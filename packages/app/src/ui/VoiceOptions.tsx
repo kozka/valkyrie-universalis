@@ -1,6 +1,6 @@
 // Not in Valkyrie: who reads the events aloud (ui/speech.ts), in Options and in the game's own options: the browser's
-// voices, with the one to use; Gemini's (ui/geminiSpeech.ts) or Speechify's (ui/speechifySpeech.ts), with the player's
-// key, the model, the voice and how long it takes; or nobody, and then the cards have no speaker.
+// voices, with the one to use; Gemini's (ui/geminiSpeech.ts), Speechify's (ui/speechifySpeech.ts), Deepgram's
+// (ui/deepgramSpeech.ts) or ElevenLabs' (ui/elevenlabsSpeech.ts), with the player's key, the model, the voice and how long it takes; or nobody, and then the cards have no speaker.
 import { useEffect, useState } from 'react';
 import { Game } from '@universalis/engine';
 import { languageCode } from './languages.ts';
@@ -33,6 +33,18 @@ import {
   setDeepgramVoice,
   typedVoice,
 } from './deepgramSpeech.ts';
+import {
+  ELEVENLABS_MODELS,
+  type ElevenLabsVoice,
+  elevenlabsKey,
+  elevenlabsModel,
+  elevenlabsReady,
+  elevenlabsVoice,
+  elevenlabsVoices,
+  setElevenlabsKey,
+  setElevenlabsModel,
+  setElevenlabsVoice,
+} from './elevenlabsSpeech.ts';
 import { useVoiceTiming } from './pcmPlayer.ts';
 import {
   SPEECHIFY_MODELS,
@@ -62,7 +74,7 @@ export function VoiceOptions() {
           <select id="voice" value={engine} onChange={(e) => setVoiceEngine(e.target.value as (typeof VOICE_ENGINES)[number])}>
             {VOICE_ENGINES.map((value) => (
               <option key={value} value={value}>
-                {uni(value === 'browser' ? 'VOICE_BROWSER' : value === 'gemini' ? 'VOICE_GEMINI' : value === 'speechify' ? 'VOICE_SPEECHIFY' : value === 'deepgram' ? 'VOICE_DEEPGRAM' : 'VOICE_OFF')}
+                {uni(value === 'browser' ? 'VOICE_BROWSER' : value === 'gemini' ? 'VOICE_GEMINI' : value === 'speechify' ? 'VOICE_SPEECHIFY' : value === 'deepgram' ? 'VOICE_DEEPGRAM' : value === 'elevenlabs' ? 'VOICE_ELEVENLABS' : 'VOICE_OFF')}
               </option>
             ))}
           </select>
@@ -70,8 +82,8 @@ export function VoiceOptions() {
       </div>
       {engine !== 'off' && (
         <>
-          {engine === 'browser' ? <BrowserVoice code={code} /> : engine === 'gemini' ? <GeminiSettings /> : engine === 'speechify' ? <SpeechifySettings code={code} /> : <DeepgramSettings code={code} />}
-          {(engine === 'gemini' ? geminiReady() : engine === 'speechify' ? speechifyReady() : engine === 'deepgram' ? deepgramReady() : canSpeak()) && (
+          {engine === 'browser' ? <BrowserVoice code={code} /> : engine === 'gemini' ? <GeminiSettings /> : engine === 'speechify' ? <SpeechifySettings code={code} /> : engine === 'deepgram' ? <DeepgramSettings code={code} /> : <ElevenLabsSettings code={code} />}
+          {(engine === 'gemini' ? geminiReady() : engine === 'speechify' ? speechifyReady() : engine === 'deepgram' ? deepgramReady() : engine === 'elevenlabs' ? elevenlabsReady() : canSpeak()) && (
             <div className="choices">
               <button type="button" className="button" onClick={() => (reading ? stopSpeaking('voice-test') : speak('voice-test', uni('VOICE_SAMPLE')))}>
                 {uni(reading ? 'STOP_READING' : 'VOICE_TRY')}
@@ -166,7 +178,7 @@ function GeminiSettings() {
 function Timing({ engine }: { engine: string }) {
   const timing = useVoiceTiming();
   if (timing === null || timing.engine !== engine) return null;
-  const failed = engine === 'gemini' ? 'VOICE_GEMINI_FAILED' : engine === 'speechify' ? 'VOICE_SPEECHIFY_FAILED' : 'VOICE_DEEPGRAM_FAILED';
+  const failed = engine === 'gemini' ? 'VOICE_GEMINI_FAILED' : engine === 'speechify' ? 'VOICE_SPEECHIFY_FAILED' : engine === 'elevenlabs' ? 'VOICE_ELEVENLABS_FAILED' : 'VOICE_DEEPGRAM_FAILED';
   return 'error' in timing ? (
     <p className="voice-note problem" role="alert">
       {uni(failed, timing.error)} ({timing.model})
@@ -335,6 +347,101 @@ function DeepgramSettings({ code }: { code: string }) {
       </label>
       <p className="option-note">{uni(keyText.trim() !== '' ? 'VOICE_DEEPGRAM_NOTE' : 'VOICE_DEEPGRAM_NO_KEY')}</p>
       <Timing engine="deepgram" />
+    </div>
+  );
+}
+
+/** ElevenLabs' settings: the key, the model and the voice, loaded with the key (those that speak the game's language
+ * first), and any other typed by its id (one from ElevenLabs' voice library). */
+function ElevenLabsSettings({ code }: { code: string }) {
+  const [keyText, setKeyText] = useState(elevenlabsKey);
+  const [voices, setVoices] = useState<ElevenLabsVoice[] | 'loading' | { error: string }>('loading');
+  const model = elevenlabsModel();
+  const models = [...new Set([...ELEVENLABS_MODELS, model])];
+  const voice = elevenlabsVoice();
+  const hasKey = keyText.trim() !== '';
+  useEffect(() => {
+    if (!hasKey) return;
+    let live = true;
+    setVoices('loading');
+    const timer = setTimeout(() => {
+      elevenlabsVoices(code).then(
+        (list) => live && setVoices(list),
+        (e: unknown) => live && setVoices({ error: e instanceof Error ? e.message : String(e) }),
+      );
+    }, 400);
+    return () => {
+      live = false;
+      clearTimeout(timer);
+    };
+  }, [code, keyText, hasKey]);
+  const options = Array.isArray(voices)
+    ? voices.map((v) => ({ id: v.id, label: `${v.name}${v.gender !== '' || v.accent !== '' ? ` (${[v.gender === 'female' ? '♀' : v.gender === 'male' ? '♂' : v.gender, v.accent].filter((x) => x !== '').join(', ')})` : ''}` }))
+    : [];
+  if (voice !== '' && !options.some((o) => o.id === voice)) options.push({ id: voice, label: voice });
+  return (
+    <div className="translate-settings">
+      <label className="translate-field">
+        <span>{uni('VOICE_ELEVENLABS_KEY')}</span>
+        <input
+          type="password"
+          autoComplete="off"
+          spellCheck={false}
+          value={keyText}
+          onChange={(e) => {
+            setKeyText(e.currentTarget.value);
+            setElevenlabsKey(e.currentTarget.value);
+          }}
+        />
+      </label>
+      <label className="translate-field">
+        <span>{uni('VOICE_GEMINI_MODEL')}</span>
+        <select value={model} onChange={(e) => setElevenlabsModel(e.currentTarget.value)}>
+          {models.map((m) => (
+            <option key={m} value={m}>
+              {m}
+            </option>
+          ))}
+        </select>
+      </label>
+      {hasKey && options.length > 0 && (
+        <label className="translate-field">
+          <span>{uni('VOICE_WHICH')}</span>
+          <select value={voice} onChange={(e) => setElevenlabsVoice(e.currentTarget.value)}>
+            <option value="">{uni('VOICE_BEST')}</option>
+            {options.map((o) => (
+              <option key={o.id} value={o.id}>
+                {o.label}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
+      {hasKey && voices === 'loading' && <p className="voice-note">{uni('VOICE_SPEECHIFY_LOADING')}</p>}
+      {hasKey && Array.isArray(voices) && voices.length === 0 && <p className="voice-note problem">{uni('VOICE_ELEVENLABS_NO_VOICES')}</p>}
+      {hasKey && !Array.isArray(voices) && voices !== 'loading' && (
+        <p className="voice-note problem" role="alert">
+          {uni('VOICE_ELEVENLABS_FAILED', voices.error)}
+        </p>
+      )}
+      {hasKey && (
+        <label className="translate-field">
+          <span>{uni('VOICE_ELEVENLABS_OTHER')}</span>
+          <input
+            type="text"
+            spellCheck={false}
+            placeholder="JBFqnCBsd6RMkjVDRZzb"
+            onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()}
+            onBlur={(e) => {
+              const id = e.currentTarget.value.trim();
+              if (id !== '') setElevenlabsVoice(id);
+              e.currentTarget.value = '';
+            }}
+          />
+        </label>
+      )}
+      <p className="option-note">{uni(hasKey ? 'VOICE_ELEVENLABS_NOTE' : 'VOICE_ELEVENLABS_NO_KEY')}</p>
+      <Timing engine="elevenlabs" />
     </div>
   );
 }

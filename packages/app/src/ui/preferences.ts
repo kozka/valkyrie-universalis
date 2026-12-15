@@ -91,8 +91,9 @@ export function pieceSize(): PieceSize {
 }
 
 /** Not in Valkyrie: who reads the events aloud (ui/speech.ts): the browser's voices, Gemini's (ui/geminiSpeech.ts),
- * Speechify's (ui/speechifySpeech.ts) or Deepgram's (ui/deepgramSpeech.ts), with the player's key, or nobody (no speaker on the cards). */
-export const VOICE_ENGINES = ['browser', 'gemini', 'speechify', 'deepgram', 'off'] as const;
+ * Speechify's (ui/speechifySpeech.ts), Deepgram's (ui/deepgramSpeech.ts) or ElevenLabs' (ui/elevenlabsSpeech.ts), with the player's
+ * key, or nobody (no speaker on the cards). */
+export const VOICE_ENGINES = ['browser', 'gemini', 'speechify', 'deepgram', 'elevenlabs', 'off'] as const;
 export type VoiceEngine = (typeof VOICE_ENGINES)[number];
 
 export function voiceEngine(): VoiceEngine {

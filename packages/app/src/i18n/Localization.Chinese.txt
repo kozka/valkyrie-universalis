@@ -227,6 +227,13 @@ VOICE_DEEPGRAM_NO_KEY,輸入金鑰以使用 Deepgram（console.deepgram.com）�
 VOICE_DEEPGRAM_FAILED,Deepgram 無法朗讀：{0}。已改由瀏覽器的聲音朗讀。
 VOICE_DEEPGRAM_FAMILY,聲音類型
 VOICE_DEEPGRAM_OTHER,其他聲音（在 playground 中的名稱）
+VOICE_ELEVENLABS,ElevenLabs
+VOICE_ELEVENLABS_KEY,ElevenLabs API 金鑰
+VOICE_ELEVENLABS_NO_VOICES,ElevenLabs 未針對此金鑰提供任何聲音。
+VOICE_ELEVENLABS_NOTE,文字會傳送到 ElevenLabs 進行朗讀。金鑰只保存在此瀏覽器中，不會放入備份。免費方案僅限個人使用。
+VOICE_ELEVENLABS_NO_KEY,輸入金鑰以使用 ElevenLabs（elevenlabs.io，Developers → API keys）。在此之前由瀏覽器的聲音朗讀。
+VOICE_ELEVENLABS_FAILED,ElevenLabs 無法朗讀：{0}。已改由瀏覽器的聲音朗讀。
+VOICE_ELEVENLABS_OTHER,其他聲音（在 ElevenLabs 中的 ID）
 HORROR_REMINDER,怪物行動後提醒恐懼檢定
 HORROR_REMINDER_TEXT,恐懼步驟：每位調查員對範圍內恐懼值最高的怪物進行一次恐懼檢定。
 BLANK_TILES,缺少板塊時放置空白板塊，而不是停止

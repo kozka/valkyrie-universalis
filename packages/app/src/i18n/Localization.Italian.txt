@@ -227,6 +227,13 @@ VOICE_DEEPGRAM_NO_KEY,Inserisci una chiave per usare Deepgram (console.deepgram.
 VOICE_DEEPGRAM_FAILED,Deepgram non è riuscito a leggerlo: {0}. L'ha letto la voce del browser.
 VOICE_DEEPGRAM_FAMILY,Tipo di voce
 VOICE_DEEPGRAM_OTHER,Altra voce (il suo nome nel playground)
+VOICE_ELEVENLABS,ElevenLabs
+VOICE_ELEVENLABS_KEY,Chiave API di ElevenLabs
+VOICE_ELEVENLABS_NO_VOICES,ElevenLabs non ha dato voci per questa chiave.
+VOICE_ELEVENLABS_NOTE,I testi vengono inviati a ElevenLabs per essere letti. La chiave resta in questo browser e non viene salvata nei backup. Il piano gratuito è solo per uso personale.
+VOICE_ELEVENLABS_NO_KEY,Inserisci una chiave per usare ElevenLabs (elevenlabs.io, Developers → API keys). Nel frattempo legge la voce del browser.
+VOICE_ELEVENLABS_FAILED,ElevenLabs non è riuscito a leggerlo: {0}. L'ha letto la voce del browser.
+VOICE_ELEVENLABS_OTHER,Altra voce (il suo ID in ElevenLabs)
 HORROR_REMINDER,Ricordare le prove di orrore dopo l'attivazione dei mostri
 HORROR_REMINDER_TEXT,Passo dell'orrore: ogni investigatore effettua una prova di orrore contro il mostro entro gittata con il valore di orrore più alto.
 BLANK_TILES,Mettere una tessera vuota se ne manca una, invece di fermarsi

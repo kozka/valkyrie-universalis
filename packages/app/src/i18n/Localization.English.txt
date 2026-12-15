@@ -226,6 +226,13 @@ VOICE_DEEPGRAM_NO_KEY,Enter a key to use Deepgram (console.deepgram.com). Until 
 VOICE_DEEPGRAM_FAILED,Deepgram could not read it: {0}. The browser's voice read it instead.
 VOICE_DEEPGRAM_FAMILY,Kind of voice
 VOICE_DEEPGRAM_OTHER,Other voice (its name in the playground)
+VOICE_ELEVENLABS,ElevenLabs
+VOICE_ELEVENLABS_KEY,ElevenLabs API key
+VOICE_ELEVENLABS_NO_VOICES,ElevenLabs gave no voices for this key.
+VOICE_ELEVENLABS_NOTE,The texts are sent to ElevenLabs to be read. The key stays in this browser and is not saved in backups. The free plan is for personal use only.
+VOICE_ELEVENLABS_NO_KEY,Enter a key to use ElevenLabs (elevenlabs.io, Developers → API keys). Until then, the browser's voice reads.
+VOICE_ELEVENLABS_FAILED,ElevenLabs could not read it: {0}. The browser's voice read it instead.
+VOICE_ELEVENLABS_OTHER,Other voice (its ID in ElevenLabs)
 HORROR_REMINDER,Remind of the horror checks after the monsters act
 HORROR_REMINDER_TEXT,Horror step: each investigator makes a horror check against the monster within range with the highest horror rating.
 BLANK_TILES,Draw a blank tile when one is missing, instead of stopping

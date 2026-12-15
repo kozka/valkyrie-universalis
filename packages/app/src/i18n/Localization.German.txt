@@ -227,6 +227,13 @@ VOICE_DEEPGRAM_NO_KEY,Gib einen Schlüssel ein, um Deepgram zu nutzen (console.d
 VOICE_DEEPGRAM_FAILED,Deepgram konnte es nicht vorlesen: {0}. Stattdessen hat die Stimme des Browsers gelesen.
 VOICE_DEEPGRAM_FAMILY,Art der Stimme
 VOICE_DEEPGRAM_OTHER,Andere Stimme (ihr Name im Playground)
+VOICE_ELEVENLABS,ElevenLabs
+VOICE_ELEVENLABS_KEY,ElevenLabs-API-Schlüssel
+VOICE_ELEVENLABS_NO_VOICES,ElevenLabs hat für diesen Schlüssel keine Stimmen geliefert.
+VOICE_ELEVENLABS_NOTE,Die Texte werden zum Vorlesen an ElevenLabs gesendet. Der Schlüssel bleibt in diesem Browser und wird nicht in Sicherungen gespeichert. Der kostenlose Tarif ist nur für den privaten Gebrauch.
+VOICE_ELEVENLABS_NO_KEY,Gib einen Schlüssel ein, um ElevenLabs zu nutzen (elevenlabs.io, Developers → API keys). Bis dahin liest die Stimme des Browsers.
+VOICE_ELEVENLABS_FAILED,ElevenLabs konnte es nicht vorlesen: {0}. Stattdessen hat die Stimme des Browsers es gelesen.
+VOICE_ELEVENLABS_OTHER,Andere Stimme (ihre ID bei ElevenLabs)
 HORROR_REMINDER,Nach der Aktivierung der Monster an die Horrorproben erinnern
 HORROR_REMINDER_TEXT,Horrorschritt: Jeder Ermittler legt eine Horrorprobe gegen das Monster in Reichweite mit dem höchsten Horrorwert ab.
 BLANK_TILES,Fehlt ein Spielplanteil, ein leeres zeigen statt anzuhalten
