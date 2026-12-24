@@ -423,3 +423,11 @@ PACK_DUPLICATE,[{0}] está em {1} e em {2}: só conta o primeiro. Dê a cada um 
 PACK_NAME_TAKEN,[{0}] já é definido pelo pacote {1}: só conta um dos dois. Dê ao seu um nome próprio.
 PACK_MISSING_IMAGE,{0}, [{1}]: a imagem {2} não está no pacote (nem com .png, .jpg, .dds…): aparecerá sem imagem.
 PACK_IMAGE_ROOTED,{0}, [{1}]: a imagem {2} começa por uma barra, por isso o Valkyrie procura-a fora do pacote. Retire a barra.
+MINIMAP_BUTTON,Mapa
+MINIMAP_LABEL,Mapa do tabuleiro
+HIGH_CONTRAST,Alto contraste
+COLOUR_ASTROLOGY,Pano astrológico
+COLOUR_VELVET,Veludo carmesim
+COLOUR_TAROT,Ameixa tarot
+COLOUR_MAHOGANY,Mogno envelhecido
+REMEMBER_GAME,Lembrar minha escolha de jogo

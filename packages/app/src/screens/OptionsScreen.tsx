@@ -184,6 +184,7 @@ export function OptionsScreen() {
           <TextSizeChoice />
           {/* Not in Valkyrie: bigger, bolder and darker for a television across the room (7 November 2026) */}
           <OnOff id="tv-mode" title={uni('TV_MODE')} on={switchOn('tvMode')} choose={(on) => setSwitch('tvMode', on)} />
+          <OnOff id="high-contrast" title={uni('HIGH_CONTRAST')} on={switchOn('highContrast')} choose={(on) => setSwitch('highContrast', on)} />
 
           <Volumes menus />
         </div>

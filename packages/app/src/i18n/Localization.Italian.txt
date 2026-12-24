@@ -423,3 +423,11 @@ PACK_DUPLICATE,[{0}] è in {1} e in {2}: vale solo il primo. Dai a ognuno il suo
 PACK_NAME_TAKEN,[{0}] è già definito dal pack {1}: vale solo uno dei due. Dai al tuo un nome proprio.
 PACK_MISSING_IMAGE,{0}, [{1}]: l'immagine {2} non è nel pack (né con .png, .jpg, .dds…): apparirà senza immagine.
 PACK_IMAGE_ROOTED,{0}, [{1}]: l'immagine {2} inizia con una barra, quindi Valkyrie la cerca fuori dal pack. Togli la barra.
+MINIMAP_BUTTON,Mappa
+MINIMAP_LABEL,Mappa del tabellone
+HIGH_CONTRAST,Alto contrasto
+COLOUR_ASTROLOGY,Telo astrologico
+COLOUR_VELVET,Velluto cremisi
+COLOUR_TAROT,Prugna tarocchi
+COLOUR_MAHOGANY,Mogano invecchiato
+REMEMBER_GAME,Ricorda la scelta del gioco

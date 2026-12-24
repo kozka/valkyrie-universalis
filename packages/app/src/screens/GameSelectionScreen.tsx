@@ -34,13 +34,14 @@ import { GameArt } from './gameArt.ts';
 import { ImportManager } from './ImportManager.ts';
 import { Backdrop } from '../themes/Backdrop.tsx';
 import { FeedbackButton } from '../ui/Feedback.tsx';
+import { defaultGame, setDefaultGame, setSwitch, switchOn } from '../ui/preferences.ts';
 import { run } from '../ui/run.ts';
 import { show, update, useUI } from '../ui/store.ts';
 import { uni, val } from '../ui/text.ts';
 import './GameSelectionScreen.css';
 
 // Valkyrie: GameSelectionScreen.cs GameSelectionScreen.Draw
-export function drawGameSelection(): void {
+export function drawGameSelection(allowAutoLaunch = false): void {
   // This will destroy all
   Destroyer.destroy();
 
@@ -50,12 +51,25 @@ export function drawGameSelection(): void {
 
   ImportManager.inspect();
 
+  if (allowAutoLaunch && switchOn('rememberGame')) {
+    const def = defaultGame();
+    if (def === ValkyrieConstants.typeMom && !ImportManager.needImport(ValkyrieConstants.typeMom)) {
+      mom();
+      return;
+    }
+    if (def === ValkyrieConstants.typeDescent && !ImportManager.needImport(ValkyrieConstants.typeDescent)) {
+      d2e();
+      return;
+    }
+  }
+
   show({ name: 'game-selection' });
 }
 
 // Valkyrie: GameSelectionScreen.cs GameSelectionScreen.D2E
 export function d2e(asDoom = false): void {
   ValkyrieDebug.log('INFO: Start game as D2E');
+  setDefaultGame(ValkyrieConstants.typeDescent);
 
   const game = Game.get();
 
@@ -93,6 +107,7 @@ export function d2e(asDoom = false): void {
 // Valkyrie: GameSelectionScreen.cs GameSelectionScreen.MoM
 export function mom(): void {
   ValkyrieDebug.log('INFO: Start game as MoM');
+  setDefaultGame(ValkyrieConstants.typeMom);
 
   const game = Game.get();
   game.gameType = new MoMGameType();
@@ -240,6 +255,10 @@ export function GameSelectionScreen() {
 
       {/* Not in Valkyrie: installing the app (host/pwa.ts), and the players' bugs and ideas (ui/Feedback.tsx) */}
       <div className="start-actions">
+        <label className="remember-game">
+          <input type="checkbox" checked={switchOn('rememberGame')} onChange={(e) => setSwitch('rememberGame', e.target.checked)} />
+          <span>{uni('REMEMBER_GAME')}</span>
+        </label>
         {canInstall && (
           <button type="button" className="button install-app" onClick={() => void install()}>
             {uni('INSTALL_APP')}

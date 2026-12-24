@@ -7,7 +7,7 @@
 // view, and the turn of the selected piece, which Ctrl or Alt with the wheel also turns. Not ported from Valkyrie, whose
 // editor places a piece with a Position button and a click.
 import { useEffect, useRef, useState } from 'react';
-import { EditorComponentDoor, EditorComponentTile, EditorComponentToken, Game, Mathf, QUEST_SELECTION, QuestData, Vector3, type GameObject } from '@universalis/engine';
+import { EditorComponentDoor, EditorComponentTile, EditorComponentToken, Game, Mathf, QUEST_SELECTION, QuestData, TileSideData, Vector3, type GameObject } from '@universalis/engine';
 import { getBoardTilt, setBoardTilt } from '../board/Board.ts';
 import '../board/board.css';
 import { probe } from '../board/BoardView.tsx';
@@ -169,8 +169,77 @@ export function EditorMap() {
     let drag: Drag | null = null;
     let press: { x: number; y: number; pointer: number } | null = null;
 
-    const snapped = (component: QuestData.QuestComponent, x: number, y: number, free: boolean) => {
+    const snapEdgeWallOrDoor = (token: QuestData.Token, x: number, y: number): { x: number; y: number; rotation?: number } | null => {
+      if (!token.tokenName.startsWith('TokenWall') && !token.tokenName.startsWith('TokenDoor')) return null;
+      const game = Game.get();
+      const quest = game.currentQuest;
+      if (quest === null) return null;
+      const isOutside = token.tokenName.toLowerCase().includes('outside');
+      let bestDist = 2.25;
+      let best: { x: number; y: number; rotation: number } | null = null;
+      for (const qc of quest.qd.components.values()) {
+        if (!(qc instanceof QuestData.Tile) || !qc.locationSpecified) continue;
+        const side = game.cd.tryGet(TileSideData, qc.tileSideName);
+        if (side === undefined) continue;
+        const s = side as TileSideData & { getWorldSize?: (r: number) => { x: number; y: number } };
+        const sz =
+          typeof s.getWorldSize === 'function'
+            ? s.getWorldSize(qc.rotation)
+            : (() => {
+                const w = 7;
+                const h = side.aspect > 0 ? 7 / side.aspect : 7;
+                return Math.abs(Math.round(qc.rotation / 90)) % 2 === 1 ? { x: h, y: w } : { x: w, y: h };
+              })();
+        const rot = ((qc.rotation % 360) + 360) % 360;
+        let xMin = qc.location.x;
+        let yMax = qc.location.y;
+        if (rot === 90) yMax = qc.location.y + sz.y;
+        else if (rot === 180) {
+          xMin = qc.location.x - sz.x;
+          yMax = qc.location.y + sz.y;
+        } else if (rot === 270) {
+          xMin = qc.location.x - sz.x;
+        }
+        const xMax = xMin + sz.x;
+        const yMin = yMax - sz.y;
+        const cols = Math.max(1, Math.round(sz.x / 3.5));
+        const rows = Math.max(1, Math.round(sz.y / 3.5));
+        for (let i = 0; i < cols; i++) {
+          const mx = xMin + (i + 0.5) * 3.5;
+          const dTop = Math.hypot(x - mx, y - yMax);
+          if (dTop < bestDist) {
+            bestDist = dTop;
+            best = { x: Math.fround(mx), y: Math.fround(yMax), rotation: isOutside ? 0 : 180 };
+          }
+          const dBot = Math.hypot(x - mx, y - yMin);
+          if (dBot < bestDist) {
+            bestDist = dBot;
+            best = { x: Math.fround(mx), y: Math.fround(yMin), rotation: isOutside ? 180 : 0 };
+          }
+        }
+        for (let j = 0; j < rows; j++) {
+          const my = yMax - (j + 0.5) * 3.5;
+          const dLeft = Math.hypot(x - xMin, y - my);
+          if (dLeft < bestDist) {
+            bestDist = dLeft;
+            best = { x: Math.fround(xMin), y: Math.fround(my), rotation: isOutside ? 90 : 270 };
+          }
+          const dRight = Math.hypot(x - xMax, y - my);
+          if (dRight < bestDist) {
+            bestDist = dRight;
+            best = { x: Math.fround(xMax), y: Math.fround(my), rotation: isOutside ? 270 : 90 };
+          }
+        }
+      }
+      return best;
+    };
+
+    const snapped = (component: QuestData.QuestComponent, x: number, y: number, free: boolean): { x: number; y: number; rotation?: number } => {
       if (free) return { x: Math.fround(x), y: Math.fround(y) };
+      if (component instanceof QuestData.Token) {
+        const edgeSnap = snapEdgeWallOrDoor(component, x, y);
+        if (edgeSnap !== null) return edgeSnap;
+      }
       const game = Game.get();
       const round = component instanceof QuestData.Tile ? game.gameType.tileRound() : game.gameType.selectionRound();
       return { x: Math.fround(round * Mathf.round(x / round)), y: Math.fround(round * Mathf.round(y / round)) };
@@ -239,13 +308,16 @@ export function EditorMap() {
       if (held !== null && held.moved) {
         const to = snapped(held.component, held.location.x + point.x - held.start.x, held.location.y + point.y - held.start.y, free(e));
         run(() => {
-          if (to.x === held.location.x && to.y === held.location.y) {
+          if (to.x === held.location.x && to.y === held.location.y && (to.rotation === undefined || !(held.component instanceof QuestData.Token) || held.component.rotation === to.rotation)) {
             redrawOnBoard(held.name);
             return;
           }
           change(edi('EDITOR_MOVE_STEP', held.name), () => {
             held.component.location.x = to.x;
             held.component.location.y = to.y;
+            if (to.rotation !== undefined && held.component instanceof QuestData.Token) {
+              held.component.rotation = to.rotation;
+            }
             redrawOnBoard(held.name);
           });
         });
