@@ -480,6 +480,7 @@ class QuestCheck {
     this.checkVariableNames();
     this.checkTexts();
     this.checkTileSides();
+    this.checkDanglingDoorways();
     if (this.mom) {
       this.checkItemDraws();
       this.checkMythos();
@@ -1232,7 +1233,7 @@ class QuestCheck {
   private checkPuzzle(c: RawComponent): void {
     const cls = c.data.get('class') ?? 'slide';
     // Quest.Puzzle: another class opens nothing
-    if (!['slide', 'image', 'code', 'tower'].includes(cls)) this.problems.add(this.mom ? 'breaks' : 'wrong', 'puzzle-class', c.name, { value: cls }, 'class');
+    if (!['slide', 'image', 'code', 'tower', 'lock', 'pipe', 'rotate'].includes(cls)) this.problems.add(this.mom ? 'breaks' : 'wrong', 'puzzle-class', c.name, { value: cls }, 'class');
     const levelText = c.data.get('puzzlelevel') ?? '4';
     const altText = c.data.get('puzzlealtlevel') ?? '3';
     const level = /^\d+$/.test(levelText.trim()) ? Number(levelText) : null;
@@ -1676,6 +1677,118 @@ class QuestCheck {
       // One piece of cardboard: both faces can only be used if they are never on the board at once
       if (reverse !== '' && sides.has(reverse) && side < reverse) this.problems.hint('tile-both-sides', '', { side, reverse });
       if (tiles.length > 1) this.problems.hint('tile-side-twice', '', { side, tiles: tiles.join(' ') });
+    }
+  }
+
+  /** Ported from Valkyrie 4 (QuestValidator.CheckDanglingDoorways): doorway edges with no adjacent tile or sealing token. */
+  private checkDanglingDoorways(): void {
+    const tiles: { name: string; x: number; y: number; rotation: number; side: TileSideData }[] = [];
+    const sealPoints: { x: number; y: number }[] = [];
+
+    for (const c of this.raw.values()) {
+      if (c.type === 'Tile') {
+        const x = Number(c.data.get('xposition'));
+        const y = Number(c.data.get('yposition'));
+        if (!Number.isFinite(x) || !Number.isFinite(y)) continue;
+        let sideName = c.data.get('side') ?? '';
+        if (sideName === '') continue;
+        const side = this.game.cd.tryGet(TileSideData, sideName) ?? (this.mom ? undefined : this.game.cd.tryGet(TileSideData, 'TileSide' + sideName));
+        if (side === undefined) continue;
+        const rotation = Number(c.data.get('rotation') ?? '0') || 0;
+        tiles.push({ name: c.name, x, y, rotation, side });
+      } else if (c.type === 'Token') {
+        const x = Number(c.data.get('xposition'));
+        const y = Number(c.data.get('yposition'));
+        if (!Number.isFinite(x) || !Number.isFinite(y)) continue;
+        const tname = (c.data.get('type') ?? '').toLowerCase();
+        if (tname.startsWith('tokenwall') || tname.startsWith('tokendoor') || tname.startsWith('tokenexplore') || tname.startsWith('tokensight') || tname.startsWith('tokensecret')) {
+          sealPoints.push({ x, y });
+        }
+      }
+    }
+    if (tiles.length === 0) return;
+
+    const rotatedBounds = (t: (typeof tiles)[number]) => {
+      const sz = t.side.getWorldSize(0);
+      const rad = (t.rotation * Math.PI) / 180;
+      const cos = Math.cos(rad);
+      const sin = Math.sin(rad);
+      const corners = [
+        { x: t.x, y: t.y },
+        { x: t.x + sz.x * cos, y: t.y + sz.x * sin },
+        { x: t.x - -sz.y * sin, y: t.y + -sz.y * cos },
+        { x: t.x + sz.x * cos - -sz.y * sin, y: t.y + sz.x * sin + -sz.y * cos },
+      ];
+      return {
+        xMin: Math.min(...corners.map((p) => p.x)),
+        xMax: Math.max(...corners.map((p) => p.x)),
+        yMin: Math.min(...corners.map((p) => p.y)),
+        yMax: Math.max(...corners.map((p) => p.y)),
+      };
+    };
+
+    for (const tile of tiles) {
+      if (tile.side.doors.length === 0) continue;
+      const unrot = tile.side.getWorldSize(0);
+      const rad = (tile.rotation * Math.PI) / 180;
+      const cos = Math.cos(rad);
+      const sin = Math.sin(rad);
+
+      for (const entry of tile.side.doors) {
+        const parts = entry.split(':');
+        const edge = parts[0]!.trim().toUpperCase();
+        const offset = parts.length > 1 && Number.isFinite(Number(parts[1])) ? Number(parts[1]) : 1.75;
+        let lx = 0;
+        let ly = 0;
+        let nx = 0;
+        let ny = 0;
+        if (edge === 'N') {
+          lx = offset;
+          ly = 0;
+          nx = 0;
+          ny = 1;
+        } else if (edge === 'S') {
+          lx = offset;
+          ly = -unrot.y;
+          nx = 0;
+          ny = -1;
+        } else if (edge === 'W') {
+          lx = 0;
+          ly = -offset;
+          nx = -1;
+          ny = 0;
+        } else if (edge === 'E') {
+          lx = unrot.x;
+          ly = -offset;
+          nx = 1;
+          ny = 0;
+        } else {
+          continue;
+        }
+
+        const doorX = tile.x + lx * cos - ly * sin;
+        const doorY = tile.y + lx * sin + ly * cos;
+        const normX = nx * cos - ny * sin;
+        const normY = nx * sin + ny * cos;
+        const probeX = doorX + normX * 0.5;
+        const probeY = doorY + normY * 0.5;
+
+        let connected = false;
+        for (const other of tiles) {
+          if (other === tile) continue;
+          const rb = rotatedBounds(other);
+          if (probeX >= rb.xMin - 0.25 && probeX <= rb.xMax + 0.25 && probeY >= rb.yMin - 0.25 && probeY <= rb.yMax + 0.25) {
+            connected = true;
+            break;
+          }
+        }
+        if (connected) continue;
+
+        const sealed = sealPoints.some((sp) => Math.hypot(sp.x - doorX, sp.y - doorY) <= 1.25);
+        if (!sealed) {
+          this.problems.hint('dangling-doorway', tile.name, { entry, x: Math.round(doorX * 100) / 100, y: Math.round(doorY * 100) / 100 });
+        }
+      }
     }
   }
 

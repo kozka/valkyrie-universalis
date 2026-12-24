@@ -1018,4 +1018,19 @@ describe('ContentTypesTests', () => {
   it('TileSideData_TypeField_IsTileSide', () => {
     expect(TileSideData.type).toBe('TileSide');
   });
+
+  it('TileSideData parses doors and gridSize', () => {
+    const side = new TileSideData(
+      'TileSideTest',
+      new Map([
+        ['pps', '100'],
+        ['doors', 'N E:1.75'],
+        ['size', '7 3.5'],
+      ]),
+      TestPath,
+    );
+    expect(side.doors).toEqual(['N', 'E:1.75']);
+    expect(side.getWorldSize(0)).toEqual({ x: 7, y: 3.5 });
+    expect(side.getWorldSize(90)).toEqual({ x: 3.5, y: 7 });
+  });
 });

@@ -4,7 +4,7 @@
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import { Application, Directory, File, ValkyrieDebug } from '@universalis/engine';
+import { Application, Directory, File, TileSideData, ValkyrieDebug } from '@universalis/engine';
 import { checkPackage } from '../packages/engine/src/QuestEditor/checks/PackageChecks.ts';
 import { checkQuest, lookups, readQuestForChecks, richTagProblems } from '../packages/engine/src/QuestEditor/checks/QuestChecks.ts';
 import { QuestGraph } from '../packages/engine/src/QuestEditor/checks/QuestGraph.ts';
@@ -462,5 +462,33 @@ describe('QuestChecksTests (Descent)', () => {
     const found = (start: string) => problems(write({ 'events.ini': events(start) }, ['EventStart.text,Go', 'EventStart.button1,On'], [], 'D2E'));
     expect(found('event1=Second/quest.ini')).toContainEqual({ level: 'breaks', code: 'var-one-char', where: '', params: { variable: 'x' } });
     expect(found('event1=')).toContainEqual({ level: 'hint', code: 'var-one-char', where: '', params: { variable: 'x' } });
+  });
+
+  it('DanglingDoorways_FlagsUnconnectedUnsealedDoorAndClearsWhenSealed', () => {
+    const side = env.game.cd.tryGet(TileSideData, 'TileSide1A')!;
+    const prevDoors = [...side.doors];
+    const prevSize = { ...side.gridSize };
+    side.doors = ['E:1.75'];
+    side.gridSize = { x: 7, y: 7 };
+    try {
+      const unsealed = problems(write({ 'tiles.ini': ['[TileHall]', 'side=TileSide1A', 'xposition=0', 'yposition=7', 'rotation=0', ''], 'events.ini': GOOD_EVENTS }, [], [], 'D2E'));
+      expect(unsealed.some((p) => p.code === 'dangling-doorway' && p.where === 'TileHall')).toBe(true);
+
+      const sealed = problems(
+        write(
+          {
+            'tiles.ini': ['[TileHall]', 'side=TileSide1A', 'xposition=0', 'yposition=7', 'rotation=0', '', '[TokenSeal]', 'type=TokenWall', 'xposition=7', 'yposition=5.25', ''],
+            'events.ini': GOOD_EVENTS,
+          },
+          [],
+          [],
+          'D2E',
+        ),
+      );
+      expect(sealed.some((p) => p.code === 'dangling-doorway')).toBe(false);
+    } finally {
+      side.doors = prevDoors;
+      side.gridSize = prevSize;
+    }
   });
 });
