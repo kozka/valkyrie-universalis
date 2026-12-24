@@ -1,9 +1,20 @@
 // The player's own translation of a scenario (host/customTranslation.ts): what its check finds, and how it goes into the
 // scenario's extracted copy. Not ported from Valkyrie.
 import { strToU8, zipSync } from 'fflate';
-import { describe, expect, it } from 'vitest';
-import { File, Path } from '@universalis/engine';
-import { applyTranslation, checkTranslation, localizationKeys, scenarioTextsFromFolder, scenarioTextsFromPackage } from '../src/host/customTranslation.ts';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { File, Game, Path, VirtualFileSystem, setFileSystem, type QuestData } from '@universalis/engine';
+import { MoMGameType } from '@universalis/module-mom';
+import {
+  addPlayersTranslation,
+  applyTranslation,
+  checkTranslation,
+  localizationKeys,
+  removeTranslation,
+  savedTranslations,
+  saveTranslation,
+  scenarioTextsFromFolder,
+  scenarioTextsFromPackage,
+} from '../src/host/customTranslation.ts';
 
 const QUEST = '[Quest]\nformat=21\ntype=MoM\ndefaultlanguage=English\n\n[QuestText]\nLocalization.English.txt\nLocalization.Spanish.txt\n';
 const ENGLISH = '.,English\nquest.name,The House\nEventStart.text,"A long text,\nover two lines"\nEventEnd.text,The end\n';
@@ -81,5 +92,143 @@ describe('a translation of a scenario', () => {
     applyTranslation(folder, zip({ 'Localization.French.txt': '.,French\nquest.name,La maison\n' }), 'French');
     expect(File.readAllText(Path.combine(folder, 'quest.ini'))).toContain('[QuestText]\nLocalization.French.txt\nLocalization.English.txt');
     expect(scenarioTextsFromFolder(folder).languages).toEqual(['French', 'English', 'Spanish']);
+  });
+});
+
+describe('customTranslation', () => {
+  let prevGame: Game | null;
+  let scenarioData: ReturnType<typeof scenarioTextsFromPackage>;
+
+  beforeEach(() => {
+    setFileSystem(new VirtualFileSystem());
+    prevGame = Game.game;
+    Game.game = { currentLang: 'English', gameType: new MoMGameType(), questsList: {} } as unknown as Game;
+    scenarioData = scenarioTextsFromPackage(
+      zip({
+        'quest.ini': '[Quest]\nformat=21\ntype=MoM\ndefaultlanguage=English\n[QuestText]\nLocalization.English.txt\n',
+        'Localization.English.txt': '.,English\nquest.name,House\n',
+      }),
+    );
+  });
+
+  afterEach(() => {
+    Game.game = prevGame;
+  });
+
+  it('savedTranslations returns empty list when no translations exist', () => {
+    expect(savedTranslations('MyScenario')).toEqual([]);
+  });
+
+  it('saveTranslation returns false on initial save and true on overwrite', () => {
+    const trZip = zip({ 'Localization.Spanish.txt': '.,Spanish\nquest.name,Casa\n' });
+    const check = checkTranslation(trZip, scenarioData, 'Spanish');
+    const first = saveTranslation('MyScenario', trZip, 'es.zip', check);
+    const second = saveTranslation('MyScenario', trZip, 'es.zip', check);
+    expect({ first, second }).toEqual({ first: false, second: true });
+  });
+
+  it('savedTranslations ignores corrupt JSON and mismatched-language manifests', () => {
+    const trZip = zip({ 'Localization.Spanish.txt': '.,Spanish\nquest.name,Casa\n' });
+    saveTranslation('MyScenario', trZip, 'es.zip', checkTranslation(trZip, scenarioData, 'Spanish'));
+    File.writeAllText('/AppData/Valkyrie/MoM/Translations/myscenario/French.json', '{bad json');
+    File.writeAllText('/AppData/Valkyrie/MoM/Translations/myscenario/Italian.json', JSON.stringify({ language: 'Italian' }));
+    expect(savedTranslations('MyScenario')).toHaveLength(1);
+  });
+
+  it('addPlayersTranslation clears existing matching-language localization files to header only', () => {
+    const trZip = zip({ 'Localization.Spanish.txt': '.,Spanish\nquest.name,Casa\n' });
+    saveTranslation('MyScenario', trZip, 'es.zip', checkTranslation(trZip, scenarioData, 'Spanish'));
+    const questPath = '/Work/MyScenario';
+    File.writeAllText(`${questPath}/quest.ini`, '[Quest]\nformat=21\n[QuestText]\nLocalization.English.txt\nLocalization.Spanish.txt\nLocalization.Spanish2.txt\n');
+    File.writeAllText(`${questPath}/Localization.English.txt`, '.,English\nquest.name,House\n');
+    File.writeAllText(`${questPath}/Localization.Spanish.txt`, '.,Spanish\nquest.name,Casa1\n');
+    File.writeAllText(`${questPath}/Localization.Spanish2.txt`, '.,Spanish\nquest.name,Casa2\n');
+    addPlayersTranslation({ identifier: 'MyScenario', path: questPath } as unknown as QuestData.Quest, 'Spanish');
+    expect(File.readAllText(`${questPath}/Localization.Spanish2.txt`)).toBe('.,Spanish\n');
+  });
+
+  it('addPlayersTranslation handles missing quest.ini without throwing', () => {
+    expect(() =>
+      addPlayersTranslation({ identifier: 'MyScenario', path: '/MissingQuest' } as unknown as QuestData.Quest, 'Spanish'),
+    ).not.toThrow();
+  });
+
+  it('saveTranslation handles sound media replacement', () => {
+    const trSound = zip({ 'Localization.Spanish.txt': '.,Spanish\nquest.name,Casa\n', 'audio/door.ogg': 's' });
+    const scenWithSound = scenarioTextsFromPackage(
+      zip({
+        'quest.ini': '[Quest]\nformat=21\ntype=MoM\ndefaultlanguage=English\n[QuestText]\nLocalization.English.txt\n',
+        'Localization.English.txt': '.,English\nquest.name,House\n',
+        'audio/door.ogg': 's',
+      }),
+    );
+    const checkSound = checkTranslation(trSound, scenWithSound, 'Spanish');
+    expect(saveTranslation('MyScenarioSound', trSound, 'sound.zip', checkSound)).toBe(false);
+  });
+
+  it('applyTranslation adds [QuestText] when absent and avoids overwriting existing localization file', () => {
+    const noQt = '/Work/NoQuestText';
+    File.writeAllText(`${noQt}/quest.ini`, '[Quest]\nformat=21\n');
+    File.writeAllText(`${noQt}/Localization.French.txt`, '.,French\nold,old\n');
+    applyTranslation(noQt, zip({ 'Localization.French.txt': '.,French\na,b\n', 'misc/readme.txt': 'hi' }), 'French');
+    expect({
+      hasQuestText: File.readAllText(`${noQt}/quest.ini`).includes('[QuestText]'),
+      numberedExists: File.exists(`${noQt}/Localization.French.2.txt`),
+    }).toEqual({ hasQuestText: true, numberedExists: true });
+  });
+
+  it('checkTranslation classifies non-localization, non-audio, non-image files as other media', () => {
+    const checkOther = checkTranslation(
+      zip({ 'Localization.French.txt': '.,French\nquest.name,X\n', 'misc/readme.txt': 'hi' }),
+      scenarioData,
+      'French',
+    );
+    expect(checkOther.media).toContainEqual(expect.objectContaining({ kind: 'other' }));
+  });
+
+  it('scenarioTextsFromPackage throws on invalid zip bytes', () => {
+    expect(() => scenarioTextsFromPackage(strToU8('bad'))).toThrow();
+  });
+
+  it.each([
+    ['missing quest.ini', { 'other.txt': 'x' }],
+    ['missing [QuestText] file', { 'quest.ini': '[Quest]\nformat=21\ndefaultlanguage=English\n[QuestText]\nMissing.txt\n' }],
+  ])('scenarioTextsFromPackage returns empty keys when %s', (_label, files) => {
+    expect(scenarioTextsFromPackage(zip(files)).keys.size).toBe(0);
+  });
+
+  it('scenarioTextsFromPackage parses quoted multiline CSV values', () => {
+    const quoted = scenarioTextsFromPackage(
+      zip({
+        'quest.ini': '[Quest]\nformat=21\ndefaultlanguage=English\n[QuestText]\nLocalization.English.txt\n',
+        'Localization.English.txt': '.,English\r\nquest.name,"A ""quoted""\r\nvalue"\r\n',
+      }),
+    );
+    expect(quoted.keys.has('quest.name')).toBe(true);
+  });
+
+  it('checkTranslation reports TRANSLATION_UNKNOWN_LANGUAGE for unknown language', () => {
+    const res = checkTranslation(zip({ 'Localization.Klingon.txt': '.,Klingon\na,b\n' }), scenarioData, 'English');
+    expect(res.errors).toContainEqual(expect.objectContaining({ key: 'TRANSLATION_UNKNOWN_LANGUAGE' }));
+  });
+
+  it('checkTranslation reports TRANSLATION_NOTHING_TRANSLATED when no keys match', () => {
+    const res = checkTranslation(zip({ 'Localization.French.txt': '.,Spanish\nother,x\n' }), scenarioData, 'Spanish');
+    expect(res.warnings).toContainEqual(expect.objectContaining({ key: 'TRANSLATION_NOTHING_TRANSLATED' }));
+  });
+
+  it('applyTranslation ignores non-zip input and zips without localization files', () => {
+    const questPath = '/Work/SkipApply';
+    File.writeAllText(`${questPath}/quest.ini`, '[Quest]\nformat=21\n');
+    applyTranslation(questPath, strToU8('not a zip'), 'Spanish');
+    applyTranslation(questPath, zip({ 'img/a.png': 'x' }), 'Spanish');
+    expect(File.readAllText(`${questPath}/quest.ini`)).toBe('[Quest]\nformat=21\n');
+  });
+
+  it('removeTranslation deletes a previously saved translation', () => {
+    const trZip = zip({ 'Localization.Spanish.txt': '.,Spanish\nquest.name,Casa\n' });
+    saveTranslation('MyScenario', trZip, 'es.zip', checkTranslation(trZip, scenarioData, 'Spanish'));
+    removeTranslation('MyScenario', 'Spanish');
+    expect(savedTranslations('MyScenario')).toEqual([]);
   });
 });

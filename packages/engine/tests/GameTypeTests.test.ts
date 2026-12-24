@@ -74,4 +74,41 @@ describe('GameTypeTests', () => {
   it('NoGameType_DisplayHeroes_ReturnsTrue', () => {
     expect(new NoGameType().displayHeroes()).toBe(true);
   });
+
+  it('NoGameType returns all expected defaults', () => {
+    const gt = new NoGameType();
+    expect({
+      dataDirectory: gt.dataDirectory(),
+      baseContentPackId: gt.baseContentPackId(),
+      heroNameKey: gt.heroName().key,
+      heroesNameKey: gt.heroesName().key,
+      questNameKey: gt.questName().key,
+      maxHeroes: gt.maxHeroes(),
+      defaultHeroes: gt.defaultHeroes(),
+      displayHeroes: gt.displayHeroes(),
+      tilePixelPerSquare: gt.tilePixelPerSquare(),
+      typeName: gt.typeName(),
+      tileOnGrid: gt.tileOnGrid(),
+      displayMorale: gt.displayMorale(),
+      selectionRound: gt.selectionRound(),
+      tileRound: gt.tileRound(),
+      monstersGrouped: gt.monstersGrouped(),
+    }).toEqual({
+      dataDirectory: ContentData.contentPath(),
+      baseContentPackId: '',
+      heroNameKey: 'D2E_HERO_NAME',
+      heroesNameKey: 'D2E_HEROES_NAME',
+      questNameKey: 'D2E_QUEST_NAME',
+      maxHeroes: 0,
+      defaultHeroes: 0,
+      displayHeroes: true,
+      tilePixelPerSquare: 1,
+      typeName: '',
+      tileOnGrid: true,
+      displayMorale: false,
+      selectionRound: 1,
+      tileRound: 1,
+      monstersGrouped: true,
+    });
+  });
 });

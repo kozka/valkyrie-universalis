@@ -17,7 +17,7 @@
   "scripts": {
     "test": "vitest run",
     "test:watch": "vitest",
-    "typecheck": "tsc -p packages/engine && tsc -p packages/module-mom && tsc -p packages/module-d2e && tsc -p packages/app && tsc -p .",
+    "typecheck": "tsc -p packages/engine && tsc -p packages/module-mom && tsc -p packages/module-d2e && tsc -p packages/app && tsc -p packages/app/tsconfig.tests.json && tsc -p .",
     "sync-data": "node tools/sync-valkyrie-data.mjs",
     "battery": "node tools/battery/battery.ts",
     "roundtrip": "node tools/battery/roundtrip.ts",

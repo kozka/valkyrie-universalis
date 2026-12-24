@@ -3,6 +3,7 @@
 import { describe, expect, it } from 'vitest';
 import { CameraController, Vector3 } from '@universalis/engine';
 import {
+  VALKYRIE_TILT,
   boardToScreen,
   boardToScreenMatrix,
   drag,
@@ -12,7 +13,9 @@ import {
   limit,
   moveTowards,
   panKeys,
+  pinchZoom,
   pixelsPerUnit,
+  positionShowing,
   screenToBoard,
   viewCentre,
   wheelAxis,
@@ -273,5 +276,165 @@ describe('the board kept in reach', () => {
     keepBoardInReach(far, pond, view);
     expect(far.position.x).toBeGreaterThan(close.position.x);
     expect(close.position.x).toBeGreaterThan(pond.right);
+  });
+});
+
+describe('board/camera', () => {
+  const tiltView = { width: 800, height: 600, tilt: VALKYRIE_TILT };
+
+  it('positionShowing centres the view at the requested board coordinates', () => {
+    const centre = viewCentre(positionShowing({ x: 4, y: 6 }, -10));
+    expect([centre.x, centre.y]).toEqual([expect.closeTo(4, 3), expect.closeTo(6, 3)]);
+  });
+
+  it.each([
+    [5, -1],
+    [-100, -25],
+  ])('positionShowing clamps z=%i to %i', (z, expectedZ) => {
+    expect(positionShowing({ x: 0, y: 0 }, z).z).toBe(expectedZ);
+  });
+
+  it('pinchZoom scales pinch delta', () => {
+    expect(pinchZoom(40)).toBeCloseTo(2);
+  });
+
+  it.each([
+    [120, 0, -0.12],
+    [3, 1, -0.1],
+    [1, 2, -0.1],
+  ])('wheelAxis normalizes delta=%i with mode=%i', (delta, mode, expected) => {
+    expect(wheelAxis(delta, mode)).toBeCloseTo(expected);
+  });
+
+  it('wheelZoom converts wheel delta to zoom factor', () => {
+    expect(wheelZoom(0.1)).toBeCloseTo(1.5);
+  });
+
+  it('pixelsPerUnit returns positive scale at z=-10', () => {
+    expect(pixelsPerUnit(-10, tiltView)).toBeGreaterThan(0);
+  });
+
+  it('eye places camera behind the board plane', () => {
+    const pos = positionShowing({ x: 4, y: 6 }, -10);
+    expect(eye(pos, tiltView).z).toBeLessThan(0);
+  });
+
+  it('boardToScreen and screenToBoard round-trip board coordinates', () => {
+    const pos = positionShowing({ x: 4, y: 6 }, -10);
+    const scr = boardToScreen({ x: 4, y: 6 }, pos, tiltView);
+    const back = screenToBoard(scr.x, scr.y, pos, tiltView);
+    expect([back.x, back.y]).toEqual([expect.closeTo(4, 3), expect.closeTo(6, 3)]);
+  });
+
+  it('boardToScreenMatrix returns a 4x4 matrix', () => {
+    const pos = positionShowing({ x: 4, y: 6 }, -10);
+    expect(boardToScreenMatrix(pos, tiltView)).toHaveLength(16);
+  });
+
+  const makeCamera = (x: number, y: number, z: number): CameraController => {
+    const cc = new CameraController();
+    cc.position = new Vector3(x, y, z);
+    return cc;
+  };
+
+  it.each([
+    [20, -1],
+    [-50, -25],
+  ])('zoom clamps z delta=%i to %i', (delta, expectedZ) => {
+    const cc = makeCamera(0, 0, -10);
+    zoom(cc, delta);
+    expect(cc.position.z).toBe(expectedZ);
+  });
+
+  it('panKeys moves camera when directional keys are held', () => {
+    const cc = makeCamera(0, 0, -10);
+    CameraController.panDisable = false;
+    panKeys(cc, new Set(), 0.02);
+    panKeys(cc, new Set(['up', 'right']), 0.02);
+    expect([cc.position.x > 0, cc.position.y > 0]).toEqual([true, true]);
+  });
+
+  it('panKeys cancels opposing directions', () => {
+    const cc = makeCamera(0, 0, -10);
+    CameraController.panDisable = false;
+    panKeys(cc, new Set(['up', 'down', 'left', 'right']), 0.02);
+    expect([cc.position.x, cc.position.y]).toEqual([0, 0]);
+  });
+
+  it('drag pans camera opposite to pointer delta', () => {
+    const cc = makeCamera(0, 0, -10);
+    drag(cc, { x: 1, y: 2 }, { x: 0, y: 1 });
+    expect([cc.position.x, cc.position.y]).toEqual([1, 1]);
+  });
+
+  it.each([
+    [-10, -5],
+    [10, 5],
+  ])('limit clamps x=%i to %i when min/max limits are enabled', (x, expected) => {
+    const cc = makeCamera(0, 0, -10);
+    cc.position = new Vector3(x, x, -10);
+    cc.minLimit = true;
+    cc.maxLimit = true;
+    cc.minPanX = -5;
+    cc.minPanY = -5;
+    cc.maxPanX = 5;
+    cc.maxPanY = 5;
+    limit(cc);
+    expect(cc.position.x).toBe(expected);
+  });
+
+  it('followTarget leaves position unchanged when targetSet is false', () => {
+    const cc = makeCamera(0, 0, -10);
+    cc.position = new Vector3(0, 0, -10);
+    cc.targetSet = false;
+    followTarget(cc, 0.02);
+    expect(cc.position.x).toBe(0);
+  });
+
+  it('followTarget preserves current z when keepZ is true', () => {
+    const cc = makeCamera(0, 0, -10);
+    cc.position = new Vector3(0, 0, -10);
+    cc.camTarget = new Vector3(10, 10, -15);
+    cc.targetSet = true;
+    followTarget(cc, 0.02, true);
+    expect(cc.camTarget.z).toBe(-10);
+  });
+
+  it('followTarget clears targetSet once camera reaches target', () => {
+    const cc = makeCamera(10, 10, -10);
+    cc.position = new Vector3(10, 10, -10);
+    cc.camTarget = new Vector3(10, 10, -10);
+    cc.targetSet = true;
+    followTarget(cc, 0.02);
+    expect(cc.targetSet).toBe(false);
+  });
+
+  it.each([
+    [0, 1, 0],
+    [10, 2, 2],
+  ])('moveTowards from 0 to %i with maxDelta=%i yields %i', (targetX, maxDelta, expected) => {
+    expect(moveTowards(new Vector3(0, 0, 0), new Vector3(targetX, 0, 0), maxDelta).x).toBeCloseTo(expected);
+  });
+
+  it('keepBoardInReach ignores null bounds and zero-width views', () => {
+    const cc = makeCamera(100, 100, -10);
+    cc.position = new Vector3(100, 100, -10);
+    cc.targetSet = false;
+    keepBoardInReach(cc, null, tiltView);
+    keepBoardInReach(cc, { left: 0, right: 2, bottom: 0, top: 2 }, { width: 0, height: 600 });
+    expect(cc.position.x).toBe(100);
+  });
+
+  it('keepBoardInReach pulls camera back toward a small distant board', () => {
+    const cc = makeCamera(100, 100, -10);
+    cc.position = new Vector3(100, 100, -10);
+    keepBoardInReach(cc, { left: 0, right: 2, bottom: 0, top: 2 }, tiltView);
+    expect(cc.position.x).toBeLessThan(100);
+  });
+
+  it('keepBoardInReach keeps camera steady when board already fills view', () => {
+    const cc = makeCamera(0, 0, -10);
+    keepBoardInReach(cc, { left: -100, right: 100, bottom: -100, top: 100 }, tiltView);
+    expect(cc.position.x).toBe(0);
   });
 });

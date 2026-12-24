@@ -2,8 +2,10 @@
 // The "logic" tests re-implement Valkyrie's string handling in the test itself, as the original does;
 // here they call the .NET string helpers (split, trim) that the port relies on, so they check those too.
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { DictionaryI18n, ValkyrieConstants, ValkyrieDebug } from '../src/index.ts';
+import { DictionaryI18n, Game, ValkyrieConstants, ValkyrieDebug } from '../src/index.ts';
 import { split, trim, trimEnd } from '../src/platform/CSharp.ts';
+import { File, setFileSystem } from '../src/platform/SystemIO.ts';
+import { VirtualFileSystem } from '../src/platform/VirtualFileSystem.ts';
 
 const TRIPLE = '|||';
 
@@ -522,5 +524,101 @@ describe('DictionaryI18nTests', () => {
     const dict = buildMultiLangDict('Ukrainian', 'English');
     // fallback finds English value directly
     expect(dict.getValue('KEY')).toBe('English value');
+  });
+
+  describe('DictionaryI18n extra coverage', () => {
+    let savedGame: Game | null;
+
+    beforeEach(() => {
+      savedGame = Game.game;
+      setFileSystem(new VirtualFileSystem());
+      Game.game = { currentLang: 'English', fallbackLang: '' } as unknown as Game;
+    });
+
+    afterEach(() => {
+      Game.game = savedGame;
+    });
+
+    it('loads CR-delimited dictionary files and tolerates missing files', () => {
+      File.writeAllText('/loc_cr.txt', '.,English\rKEY1,Val1\rKEY2,"Line1\rLine2"\rKEY3,|||Triple "quote"|||\r//comment\rBADLINE');
+      const dFile = new DictionaryI18n();
+      dFile.addDataFromFile('/loc_cr.txt');
+      dFile.addDataFromFile('/nonexistent.txt');
+      const all = dFile.allEntries();
+      expect({
+        languages: dFile.getLanguagesList(),
+        key1: all.get('English')?.get('KEY1'),
+        key3: all.get('English')?.get('KEY3'),
+        hasRawSerialized: dFile.serializeMultiple().has('English'),
+      }).toEqual({
+        languages: ['English'],
+        key1: 'Val1',
+        key3: 'Triple "quote"',
+        hasRawSerialized: true,
+      });
+    });
+
+    it('supports editable dictionary mutations, prefix operations, and serialization', () => {
+      File.writeAllText('/loc_cr.txt', '.,English\rKEY1,Val1\rKEY3,|||Triple "quote"|||');
+      const dFile = new DictionaryI18n();
+      dFile.addDataFromFile('/loc_cr.txt');
+      dFile.addEntry('PRE_A', 'Hello "World"\nLine2', 'English');
+      dFile.addEntry('PRE_B', 'Hello |||Triple|||', 'French');
+      const hasPre = dFile.hasKeyWithPrefix('PRE_');
+      const hasNope = dFile.hasKeyWithPrefix('NOPE_');
+      dFile.replaceInValues('Hello', 'Hi');
+      const replacedVal = dFile.allEntries().get('English')?.get('PRE_A');
+      dFile.renamePrefix('PRE_', 'NEW_');
+      const hasNew = dFile.hasKeyWithPrefix('NEW_');
+      dFile.removeEntry('NEW_B', 'French');
+      dFile.removeEntry('NEW_B', 'German');
+      dFile.removeKeyPrefix('NEW_');
+      dFile.remove('KEY1');
+      const serialized = dFile.serializeMultiple();
+
+      expect({
+        hasPre,
+        hasNope,
+        replacedVal,
+        hasNew,
+        hasAfterRemove: dFile.hasKeyWithPrefix('NEW_'),
+        hasTripleSerialized: serialized.get('English')?.some((l) => l.startsWith('KEY3,|||')),
+      }).toEqual({
+        hasPre: true,
+        hasNope: false,
+        replacedVal: expect.stringContaining('Hi'),
+        hasNew: true,
+        hasAfterRemove: false,
+        hasTripleSerialized: true,
+      });
+    });
+
+    it('resolves fallback, default, and any-loaded languages and handles null game/data', () => {
+      const dMulti = new DictionaryI18n(['.,English', 'K,EngVal', 'ONLY_EN,OnlyEng'], 'English');
+      dMulti.addData(['.,German', 'K,GerVal', 'ONLY_DE,OnlyGer']);
+      dMulti.addData(['.,Spanish', 'ONLY_ES,OnlyEs']);
+      dMulti.currentLanguage = 'French';
+      dMulti.fallbackLanguage = 'German';
+      dMulti.setGroupTranslationLanguage('g', 'German');
+      dMulti.setGroupTranslationLanguage('g', '  ');
+      dMulti.addData(null);
+
+      Game.game = null;
+      const dNoGame = new DictionaryI18n('English');
+
+      expect({
+        kFallback: dMulti.getValue('K'),
+        onlyEn: dMulti.getValue('ONLY_EN'),
+        extractDe: dMulti.extractAllMatches('K').get('German'),
+        onlyEs: dMulti.getValue('ONLY_ES'),
+        noGameLang: dNoGame.currentLanguage,
+      }).toEqual({
+        kFallback: 'GerVal',
+        onlyEn: 'OnlyEng',
+        extractDe: 'GerVal',
+        onlyEs: 'OnlyEs',
+        noGameLang: 'English',
+      });
+    });
   });
 });

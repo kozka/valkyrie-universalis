@@ -4,7 +4,7 @@
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import { Application, Directory, File, ValkyrieDebug } from '@universalis/engine';
+import { Application, Directory, File, Game, ScenarioFiles, TileSideData, ValkyrieDebug } from '@universalis/engine';
 import { checkPackage } from '../packages/engine/src/QuestEditor/checks/PackageChecks.ts';
 import { checkQuest, lookups, readQuestForChecks, richTagProblems } from '../packages/engine/src/QuestEditor/checks/QuestChecks.ts';
 import { QuestGraph } from '../packages/engine/src/QuestEditor/checks/QuestGraph.ts';
@@ -37,6 +37,73 @@ function problems(path: string): Problem[] {
 }
 
 const codes = (list: Problem[]) => list.map((p) => `${p.level} ${p.code} ${p.where}`);
+
+function writeQuestFiles(
+  files: Record<string, string[]>,
+  english: string[],
+  questLines: string[] = [],
+  dir = QUEST,
+  game: 'MoM' | 'D2E' = 'MoM',
+  extraTextFiles: Record<string, string[]> = {},
+): string {
+  if (Directory.exists(dir)) Directory.delete(dir, true);
+  Directory.createDirectory(dir);
+  const data = Object.keys(files);
+  const textFiles = ['Localization.English.txt', ...Object.keys(extraTextFiles)];
+  const questIni = [
+    '[Quest]',
+    ...(questLines.some((l) => l.startsWith('format=')) ? [] : ['format=21']),
+    ...(questLines.some((l) => l.startsWith('type=')) ? [] : ['type=' + game]),
+    ...(questLines.some((l) => l.startsWith('defaultlanguage=')) ? [] : ['defaultlanguage=English']),
+    ...(questLines.some((l) => l.startsWith('minhero=')) ? [] : ['minhero=1']),
+    ...(questLines.some((l) => l.startsWith('maxhero=')) ? [] : ['maxhero=4']),
+    ...(questLines.some((l) => l.startsWith('image=')) ? [] : ['image=cover.jpg']),
+    ...(questLines.some((l) => l.startsWith('lengthmin=')) ? [] : ['lengthmin=60']),
+    ...(questLines.some((l) => l.startsWith('lengthmax=')) ? [] : ['lengthmax=90']),
+    ...questLines,
+    '',
+    '[QuestText]',
+    ...textFiles,
+    '',
+    '[QuestData]',
+    ...data,
+    '',
+  ];
+  File.writeAllText(dir + '/quest.ini', questIni.join(NL));
+  for (const [name, lines] of Object.entries(files)) {
+    File.writeAllText(dir + '/' + name, lines.join(NL));
+  }
+  File.writeAllText(
+    dir + '/Localization.English.txt',
+    [
+      '.,English',
+      'quest.name,Cov Test',
+      'quest.description,Line 1\\nLine 2',
+      'quest.synopsys,Short summary',
+      'quest.authors,Author One\\r\\nAuthor Two',
+      'quest.authors_short,A1',
+      ...english,
+      '',
+    ].join(NL),
+  );
+  for (const [name, lines] of Object.entries(extraTextFiles)) {
+    File.writeAllText(dir + '/' + name, lines.join(NL));
+  }
+  File.writeAllBytes(dir + '/cover.jpg', new Uint8Array([0xff, 0xd8, 0xff, 0xd9]));
+  return dir + '/quest.ini';
+}
+
+function missingAndUnexpected(
+  probs: readonly Problem[],
+  present: readonly string[],
+  absent: readonly string[] = [],
+): { missing: string[]; unexpected: string[] } {
+  const codesSet = new Set(probs.map((p) => p.code));
+  return {
+    missing: present.filter((c) => !codesSet.has(c)),
+    unexpected: absent.filter((c) => codesSet.has(c)),
+  };
+}
 
 /** A quest that starts, can end in victory, defeat and time, and has nothing wrong. */
 const GOOD_EVENTS = [
@@ -462,5 +529,922 @@ describe('QuestChecksTests (Descent)', () => {
     const found = (start: string) => problems(write({ 'events.ini': events(start) }, ['EventStart.text,Go', 'EventStart.button1,On'], [], 'D2E'));
     expect(found('event1=Second/quest.ini')).toContainEqual({ level: 'breaks', code: 'var-one-char', where: '', params: { variable: 'x' } });
     expect(found('event1=')).toContainEqual({ level: 'hint', code: 'var-one-char', where: '', params: { variable: 'x' } });
+  });
+
+  describe('QuestChecks MoM', () => {
+    beforeAll(() => {
+      env = createEnvironment('MoM', join(root, 'packages', 'engine', 'data'), []);
+    }, 120_000);
+
+    it('reports quest section, media, keys, positions, variables, events, items, custom monsters, puzzles, and whole-quest MoM problems', () => {
+      const dir = '/AppData/Valkyrie/MoM/Editor/EditorScenario Bad Name';
+      if (Directory.exists(dir)) Directory.delete(dir, true);
+      Directory.createDirectory(dir);
+      Directory.createDirectory(dir + '/img');
+      Directory.createDirectory(dir + '/English');
+      File.writeAllBytes(dir + '/img/pic.png', new Uint8Array([1, 2, 3]));
+      File.writeAllBytes(dir + '/img/pic.bmp', new Uint8Array([1, 2, 3]));
+      File.writeAllBytes(dir + '/snd.mp3', new Uint8Array([1, 2, 3]));
+      File.writeAllBytes(dir + '/English/local.png', new Uint8Array([1, 2, 3]));
+
+      const ini = writeQuestFiles(
+        {
+          'events.ini': [
+            '[EventStart1]',
+            'trigger=EventStart',
+            'display=false',
+            'buttons=2',
+            'event1=EventNoText',
+            'event2=MissingEv TileA sub/quest.ini',
+            'randomevents=true',
+            'event1Condition=VarOperation:a,==,1 VarTestsLogicalOperator:AND VarOperation:b,==,2 VarTestsLogicalOperator:OR VarTestsParenthesis:( VarOperation:c,==,3',
+            'event1ConditionAction=bogus',
+            'event2ConditionAction=hide',
+            'buttoncolor1=notacolor',
+            'operations=#round,=,1 x,??,1 one,two',
+            'conditions=y,==,1',
+            'add=MissingAdd SpawnA EventNoText QItemA QItemB TileBadSlash TokenA',
+            'remove=MissingRemove #badspecial #tiles TileBadSlash QItemA',
+            'audio=AudioNotInPacks',
+            'music=my song.ogg',
+            'hero=MissingHero',
+            '',
+            '[EventStart2]',
+            'trigger=EventStart',
+            'buttons=1',
+            'quota=15',
+            'button1=InlineLabel',
+            'audio=snd.mp3',
+            'music=img/pic.bmp',
+            '',
+            '[EventNoText]',
+            'buttons=1',
+            'event1=EventList2',
+            'Display=true',
+            'event1condition=VarOperation:a,==,1',
+            'unknownKey=1',
+            'conditions=z,==,1',
+            'vartests=VarOperation:a,==,1 VarOperation:b,==,2 VarOperation:x,??,1 VarTestsLogicalOperator:XOR VarTestsParenthesis:X BadItem',
+            'operations=@untriggered,=,1 $@also,=,1 a,=,1,extra mythosUnfinished,=,1',
+            'trigger=VarNeverSet',
+            '',
+            '[EventList2]',
+            'trigger=DefeatedUniqueSpawnA',
+            'buttons=0',
+            'display=false',
+            'event1=EventStart1',
+            'audio=missing.ogg',
+            '',
+            '[EventBadTrigger]',
+            'trigger=DefeatedMissingMon',
+            '',
+            '[EventUnknownTrig]',
+            'trigger=NotATrigger',
+            '',
+            '[TileA]',
+            'side=TileSideAlley1',
+            '',
+            '[TileB]',
+            'side=TileSideAlley1',
+            '',
+            '[TileBadSlash]',
+            'side=TileSideAlley1',
+            'customImage=img\\PIC.PNG',
+            'xposition=1,5',
+            'yposition=abc',
+            'rotation=45',
+            '',
+            '[TileRot]',
+            'side=TileSideStudy',
+            'rotation=bad',
+            'xposition=20',
+            'yposition=20',
+            '',
+            '[TokenA]',
+            'type=TokenExplore',
+            'buttons=1',
+            'event1=EventNoText',
+            'vartests=VarOperation:a,==,1',
+            'tokensize=bogus',
+            'customImage=img/pic with space.png',
+            'xposition=0',
+            'yposition=0',
+            '',
+            '[TokenB]',
+            'type=UnknownTokenType',
+            'clickeffect=1',
+            'xposition=5',
+            'yposition=5',
+            '',
+            '[TokenEmpty]',
+            'xposition=6',
+            'yposition=6',
+            '',
+            '[UIStay]',
+            'image=English/local.png',
+            'textcolor=bad',
+            'halign=center',
+            'valign=middle',
+            'textAlignment=LEFT',
+            'vposition=0.95',
+            'buttons=1',
+            '',
+            '[UIEmpty]',
+            '',
+            '[SpawnA]',
+            'monster=UnknownMon',
+            '',
+            '[SpawnNoMon]',
+            '',
+            '[SpawnNoAct]',
+            'monster=CustomMonsterNoAct',
+            '',
+            '[CustomMonsterNoAct]',
+            '',
+            '[CustomMonsterBad]',
+            'base=NoSuchBase',
+            'activation=EventMissingAct',
+            'evadeevent=NoEvade',
+            'attacks=badtype:abc physical:2',
+            'image=missing_mon.png',
+            '',
+            '[CustomMonsterAct]',
+            'activation=EventStart1 NoSuchAct',
+            'attacks=mental:1',
+            '',
+            '[CustomMonsterAllTest]',
+            'activation=CustomTest',
+            '',
+            '[ActivationCustomTest]',
+            'vartests=VarOperation:a,==,1',
+            '',
+            '[StartingItem1]',
+            'itemname=NoSuchItem',
+            'inspect=NoInspect',
+            'vartests=VarOperation:a,==,1',
+            'starting=false',
+            '',
+            '[QItemA]',
+            'itemname=ItemCommonKnife',
+            '',
+            '[QItemB]',
+            'itemname=ItemCommonKnife',
+            '',
+            '[QItemTraits]',
+            'traits=nonexistent_trait_xyz',
+            '',
+            '[QItemEmpty]',
+            '',
+            '[PuzzleBad]',
+            'class=bogus',
+            'puzzlelevel=abc',
+            '',
+            '[PuzzleImg]',
+            'class=image',
+            '',
+            '[PuzzleCode]',
+            'class=code',
+            'puzzlelevel=3',
+            'puzzlealtlevel=4',
+            'puzzlesolution=1 9',
+            'image=bogus',
+            'skill={bogus}',
+            '',
+          ],
+        },
+        [
+          'EventNoText.text,{c:MissingComp} {qst:missingKey} {qst:unclosed {rnd:hero} {heart} {MAD24} {unknownMark} <color="red">hi</color> <b><i>x</b></i> <b>unclosed <color=bogus>y</color>',
+          'EventNoText.button1,{rnd:hero} as shown in the app',
+          'OrphanComp.text,orphan',
+        ],
+        [
+          'format=19',
+          'type=D2E',
+          'hidden=true',
+          'defaultlanguage=English',
+          'packs=MoMBase RN UnknownPack',
+          'difficulty=2.5',
+          'image=bad cover.jpg',
+        ],
+        dir,
+        'MoM',
+        {
+          'Localization.Spanish.txt': ['.,Spanish', 'EventStart1.text,Hola', ''],
+        },
+      );
+
+      const { files, qd } = readQuestForChecks(ini);
+      files.components.get('TileA')!.data.delete('side');
+      files.components.get('TileB')!.data.set('side', 'NonExistentSide');
+      const probs = checkQuest({ game: env.game, files, qd: qd! });
+      Directory.delete(dir, true);
+
+      expect(
+        missingAndUnexpected(probs, [
+          'type-wrong',
+          'hidden',
+          'pack-unknown',
+          'pack-base',
+          'pack-conversion-kit',
+          'difficulty-range',
+          'cover-spaces',
+          'cover-missing',
+          'folder-default-name',
+          'folder-spaces',
+          'key-letter-case',
+          'key-condition-case',
+          'key-unknown',
+          'position-comma',
+          'position-not-number',
+          'rotation-not-right-angle',
+          'rotation-not-integer',
+          'test-no-operator',
+          'test-operator-unknown',
+          'test-parenthesis-unknown',
+          'test-item-unknown',
+          'test-parentheses-unpaired',
+          'test-and-or-mixed',
+          'conditions-ignored',
+          'conditions-old',
+          'token-tests-ignored',
+          'operation-parts',
+          'operation-extra-parts',
+          'operation-operator',
+          'operation-read-only',
+          'test-comparison',
+          'silent-no-button',
+          'event-missing',
+          'quest-change-missing',
+          'event-not-event',
+          'random-one-event',
+          'condition-action-unknown',
+          'condition-action-alone',
+          'button-color',
+          'button-label-in-ini',
+          'puzzle-no-button',
+          'music-spaces',
+          'hero-event-missing',
+          'quota-over-ten',
+          'quota-no-second-button',
+          'add-missing',
+          'add-spawn',
+          'add-not-board',
+          'add-several-items',
+          'remove-special-unknown',
+          'remove-special-format',
+          'remove-missing',
+          'add-remove-item',
+          'add-remove-same',
+          'trigger-defeated-unique-mom',
+          'trigger-defeated-unknown',
+          'trigger-unknown',
+          'tile-no-side',
+          'tile-side-unknown',
+          'tile-custom-image-format',
+          'token-no-type',
+          'token-type-unknown',
+          'token-size',
+          'token-format',
+          'ui-empty',
+          'ui-color',
+          'ui-halign',
+          'ui-valign',
+          'ui-text-alignment',
+          'spawn-no-monster',
+          'spawn-monster-unknown',
+          'monster-base-unknown',
+          'monster-no-category',
+          'monster-no-activation',
+          'activation-event-missing',
+          'activation-event-mixed',
+          'attack-type',
+          'attack-format',
+          'attack-no-text',
+          'monster-no-name',
+          'item-starting-item',
+          'item-no-starting',
+          'item-nothing',
+          'item-unknown',
+          'item-inspect-missing',
+          'item-tests-not-starting',
+          'item-twice',
+          'puzzle-class',
+          'puzzle-level-not-integer',
+          'puzzle-image-none',
+          'puzzle-solution-length',
+          'puzzle-solution-value',
+          'puzzle-code-image',
+          'puzzle-skill',
+          'puzzle-no-event',
+          'text-component-missing',
+          'text-mark-unclosed',
+          'text-key-missing',
+          'text-random-hero-button',
+          'text-app-shown',
+          'text-tag-crossed',
+          'text-tag-unclosed',
+          'text-colour-quoted',
+          'text-colour-unknown',
+          'text-symbol-d2e',
+          'text-symbol-mad24',
+          'text-mark-unknown',
+          'texts-orphans',
+          'texts-missing-language',
+          'mythos-none',
+          'explore-no-move',
+          'start-no-clues',
+          'start-several',
+        ]),
+      ).toEqual({ missing: [], unexpected: [] });
+    });
+
+    it('detects ui-near-phase-bar, ui-stays, and activation errors in MoM', () => {
+      env = createEnvironment('MoM', join(root, 'packages', 'engine', 'data'), []);
+      const momDir = '/AppData/Valkyrie/MoM/Editor/MomExtraChecks';
+      const ini = writeQuestFiles(
+        {
+          'events.ini': [
+            '[EventStart]',
+            'trigger=EventStart',
+            'buttons=1',
+            'event1=EventNext',
+            'add=UIBefore',
+            '',
+            '[EventNext]',
+            'buttons=1',
+            'add=TileA TileB UINear UIStay',
+            '',
+            '[UIBefore]',
+            'vposition=0.95',
+            'buttons=1',
+            '',
+            '[UINear]',
+            'valign=top',
+            'yposition=0.87',
+            'vunits=true',
+            'size=0.05',
+            'buttons=1',
+            '',
+            '[UIStay]',
+            'vposition=0.2',
+            'buttons=1',
+            '',
+            '[TileA]',
+            'side=TileSideAlley1',
+            'xposition=0',
+            'yposition=0',
+            '',
+            '[TileB]',
+            'side=TileSideAlley1',
+            'xposition=7',
+            'yposition=0',
+            '',
+            '[TokenSeal]',
+            'type=TokenWall',
+            'xposition=1.75',
+            'yposition=0',
+            '',
+            '[QItemPool]',
+            'traits=common',
+            '',
+            '[QItemNamed]',
+            'itemname=ItemCommonKnife',
+            '',
+            '[QItemExp]',
+            'itemname=ItemHeavyWeapon',
+            '',
+            '[SpawnUnused]',
+            'monster=CustomMonsterPartial',
+            '',
+            '[CustomMonsterPartial]',
+            'activation=ActGood MissingAct',
+            '',
+            '[ActivationActGood]',
+            'comment=ok',
+            '',
+            '[CustomMonsterUnusedNoAct]',
+            '',
+            '[CustomMonsterUnusedBadAct]',
+            'activation=NoSuchAct1',
+            '',
+            '[SpawnBadAct]',
+            'monster=CustomMonsterBadAct',
+            '',
+            '[CustomMonsterBadAct]',
+            'activation=NoSuchAct2',
+            '',
+            '[PuzzleImgGrid]',
+            'class=image',
+            'image=PuzzleRitualRunes',
+            'puzzlelevel=4',
+            'puzzlealtlevel=4',
+            '',
+          ],
+        },
+        [],
+        [],
+        momDir,
+      );
+      const { files, qd } = readQuestForChecks(ini);
+      const probs = checkQuest({ game: env.game, files, qd: qd! });
+      Directory.delete(momDir, true);
+
+      expect(
+        missingAndUnexpected(probs, [
+          'ui-near-phase-bar',
+          'ui-stays',
+          'activation-missing',
+          'monster-no-activation-unused',
+          'activation-none-valid-unused',
+          'activation-none-valid',
+        ]),
+      ).toEqual({ missing: [], unexpected: [] });
+    });
+
+    it('detects subquest format, type, language, and difficulty errors', () => {
+      env = createEnvironment('MoM', join(root, 'packages', 'engine', 'data'), []);
+      const momDir = '/AppData/Valkyrie/MoM/Editor/MomSubBad';
+      const ini = writeQuestFiles({ 'events.ini': ['[EventStart]', 'trigger=EventStart', ''] }, [], [], momDir);
+      const { qd } = readQuestForChecks(ini);
+      const sfBadQuest = ScenarioFiles.fromFiles(momDir + '/sub', {
+        localization: new Map(),
+        data: new Map([['quest.ini', '[Quest]\ntype=D2E\ndifficulty=abc\n[QuestText]\n[QuestData]\n']]),
+        unreadable: [],
+      });
+      const probs = checkQuest({ game: env.game, files: sfBadQuest, qd: qd!, root: momDir });
+      Directory.delete(momDir, true);
+
+      expect(
+        missingAndUnexpected(probs, [
+          'format-missing',
+          'type-wrong-subquest',
+          'default-language-missing',
+          'default-language-no-file',
+          'difficulty-not-number',
+        ]),
+      ).toEqual({ missing: [], unexpected: [] });
+    });
+
+    it.each([
+      ['abc', 'format-not-number'],
+      ['999', 'format-out-of-range'],
+    ] as const)('detects invalid quest format "%s" as %s', (fmt, code) => {
+      env = createEnvironment('MoM', join(root, 'packages', 'engine', 'data'), []);
+      const momDir = '/AppData/Valkyrie/MoM/Editor/MomFmt';
+      const ini = writeQuestFiles({ 'events.ini': ['[EventStart]', 'trigger=EventStart', ''] }, [], [], momDir);
+      const { qd } = readQuestForChecks(ini);
+      const sfFmt = ScenarioFiles.fromFiles(momDir, {
+        localization: new Map(),
+        data: new Map([['quest.ini', `[Quest]\nformat=${fmt}\n[QuestText]\n[QuestData]\n`]]),
+        unreadable: [],
+      });
+      const probs = checkQuest({ game: env.game, files: sfFmt, qd: qd! });
+      Directory.delete(momDir, true);
+      expect(missingAndUnexpected(probs, [code])).toEqual({ missing: [], unexpected: [] });
+    });
+
+    it('detects item-drawn-before and pack-undeclared-content in MoM', () => {
+      env = createEnvironment('MoM', join(root, 'packages', 'engine', 'data'), []);
+      const momBDir = '/AppData/Valkyrie/MoM/Editor/MomBranches';
+      const momExpTile = [...env.game.cd.getAll(TileSideData)].find(([, t]) => t.sets.length > 0 && !t.sets.includes('MoMBase'));
+      const momBIni = writeQuestFiles(
+        {
+          'events.ini': [
+            '[EventStart]',
+            'trigger=EventStart',
+            'buttons=1',
+            'add=QItemDraw QItemLater',
+            '',
+            '[QItemDraw]',
+            'traits=common',
+            '',
+            '[QItemLater]',
+            'itemname=ItemCommonKnife',
+            '',
+            '[TileMomExp]',
+            'side=' + (momExpTile?.[0] ?? 'TileSideAlley1'),
+            'customImage=img\\unadded.png',
+            'xposition=0',
+            'yposition=0',
+            '',
+            '[TokenSlash]',
+            'type=TokenSearch',
+            'customImage=img\\tok.png',
+            '',
+          ],
+        },
+        [],
+        ['packs=MoMBase'],
+        momBDir,
+      );
+      const momBLoaded = readQuestForChecks(momBIni);
+      const probs = checkQuest({ game: env.game, files: momBLoaded.files, qd: momBLoaded.qd! });
+      Directory.delete(momBDir, true);
+      expect(
+        missingAndUnexpected(probs, momExpTile ? ['item-drawn-before', 'pack-undeclared-content'] : ['item-drawn-before']),
+      ).toEqual({ missing: [], unexpected: [] });
+    });
+
+    it('returns error and null qd when readQuestForChecks fails to load missing file', () => {
+      const badRead = readQuestForChecks('/AppData/DoesNotExist/quest.ini');
+      expect({ qd: badRead.qd, hasError: badRead.error !== undefined }).toEqual({ qd: null, hasError: true });
+    });
+
+    it('detects var-letter-case, text-long, text-tag-stray, mythos-no-intensity, and monster-figures in MoM', () => {
+      env = createEnvironment('MoM', join(root, 'packages', 'engine', 'data'), []);
+      const momDir = '/AppData/Valkyrie/MoM/Editor/MomExtraTextVar';
+      const longText = 'x'.repeat(905);
+      const ini = writeQuestFiles(
+        {
+          'events.ini': [
+            '[EventStart]',
+            'trigger=EventStart',
+            'operations=myVar,=,1 MyVar,=,2 $mythosCustom,=,1',
+            '',
+            '[Spawn1]',
+            'monster=MonsterCultist',
+            '',
+            '[Spawn2]',
+            'monster=MonsterCultist',
+            '',
+            '[Spawn3]',
+            'monster=MonsterCultist',
+            '',
+            '[Spawn4]',
+            'monster=MonsterCultist',
+            '',
+            '[Spawn5]',
+            'monster=MonsterCultist',
+            '',
+            '[Spawn6]',
+            'monster=MonsterCultist',
+            '',
+            '[Spawn7]',
+            'monster=MonsterCultist',
+            '',
+          ],
+        },
+        [`EventStart.text,${longText} </b>`],
+        [],
+        momDir,
+      );
+      const loaded = readQuestForChecks(ini);
+      const probs = checkQuest({ game: env.game, files: loaded.files, qd: loaded.qd! });
+      Directory.delete(momDir, true);
+      expect(
+        missingAndUnexpected(probs, [
+          'var-letter-case',
+          'text-long',
+          'text-tag-stray',
+          'mythos-no-intensity',
+          'monster-figures',
+        ]),
+      ).toEqual({ missing: [], unexpected: [] });
+    });
+  });
+
+  describe('QuestChecks D2E', () => {
+    let d2eEnv: Environment;
+    const D2E_DIR = '/AppData/Valkyrie/D2E/Editor/D2ECovTest';
+
+    beforeAll(() => {
+      d2eEnv = createEnvironment('D2E', join(root, 'packages', 'engine', 'data'), []);
+    }, 120_000);
+
+    beforeEach(() => {
+      Application.fatalErrors.length = 0;
+      stopLog = ValkyrieDebug.onLog(() => {});
+      if (Directory.exists(D2E_DIR)) Directory.delete(D2E_DIR, true);
+    });
+
+    afterEach(() => {
+      stopLog();
+      env = createEnvironment('MoM', join(root, 'packages', 'engine', 'data'), []);
+    });
+
+    it('checks D2E quest section, doors, spawns, custom monsters, activations, items, puzzles, morale, shop, places, and joined groups', () => {
+      const ini = writeQuestFiles(
+        {
+          'events.ini': [
+            '[EventStart]',
+            'trigger=StartRound',
+            'buttons=1',
+            'event1=EventShop',
+            'add=SpawnGoblin1 SpawnGoblin2 SpawnBad SpawnCustomD2E DoorBad MPlaceUnused',
+            '',
+            '[EventShop]',
+            'buttons=1',
+            'event1=EventUnreached PuzzleD2E PuzzleD2EImg',
+            'add=QItem1 QItem2',
+            '',
+            '[EventUnreached]',
+            'buttons=1',
+            'operations=$unknownDollar,=,1 $%campaignVar,=,1',
+            'vartests=VarOperation:#unknownBuiltIn,==,1 VarOperation:#eliminated,==,1',
+            '',
+            '[EventNoMorale]',
+            'trigger=NoMorale',
+            'buttons=1',
+            'event1=EventMoraleLoop',
+            '',
+            '[EventMoraleLoop]',
+            'buttons=1',
+            'event1=EventNoMorale',
+            '',
+            '[EventDefeatedJoined]',
+            'trigger=DefeatedSpawnGoblin2',
+            '',
+            '[EventMomTrig]',
+            'trigger=Mythos',
+            '',
+            '[DoorBad]',
+            'color=notacolor',
+            'xposition=1.5',
+            'rotation=45',
+            '',
+            '[MPlace1]',
+            'master=maybe',
+            'tokensize=badsize',
+            '',
+            '[MPlace2]',
+            'master=true',
+            '',
+            '[MPlace3]',
+            'master=true',
+            '',
+            '[MPlaceUnused]',
+            '',
+            '[SpawnGoblin1]',
+            'monster=GoblinArcher',
+            'placement1=MPlace2 MPlace3 MissingPlace DoorBad',
+            'placement5=MPlace1',
+            'unique=true',
+            'uniquehealth=bad',
+            '',
+            '[SpawnGoblin2]',
+            'monster=GoblinArcher',
+            'xposition=1',
+            'yposition=1',
+            'placement1=MPlace1',
+            'display=false',
+            '',
+            '[SpawnBad]',
+            'monster=SpawnMissing NoSuchMon',
+            '',
+            '[SpawnCustomD2E]',
+            'monster=CustomMonsterD2E',
+            '',
+            '[SpawnNone]',
+            'monster=NoSuchMon',
+            '',
+            '[CustomMonsterD2E]',
+            'base=NoBaseD2E',
+            'activation=EventStart ActivationPrefix',
+            'health=abc',
+            'image=img\\missing.png',
+            'evadeevent=Ev1',
+            '',
+            '[ActivationPrefix]',
+            'masterfirst=true',
+            'minionfirst=true',
+            '',
+            '[QItem1]',
+            'itemname=NoItemA NoItemB',
+            '',
+            '[QItem2]',
+            'itemname=ItemD2EDagger',
+            '',
+            '[PuzzleD2E]',
+            'class=slide',
+            'puzzlelevel=1',
+            '',
+            '[PuzzleD2EImg]',
+            'class=image',
+            'image=missing_puzzle.png',
+            '',
+            '[Tile1]',
+            'side=1A',
+            'xposition=0',
+            'yposition=0',
+            '',
+          ],
+        },
+        ['SpawnGoblin1.uniquetitle,Master', 'EventStart.text,{strength}'],
+        ['minhero=5', 'maxhero=3', 'difficulty=bad', 'packs=D2EBase'],
+        D2E_DIR,
+        'D2E',
+      );
+      const { files, qd } = readQuestForChecks(ini);
+      const probs = checkQuest({ game: d2eEnv.game, files, qd: qd! });
+      Directory.delete(D2E_DIR, true);
+
+      expect(
+        missingAndUnexpected(
+          probs,
+          [
+            'heroes-min-over-max',
+            'difficulty-not-number',
+            'position-not-on-square',
+            'rotation-not-right-angle',
+            'door-color',
+            'mplace-bool',
+            'token-size',
+            'mplace-unused',
+            'shop-never-closed',
+            'morale-repeats',
+            'trigger-defeated-joined',
+            'trigger-mom-only',
+            'add-opens-shop',
+            'placement-over-four',
+            'placement-missing',
+            'placement-not-mplace',
+            'placement-masters',
+            'spawn-no-position',
+            'spawn-silent',
+            'unique-no-text',
+            'unique-title-unused',
+            'spawn-health-not-number',
+            'spawn-spawn-missing',
+            'activation-event-d2e',
+            'activation-with-prefix',
+            'monster-health-not-number',
+            'custom-image-backslash',
+            'monster-image-missing',
+            'monster-key-mom-only',
+            'activation-empty',
+            'activation-no-ability',
+            'activation-both-first',
+            'item-none-exists',
+            'puzzle-slide-one',
+            'puzzle-image-missing-d2e',
+            'text-symbol-mom',
+            'var-builtin-unknown-d2e',
+            'var-dollar-unknown',
+            'var-campaign-own',
+            'var-eliminated-d2e',
+          ],
+          ['morale-no-defeat'],
+        ),
+      ).toEqual({ missing: [], unexpected: [] });
+    });
+
+    it('detects hero bounds and item-traits-none without morale-repeats when NoMorale has a way out', () => {
+      const d2eDir = '/AppData/Valkyrie/D2E/Editor/D2EExtraChecks';
+      const d2eIni = writeQuestFiles(
+        {
+          'events.ini': [
+            '[EventStart]',
+            'trigger=EventStart',
+            'buttons=1',
+            'event1=EventEnd',
+            'add=UIStayD2E',
+            '',
+            '[EventEnd]',
+            'buttons=1',
+            'operations=$end,=,1',
+            '',
+            '[UIStayD2E]',
+            'buttons=1',
+            '',
+            '[EventMoraleWayOut]',
+            'trigger=NoMorale',
+            'buttons=1',
+            'event1=EventEnd',
+            '',
+            '[EventMoraleFix]',
+            'trigger=NoMorale',
+            'buttons=1',
+            'operations=$%morale,=,5',
+            '',
+            '[QItemNone]',
+            'traits=nonexistent_d2e_trait',
+            '',
+          ],
+        },
+        [],
+        ['minhero=0', 'maxhero=6'],
+        d2eDir,
+        'D2E',
+      );
+      const d2eLoaded = readQuestForChecks(d2eIni);
+      const probs = checkQuest({ game: d2eEnv.game, files: d2eLoaded.files, qd: d2eLoaded.qd! });
+      Directory.delete(d2eDir, true);
+
+      expect(
+        missingAndUnexpected(probs, ['heroes-max-d2e', 'heroes-min-under-one', 'item-traits-none'], ['morale-repeats']),
+      ).toEqual({ missing: [], unexpected: [] });
+    });
+
+    it('detects subquest-not-hidden and heroes-not-number in D2E subquest', () => {
+      const d2eDir = '/AppData/Valkyrie/D2E/Editor/D2ESub';
+      const d2eIni = writeQuestFiles({ 'events.ini': ['[EventStart]', 'trigger=EventStart', ''] }, [], [], d2eDir, 'D2E');
+      const { qd } = readQuestForChecks(d2eIni);
+      const sfD2eSub = ScenarioFiles.fromFiles(d2eDir + '/sub', {
+        localization: new Map([['Localization.English.txt', '.,English\n']]),
+        data: new Map([['quest.ini', '[Quest]\nformat=21\ntype=D2E\nminhero=abc\n[QuestText]\nLocalization.English.txt\n[QuestData]\n']]),
+        unreadable: [],
+      });
+      const probs = checkQuest({ game: d2eEnv.game, files: sfD2eSub, qd: qd!, root: d2eDir });
+      Directory.delete(d2eDir, true);
+
+      expect(missingAndUnexpected(probs, ['subquest-not-hidden', 'heroes-not-number'])).toEqual({
+        missing: [],
+        unexpected: [],
+      });
+    });
+
+    it('detects morale-no-defeat when D2E quest lacks NoMorale trigger', () => {
+      const d2eDir = '/AppData/Valkyrie/D2E/Editor/D2ENoMorale';
+      const ini = writeQuestFiles({ 'events.ini': ['[EventStart]', 'trigger=EventStart', ''] }, [], [], d2eDir, 'D2E');
+      const loaded = readQuestForChecks(ini);
+      const probs = checkQuest({ game: d2eEnv.game, files: loaded.files, qd: loaded.qd! });
+      Directory.delete(d2eDir, true);
+
+      expect(missingAndUnexpected(probs, ['morale-no-defeat'])).toEqual({ missing: [], unexpected: [] });
+    });
+
+    it('detects ui-stays-quest-change and pack-undeclared-tested in D2E', () => {
+      const d2eBDir = '/AppData/Valkyrie/D2E/Editor/D2EBranches';
+      const nonBasePack = d2eEnv.game.cd.allPacks.find((p) => p.id && p.id !== 'D2EBase');
+      const expTile = [...d2eEnv.game.cd.getAll(TileSideData)].find(([, t]) => t.sets.length > 0 && !t.sets.includes('D2EBase'));
+      const d2eBIni = writeQuestFiles(
+        {
+          'events.ini': [
+            '[EventStart]',
+            'trigger=EventStart',
+            'add=UIStayB',
+            'vartests=VarOperation:#' + (expTile?.[1].sets[0] ?? nonBasePack?.id ?? 'LoR') + ',==,1',
+            '',
+            '[EventQuestSwitch]',
+            'trigger=StartRound',
+            'buttons=1',
+            'event1=sub/quest.ini',
+            '',
+            '[UIStayB]',
+            'buttons=1',
+            '',
+            '[TileExp]',
+            'side=' + (expTile?.[0] ?? 'TileSide1A'),
+            'xposition=0',
+            'yposition=0',
+            '',
+            '[ActivationHero]',
+            '',
+          ],
+        },
+        ['ActivationHero.ability,Deal {0} damage', 'ActivationHero.master,Attack'],
+        ['packs=D2EBase'],
+        d2eBDir,
+        'D2E',
+      );
+      const d2eBLoaded = readQuestForChecks(d2eBIni);
+      const probs = checkQuest({ game: d2eEnv.game, files: d2eBLoaded.files, qd: d2eBLoaded.qd! });
+      Directory.delete(d2eBDir, true);
+
+      expect(
+        missingAndUnexpected(probs, expTile ? ['ui-stays-quest-change', 'pack-undeclared-tested'] : ['ui-stays-quest-change']),
+      ).toEqual({ missing: [], unexpected: [] });
+    });
+
+    it('detects var-one-char in D2E with and without quest-change links', () => {
+      const d2eDir = '/AppData/Valkyrie/D2E/Editor/D2EOneChar';
+      const ini = writeQuestFiles(
+        {
+          'events.ini': [
+            '[EventStart]',
+            'trigger=EventStart',
+            'buttons=1',
+            'event1=sub/quest.ini',
+            'operations=a,=,1',
+            '',
+          ],
+        },
+        [],
+        [],
+        d2eDir,
+        'D2E',
+      );
+      const loaded = readQuestForChecks(ini);
+      const probs = checkQuest({ game: d2eEnv.game, files: loaded.files, qd: loaded.qd! });
+      Directory.delete(d2eDir, true);
+
+      expect(probs).toContainEqual(expect.objectContaining({ code: 'var-one-char', level: 'breaks' }));
+    });
+
+    it('detects var-one-char as hint in D2E when no quest-change link exists', () => {
+      const d2eDir = '/AppData/Valkyrie/D2E/Editor/D2EOneCharHint';
+      const ini = writeQuestFiles(
+        { 'events.ini': ['[EventStart]', 'trigger=EventStart', 'operations=a,=,1', ''] },
+        [],
+        [],
+        d2eDir,
+        'D2E',
+      );
+      const loaded = readQuestForChecks(ini);
+      const probs = checkQuest({ game: d2eEnv.game, files: loaded.files, qd: loaded.qd! });
+      Directory.delete(d2eDir, true);
+
+      expect(probs).toContainEqual(expect.objectContaining({ code: 'var-one-char', level: 'hint' }));
+    });
   });
 });

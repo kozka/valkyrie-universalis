@@ -19,4 +19,17 @@ describe('readableUrl', () => {
       'https://gitlab.com/api/v4/projects/group%2Fsub%2Fproject/repository/files/covers%2Fmy%20cover.png/raw?ref=master',
     );
   });
+
+  it('storeReadableUrl leaves GitHub raw URLs unchanged', () => {
+    expect(readableUrl('https://github.com/user/repo/raw/main/file.txt')).toBe(
+      'https://github.com/user/repo/raw/main/file.txt',
+    );
+  });
+
+  it.each([
+    'https://gitlab.com/group/proj/-/raw/main/a%20b.txt',
+    'https://gitlab.com/group/proj/-/raw/main/%E0%A4%A',
+  ])('storeReadableUrl rewrites GitLab URL %s to API endpoint', (url) => {
+    expect(readableUrl(url)).toContain('api/v4/projects/');
+  });
 });

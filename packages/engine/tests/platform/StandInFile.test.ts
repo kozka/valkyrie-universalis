@@ -2,6 +2,7 @@
 import { strToU8, zlibSync } from 'fflate';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { ContentData, File, VirtualFileSystem, isStandIn, setFileSystem, standInFile } from '../../src/index.ts';
+import { STAND_IN_SIZE } from '../../src/platform/StandInFile.ts';
 
 /** A real 1×1 PNG: signature, IHDR, IDAT and IEND. */
 function onePixelPng(): Uint8Array {
@@ -49,5 +50,32 @@ describe('standInFile', () => {
     expect(isStandIn('a.png', standInFile('a.png'))).toBe(true);
     expect(isStandIn('a.png', onePixelPng())).toBe(false);
     expect(isStandIn('a.dds', new Uint8Array(4096))).toBe(false);
+  });
+
+  it.each(['.dds', '.png', '.jpg', '.jpeg', '.pvr'])('generates and detects stand-in header for %s', (ext) => {
+    const bytes = standInFile(`test${ext}`, 64, 32);
+    expect(bytes.length > 0 && isStandIn(`test${ext}`, bytes)).toBe(true);
+  });
+
+  it.each(['.dds', '.png', '.jpg', '.jpeg', '.pvr'])('rejects corrupted or truncated stand-in for %s', (ext) => {
+    const bytes = standInFile(`test${ext}`, 64, 32);
+    const corrupted = new Uint8Array(bytes);
+    corrupted[0] ^= 0xff;
+    expect(isStandIn(`test${ext}`, corrupted) || isStandIn(`test${ext}`, new Uint8Array(1))).toBe(false);
+  });
+
+  it('uses default dimensions and STAND_IN_SIZE constant', () => {
+    expect({ defaultPngLength: standInFile('a.png').length, standInSize: STAND_IN_SIZE }).toEqual({
+      defaultPngLength: 33,
+      standInSize: 4096,
+    });
+  });
+
+  it('returns empty bytes for unsupported extensions and treats empty as stand-in', () => {
+    const bytes = standInFile('notes.txt');
+    expect({ length: bytes.length, isStandIn: isStandIn('notes.txt', bytes) }).toEqual({
+      length: 0,
+      isStandIn: true,
+    });
   });
 });

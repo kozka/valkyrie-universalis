@@ -1,6 +1,7 @@
 // Ported from Valkyrie (Apache-2.0), modified: unity/Assets/UnitTests/Editor/ConfigFileTests.cs
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { IniData, IniRead, ValkyrieDebug } from '../src/index.ts';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { setupBasicGame } from './helpers/engineTestHelpers.ts';
+import { ConfigFile, Directory, File, Game, IniData, IniRead, ValkyrieDebug } from '../src/index.ts';
 import { boolTryParse, intTryParse } from '../src/platform/CSharp.ts';
 
 /** bool.Parse: like bool.TryParse, but a value that is not a boolean throws. */
@@ -191,5 +192,61 @@ describe('ConfigFileTests', () => {
     expect(packLanguages.get('base_game')).toBe('English');
     expect(packLanguages.get('expansion1')).toBe('French');
     expect(packLanguages.get('expansion2')).toBe('');
+  });
+});
+
+describe('ConfigFile', () => {
+  const origGame = Game.game;
+
+  beforeEach(() => {
+    ValkyrieDebug.enabled = false;
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+    Game.game = origGame;
+    ValkyrieDebug.enabled = true;
+  });
+
+  it('returns empty packs and languages when config file does not exist', () => {
+    setupBasicGame();
+    Directory.delete('/AppData/Valkyrie', true);
+    const cfg = new ConfigFile();
+    expect({ packs: cfg.getPacks('MoM'), langsSize: cfg.getPackLanguages('MoM').size }).toEqual({
+      packs: [],
+      langsSize: 0,
+    });
+  });
+
+  it('adds, removes, and persists packs and pack languages across reload', () => {
+    setupBasicGame();
+    Directory.delete('/AppData/Valkyrie', true);
+    const cfg = new ConfigFile();
+    cfg.addPack('MoM', 'PackA');
+    cfg.addPack('MoM', 'PackB', 'Spanish');
+    const packsBeforeRemove = cfg.getPacks('MoM');
+    const langB = cfg.getPackLanguages('MoM').get('PackB');
+    cfg.removePack('MoM', 'PackA');
+    const reloadedPacks = new ConfigFile().getPacks('MoM');
+
+    expect({ packsBeforeRemove, langB, reloadedPacks }).toEqual({
+      packsBeforeRemove: ['PackA', 'PackB'],
+      langB: 'Spanish',
+      reloadedPacks: ['PackB'],
+    });
+  });
+
+  it('logs error when save fails to write config file', () => {
+    setupBasicGame();
+    const cfg = new ConfigFile();
+    ValkyrieDebug.enabled = true;
+    const logs: Array<string | undefined> = [];
+    const off = ValkyrieDebug.onLog((m) => logs.push(m));
+    vi.spyOn(File, 'writeAllText').mockImplementation(() => {
+      throw new Error('disk full');
+    });
+    cfg.save();
+    off();
+    expect(logs).toContainEqual(expect.stringContaining('Unable to write to config file'));
   });
 });

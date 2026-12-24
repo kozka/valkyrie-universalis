@@ -4,7 +4,7 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { File, Game, QuestData, VirtualFileSystem, setFileSystem } from '@universalis/engine';
 import { MoMGameType } from '@universalis/module-mom';
-import { buildGraph, circled, type GraphWords } from '../src/editor/graph/model.ts';
+import { buildGraph, circled, testsText, type GraphWords } from '../src/editor/graph/model.ts';
 
 const QUEST = '/Quest';
 
@@ -88,5 +88,100 @@ describe('graph model', () => {
     expect(circled(1)).toBe('①');
     expect(circled(20)).toBe('⑳');
     expect(circled(21)).toBe('(21)');
+  });
+});
+
+describe('editor/graph/model', () => {
+  const wordsFn: GraphWords = {
+    and: 'AND',
+    or: 'OR',
+    dialog: (event) => (event.display ? event.sectionName : ''),
+    label: (button) => button.label.key,
+    picture: () => null,
+  };
+
+  beforeEach(() => {
+    setFileSystem(new VirtualFileSystem());
+    Game.game = { currentLang: 'English', gameType: new MoMGameType(), questsList: {} } as unknown as Game;
+  });
+
+  afterEach(() => {
+    Game.game = null as unknown as Game;
+  });
+
+  it('builds graph nodes for spawns, monsters, activations, items, puzzles, doors, UI, mplace, and missing targets', () => {
+    const events = [
+      '[EventStart]',
+      'trigger=EventStart',
+      'buttons=2',
+      'event1=Spawn1 Puzzle1 Door1 UI1 MPlace1 Missing1',
+      'event1Condition=VarTestsParenthesis:( VarOperation:a,==,1 VarTestsLogicalOperator:AND VarOperation:b,!=,2 VarTestsLogicalOperator:OR VarOperation:c,<=,3 VarTestsParenthesis:)',
+      'event1ConditionAction=disable',
+      'event2=EventRand',
+      'add=QItem1',
+      '[Spawn1]',
+      'monster=CustomMonster1',
+      '[CustomMonster1]',
+      'activations=Act1',
+      'evade=EventEvade',
+      'horror=EventHorror',
+      '[ActivationAct1]',
+      'text=act',
+      '[EventEvade]',
+      'buttons=1',
+      '[EventHorror]',
+      'buttons=1',
+      '[QItem1]',
+      'starting=true',
+      'inspect=EventInspect',
+      '[EventInspect]',
+      'buttons=1',
+      '[Puzzle1]',
+      'class=slide',
+      'buttons=1',
+      '[Door1]',
+      'xposition=0',
+      'yposition=0',
+      'buttons=1',
+      'event1=EventEvade',
+      '[UI1]',
+      'type=UI',
+      'buttons=1',
+      '[MPlace1]',
+      'xposition=0',
+      'yposition=0',
+      '[EventRand]',
+      'random=true',
+      'buttons=1',
+      'event1=EventEvade EventHorror',
+    ].join('\r\n');
+
+    File.writeAllText('/Quest/quest.ini', '[Quest]\r\nformat=21\r\ntype=MoM\r\ndefaultlanguage=English\r\n\r\n[QuestData]\r\nevents.ini\r\n');
+    File.writeAllText('/Quest/events.ini', events);
+    const qd = new QuestData('/Quest/quest.ini');
+    const graph = buildGraph(qd.components, wordsFn);
+
+    expect(
+      Object.fromEntries(
+        ['Spawn1', 'CustomMonster1', 'ActivationAct1', 'QItem1', 'Puzzle1', 'Door1', 'UI1', 'MPlace1', 'Missing1'].map((n) => [
+          n,
+          graph.byName.get(n)?.[0]?.kind,
+        ]),
+      ),
+    ).toEqual({
+      Spawn1: 'spawn',
+      CustomMonster1: 'monster',
+      ActivationAct1: 'activation',
+      QItem1: 'item',
+      Puzzle1: 'puzzle',
+      Door1: 'door',
+      UI1: 'ui',
+      MPlace1: 'mplace',
+      Missing1: 'missing',
+    });
+  });
+
+  it('testsText returns null when tests are null', () => {
+    expect(testsText(null, 'AND', 'OR')).toBeNull();
   });
 });

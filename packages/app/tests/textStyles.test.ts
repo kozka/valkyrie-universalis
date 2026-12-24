@@ -87,4 +87,23 @@ describe('the formats of the texts', () => {
     expect(stylesFor([])).toBe(TEXT_STYLES);
     expect(stylesFor(['TileHall']).map((s) => s.id)).toEqual(['TEST', 'GAIN', 'LOSS', 'MOVE', 'CLUES', 'PLACE', 'TILE', 'NOTE', 'WARNING', 'RULES', 'MYTHOS', 'DIVIDER', 'HERO', 'ACTION']);
   });
+
+  it('around() falls back when {0} placeholder is absent in edi dictionary', () => {
+    const prev = LocalizationRead.selectDictionary('edi')!;
+    const temp = new DictionaryI18n();
+    temp.addData(['.,English', 'EDITOR_STYLE_TEST_TEXT,noplaceholder']);
+    LocalizationRead.removeDictionary('edi');
+    LocalizationRead.addDictionary('edi', temp);
+    try {
+      const testStyle = TEXT_STYLES.find((s) => s.id === 'TEST')!;
+      expect(testStyle.write()).toHaveLength(3);
+    } finally {
+      LocalizationRead.removeDictionary('edi');
+      LocalizationRead.addDictionary('edi', prev);
+    }
+  });
+
+  it('stylesFor returns all TEXT_STYLES for empty selection', () => {
+    expect(stylesFor([])).toHaveLength(TEXT_STYLES.length);
+  });
 });
