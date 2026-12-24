@@ -11,7 +11,7 @@ import { RichText } from '../ui/RichText.tsx';
 import { run } from '../ui/run.ts';
 import { conditionText } from './conditions.ts';
 import { useEditor } from './editorState.ts';
-import { currentSession, select } from './session.ts';
+import { change, currentSession, select } from './session.ts';
 import { edi } from './text.ts';
 
 type Mode = 'start' | 'down' | 'up';
@@ -248,6 +248,22 @@ export function EventTree() {
     ['down', edi('EDITOR_TREE_DOWN', chosen ? selection : '…')],
     ['up', edi('EDITOR_TREE_UP', chosen ? selection : '…')],
   ];
+  const all = [...components().values()];
+  const events = all.filter((c) => c instanceof QuestData.Event);
+  const reached = graph.reachable();
+  const unreachableCount = events.filter((c) => !reached.has(c.sectionName)).length;
+  const createEvent = () => {
+    const comps = Game.get().currentQuest!.qd.components;
+    let n = 1;
+    while (comps.has('EventGraphNew' + n)) n++;
+    const id = 'EventGraphNew' + n;
+    run(() =>
+      change(edi('EDITOR_TREE_NEW_EVENT'), () => {
+        comps.set(id, new QuestData.Event(id));
+        select(id);
+      }),
+    );
+  };
   return (
     <TreeContext.Provider value={tree}>
       <div className="editor-tree">
@@ -265,6 +281,10 @@ export function EventTree() {
               {edi('EDITOR_TREE_TO_END')}
             </label>
           )}
+          <span className="quiet">{edi('EDITOR_TREE_SUMMARY', events.length, unreachableCount)}</span>
+          <button type="button" className="button" onClick={createEvent}>
+            {edi('EDITOR_TREE_NEW_EVENT')}
+          </button>
         </div>
         {mode === 'start' ? (
           <FromStart />

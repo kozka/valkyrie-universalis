@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { PuzzleLock, PuzzlePipe, PuzzleRotate, TileSideData } from '../src/index.ts';
+import { EditorComponentItem, PuzzleLock, PuzzlePipe, PuzzleRotate, TileSideData } from '../src/index.ts';
 
 describe('Valkyrie 4 ported puzzles', () => {
   it('PuzzleLock solves when key reaches exit and round-trips via INI data', () => {
@@ -103,6 +103,30 @@ describe('Valkyrie 4 ported puzzles', () => {
       Game.game = prevGame;
     }
   });
+
+  it('EditorComponentItem.countMatchingItems counts required traits and traitpool', async () => {
+    const { Game } = await import('../src/Game.ts');
+    const prevGame = Game.game;
+    const items = [
+      { containsTrait: (t: string) => t === 'weapon' || t === 'bladed' },
+      { containsTrait: (t: string) => t === 'weapon' || t === 'firearm' },
+      { containsTrait: (t: string) => t === 'tome' },
+    ];
+    Game.game = { cd: { values: () => items } } as unknown as Game;
+    try {
+      const q1 = new QuestData.QItem('QItemTest1');
+      q1.traits = ['weapon'];
+      expect(EditorComponentItem.countMatchingItems(q1)).toBe(2);
+
+      q1.traitpool = ['bladed'];
+      expect(EditorComponentItem.countMatchingItems(q1)).toBe(1);
+
+      q1.traits = ['impossible'];
+      expect(EditorComponentItem.countMatchingItems(q1)).toBe(0);
+    } finally {
+      Game.game = prevGame;
+    }
+  });
 });
 
 import { Game, QuestData, PuzzleLockWindow, PuzzlePipeWindow, PuzzleRotateWindow } from '../src/index.ts';
@@ -184,6 +208,30 @@ describe('Valkyrie 4 puzzle windows and quest tableMat', () => {
       expect(puzzleMap.has('PuzRot')).toBe(true);
       rotWin.finished();
       expect(puzzleMap.has('PuzRot')).toBe(false);
+    } finally {
+      Game.game = prevGame;
+    }
+  });
+
+  it('EditorComponentItem.countMatchingItems counts required traits and traitpool', async () => {
+    const { Game } = await import('../src/Game.ts');
+    const prevGame = Game.game;
+    const items = [
+      { containsTrait: (t: string) => t === 'weapon' || t === 'bladed' },
+      { containsTrait: (t: string) => t === 'weapon' || t === 'firearm' },
+      { containsTrait: (t: string) => t === 'tome' },
+    ];
+    Game.game = { cd: { values: () => items } } as unknown as Game;
+    try {
+      const q1 = new QuestData.QItem('QItemTest1');
+      q1.traits = ['weapon'];
+      expect(EditorComponentItem.countMatchingItems(q1)).toBe(2);
+
+      q1.traitpool = ['bladed'];
+      expect(EditorComponentItem.countMatchingItems(q1)).toBe(1);
+
+      q1.traits = ['impossible'];
+      expect(EditorComponentItem.countMatchingItems(q1)).toBe(0);
     } finally {
       Game.game = prevGame;
     }

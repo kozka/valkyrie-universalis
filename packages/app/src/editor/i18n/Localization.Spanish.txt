@@ -728,3 +728,8 @@ ANALYSIS_ROOMS_UNSAID,{0} eventos colocan una sala con cosas que mirar y apenas 
 ANALYSIS_DULL_TOKENS,{0} de {1} fichas para mirar no cambian nada (ni variable, ni objeto, ni pieza, ni tirada): unas pocas son ambiente o un despiste; tantas obligan a pulsarlo todo. Dales algo que cuente después, o quítalas.
 ANALYSIS_UNREAD,{0} variables se ponen y nada las lee ({1}): lo encontrado no cambia lo que se puede hacer. Usa cada pista después: un botón que aparece, una frase que la nombra, otro final.
 PROBLEM_DANGLING_DOORWAY,La puerta '{entry}' en ({x}, {y}) no lleva a ningún sitio (sin loseta contigua ni ficha de muro o puerta).
+EDITOR_ITEM_MATCHING_COUNT,Objetos que coinciden: {0}
+EDITOR_ITEM_MATCHING_ZERO,Aviso: 0 objetos coinciden con los rasgos elegidos
+EDITOR_TEST_RELOAD,Recargar
+EDITOR_TREE_NEW_EVENT,+ Nuevo evento
+EDITOR_TREE_SUMMARY,{0} eventos · {1} inaccesibles
