@@ -227,6 +227,13 @@ VOICE_DEEPGRAM_NO_KEY,Zadejte klíč pro použití Deepgramu (console.deepgram.c
 VOICE_DEEPGRAM_FAILED,Deepgram to nedokázal přečíst: {0}. Přečetl to hlas prohlížeče.
 VOICE_DEEPGRAM_FAMILY,Druh hlasu
 VOICE_DEEPGRAM_OTHER,Jiný hlas (jeho jméno v playgroundu)
+VOICE_ELEVENLABS,ElevenLabs
+VOICE_ELEVENLABS_KEY,Klíč API ElevenLabs
+VOICE_ELEVENLABS_NO_VOICES,ElevenLabs pro tento klíč nevrátil žádné hlasy.
+VOICE_ELEVENLABS_NOTE,Texty se ke čtení posílají do ElevenLabs. Klíč zůstává v tomto prohlížeči a neukládá se do záloh. Bezplatný tarif je jen pro osobní použití.
+VOICE_ELEVENLABS_NO_KEY,Zadejte klíč pro použití ElevenLabs (elevenlabs.io, Developers → API keys). Do té doby čte hlas prohlížeče.
+VOICE_ELEVENLABS_FAILED,ElevenLabs to nedokázal přečíst: {0}. Přečetl to hlas prohlížeče.
+VOICE_ELEVENLABS_OTHER,Jiný hlas (jeho ID v ElevenLabs)
 HORROR_REMINDER,Připomenout zkoušky hrůzy po aktivaci příšer
 HORROR_REMINDER_TEXT,Krok hrůzy: každý vyšetřovatel provede zkoušku hrůzy proti příšeře v dosahu s nejvyšší hodnotou hrůzy.
 BLANK_TILES,Když dílek chybí, místo zastavení dát prázdný

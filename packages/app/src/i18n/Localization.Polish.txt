@@ -227,6 +227,13 @@ VOICE_DEEPGRAM_NO_KEY,Podaj klucz, aby używać Deepgram (console.deepgram.com).
 VOICE_DEEPGRAM_FAILED,Deepgram nie mógł tego odczytać: {0}. Przeczytał to głos przeglądarki.
 VOICE_DEEPGRAM_FAMILY,Rodzaj głosu
 VOICE_DEEPGRAM_OTHER,Inny głos (jego nazwa w playground)
+VOICE_ELEVENLABS,ElevenLabs
+VOICE_ELEVENLABS_KEY,Klucz API ElevenLabs
+VOICE_ELEVENLABS_NO_VOICES,ElevenLabs nie zwrócił żadnych głosów dla tego klucza.
+VOICE_ELEVENLABS_NOTE,Teksty są wysyłane do ElevenLabs do przeczytania. Klucz zostaje w tej przeglądarce i nie trafia do kopii zapasowych. Plan darmowy jest tylko do użytku osobistego.
+VOICE_ELEVENLABS_NO_KEY,Wpisz klucz, aby używać ElevenLabs (elevenlabs.io, Developers → API keys). Do tego czasu czyta głos przeglądarki.
+VOICE_ELEVENLABS_FAILED,ElevenLabs nie mógł tego przeczytać: {0}. Przeczytał to głos przeglądarki.
+VOICE_ELEVENLABS_OTHER,Inny głos (jego ID w ElevenLabs)
 HORROR_REMINDER,Przypominaj o testach grozy po aktywacji potworów
 HORROR_REMINDER_TEXT,Krok grozy: każdy badacz wykonuje test grozy przeciwko potworowi w zasięgu o najwyższej wartości grozy.
 BLANK_TILES,Pokaż pusty kafel, gdy jakiegoś brakuje, zamiast przerywać

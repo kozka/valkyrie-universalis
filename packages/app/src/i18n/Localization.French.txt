@@ -227,6 +227,13 @@ VOICE_DEEPGRAM_NO_KEY,Saisissez une clé pour utiliser Deepgram (console.deepgra
 VOICE_DEEPGRAM_FAILED,Deepgram n'a pas pu le lire : {0}. La voix du navigateur l'a lu à la place.
 VOICE_DEEPGRAM_FAMILY,Type de voix
 VOICE_DEEPGRAM_OTHER,Autre voix (son nom dans le playground)
+VOICE_ELEVENLABS,ElevenLabs
+VOICE_ELEVENLABS_KEY,Clé d'API ElevenLabs
+VOICE_ELEVENLABS_NO_VOICES,ElevenLabs n'a donné aucune voix pour cette clé.
+VOICE_ELEVENLABS_NOTE,Les textes sont envoyés à ElevenLabs pour être lus. La clé reste dans ce navigateur et n'est pas incluse dans les sauvegardes. L'offre gratuite est réservée à un usage personnel.
+VOICE_ELEVENLABS_NO_KEY,Saisissez une clé pour utiliser ElevenLabs (elevenlabs.io, Developers → API keys). En attendant, la voix du navigateur lit.
+VOICE_ELEVENLABS_FAILED,ElevenLabs n'a pas pu le lire : {0}. La voix du navigateur l'a lu à la place.
+VOICE_ELEVENLABS_OTHER,Autre voix (son ID dans ElevenLabs)
 HORROR_REMINDER,Rappeler les tests d'horreur après l'activation des monstres
 HORROR_REMINDER_TEXT,Étape d'horreur : chaque investigateur fait un test d'horreur contre le monstre à portée qui a la plus haute valeur d'horreur.
 BLANK_TILES,Placer une tuile vierge s'il en manque une, au lieu de s'arrêter

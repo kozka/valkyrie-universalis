@@ -1,11 +1,12 @@
 // Not in Valkyrie: reading a text aloud with the browser's own voices (Web Speech API), for the event windows (Valkyrie
 // issue #390, docs/peticiones.md). The text is cleaned first: no formatting tags, and the games' symbols said by name.
-// Options can pick an online voice instead, Gemini's (ui/geminiSpeech.ts), Speechify's (ui/speechifySpeech.ts) or
-// Deepgram's (ui/deepgramSpeech.ts); if it fails, the browser's voice reads the text.
+// Options can pick an online voice instead, Gemini's (ui/geminiSpeech.ts), Speechify's (ui/speechifySpeech.ts),
+// Deepgram's (ui/deepgramSpeech.ts) or ElevenLabs' (ui/elevenlabsSpeech.ts); if it fails, the browser's voice reads the text.
 import { useSyncExternalStore } from 'react';
 import { Game } from '@universalis/engine';
 import { languageCode } from './languages.ts';
 import { deepgramReady, deepgramSpeak } from './deepgramSpeech.ts';
+import { elevenlabsReady, elevenlabsSpeak } from './elevenlabsSpeech.ts';
 import { geminiReady, geminiSpeak } from './geminiSpeech.ts';
 import { stopPcm } from './pcmPlayer.ts';
 import { browserVoice, voiceEngine } from './preferences.ts';
@@ -34,6 +35,7 @@ export function readingAloud(): boolean {
   if (engine === 'gemini') return geminiReady() || canSpeak();
   if (engine === 'speechify') return speechifyReady() || canSpeak();
   if (engine === 'deepgram') return deepgramReady() || canSpeak();
+  if (engine === 'elevenlabs') return elevenlabsReady() || canSpeak();
   return canSpeak() && engine === 'browser';
 }
 
@@ -78,7 +80,16 @@ export function speak(id: string, text: string): void {
     if (session === mine && reading === id) setReading(null);
   };
   const engine = voiceEngine();
-  const online = engine === 'gemini' && geminiReady() ? geminiSpeak(said) : engine === 'speechify' && speechifyReady() ? speechifySpeak(said, code) : engine === 'deepgram' && deepgramReady() ? deepgramSpeak(said, code) : null;
+  const online =
+    engine === 'gemini' && geminiReady()
+      ? geminiSpeak(said)
+      : engine === 'speechify' && speechifyReady()
+        ? speechifySpeak(said, code)
+        : engine === 'deepgram' && deepgramReady()
+          ? deepgramSpeak(said, code)
+          : engine === 'elevenlabs' && elevenlabsReady()
+            ? elevenlabsSpeak(said, code)
+            : null;
   if (online !== null) {
     setReading(id);
     online.then(done, () => {

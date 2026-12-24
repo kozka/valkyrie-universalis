@@ -295,3 +295,86 @@ test('downloads a backup of what it keeps and puts it back', async ({ page }, te
   expect(await keptSize(page, 'AppData/Valkyrie/Download/Kept.valkyrie')).toBeGreaterThan(0);
   expect(errors).toEqual([]);
 });
+
+// ElevenLabs, one more online voice (ui/elevenlabsSpeech.ts): with the player's key it lists the voices, those of the
+// game's language first, reads with the one chosen and says how long it took; when ElevenLabs says no, why, and the
+// browser's voice reads instead. ElevenLabs' answers are made up here: nothing goes out.
+test('ElevenLabs reads with the player\'s key, the model and the voice chosen', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  const voices = {
+    voices: [
+      { voice_id: 'v-en', name: 'George', category: 'premade', labels: { gender: 'male', language: 'en' } },
+      { voice_id: 'v-es', name: 'Lucía', category: 'premade', labels: { gender: 'female', accent: 'castilian', language: 'es' } },
+    ],
+    has_more: false,
+  };
+  const keys: string[] = [];
+  await page.route('https://api.elevenlabs.io/v2/voices**', async (route) => {
+    keys.push((await route.request().headerValue('xi-api-key')) ?? '');
+    await route.fulfill({ json: voices });
+  });
+  const asked: { url: string; key: string; body: { text: string; model_id: string; language_code?: string } }[] = [];
+  let refuse = false;
+  await page.route('https://api.elevenlabs.io/v1/text-to-speech/**', async (route) => {
+    const request = route.request();
+    asked.push({ url: request.url(), key: (await request.headerValue('xi-api-key')) ?? '', body: request.postDataJSON() });
+    if (refuse) await route.fulfill({ status: 401, json: { detail: { status: 'invalid_api_key', message: 'Invalid API key' } } });
+    // A fifth of a second of silence, 16-bit at 24 kHz
+    else await route.fulfill({ status: 200, contentType: 'audio/pcm', body: Buffer.alloc(24000 * 0.2 * 2) });
+  });
+  await page.goto('/?schematic');
+  await openOptions(page);
+  await page.getByText('Opciones avanzadas').click();
+  const voice = page.getByRole('combobox', { name: 'Voz para leer en voz alta' });
+  await pick(voice, 'ElevenLabs');
+  // Without a key, nothing to try yet
+  await expect(page.getByText('Pon una clave para usar ElevenLabs')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Probar la voz' })).toHaveCount(0);
+
+  await page.getByLabel('Clave de la API de ElevenLabs').fill('sk_test');
+  const which = page.getByRole('combobox', { name: 'Voz', exact: true });
+  await expect(which.locator('option')).toHaveText(['La mejor para el idioma', 'Lucía (♀, castilian)', 'George (♂)']);
+  expect(keys.at(-1)).toBe('sk_test');
+  await expect(page.getByRole('combobox', { name: 'Modelo' }).locator('option:checked')).toHaveText('eleven_flash_v2_5');
+
+  // The best one for Spanish is Lucía, read with Flash in Spanish
+  await page.getByRole('button', { name: 'Probar la voz' }).click();
+  await expect(page.getByRole('status')).toContainText('Primer sonido a los');
+  expect(asked[0]!.url).toBe('https://api.elevenlabs.io/v1/text-to-speech/v-es/stream?output_format=pcm_24000');
+  expect(asked[0]!.key).toBe('sk_test');
+  expect(asked[0]!.body).toEqual({ text: 'La puerta se abre con un crujido. Algo espera en la oscuridad.', model_id: 'eleven_flash_v2_5', language_code: 'es' });
+
+  // Another voice and model: Multilingual v2 is not told the language
+  await pick(which, 'George (♂)');
+  await pick(page.getByRole('combobox', { name: 'Modelo' }), 'eleven_multilingual_v2');
+  await expect(page.getByRole('button', { name: 'Probar la voz' })).toBeEnabled();
+  await page.getByRole('button', { name: 'Probar la voz' }).click();
+  await expect.poll(() => asked.length).toBe(2);
+  expect(asked[1]!.url).toContain('/text-to-speech/v-en/stream');
+  expect(asked[1]!.body).toEqual({ text: 'La puerta se abre con un crujido. Algo espera en la oscuridad.', model_id: 'eleven_multilingual_v2' });
+  await expect(page.getByRole('status')).toContainText('eleven_multilingual_v2');
+
+  // A voice of the library, typed by its id, is used even if the list does not have it
+  const other = page.getByLabel('Otra voz (su ID en ElevenLabs)');
+  await other.fill('libraryVoice123');
+  await other.press('Enter');
+  await expect(which.locator('option:checked')).toHaveText('libraryVoice123');
+
+  // When ElevenLabs says no, it says why
+  refuse = true;
+  await page.getByRole('button', { name: 'Probar la voz' }).click();
+  await expect(page.getByRole('alert')).toContainText('ElevenLabs no ha podido leerlo: Invalid API key. Lo ha leído la voz del navegador.');
+  expect(asked.at(-1)!.url).toContain('/text-to-speech/libraryVoice123/stream');
+  await page.screenshot({ path: test.info().outputPath('04-options-elevenlabs.png'), fullPage: true });
+
+  // Kept in config.ini, and the key in this browser only
+  await page.reload();
+  await openOptions(page);
+  await page.getByText('Opciones avanzadas').click();
+  await expect(voice.locator('option:checked')).toHaveText('ElevenLabs');
+  await expect(page.getByLabel('Clave de la API de ElevenLabs')).toHaveValue('sk_test');
+  await expect(page.getByRole('combobox', { name: 'Modelo' }).locator('option:checked')).toHaveText('eleven_multilingual_v2');
+  await pick(voice, 'La del navegador');
+  expect(errors).toEqual([]);
+});

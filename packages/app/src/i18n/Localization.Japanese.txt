@@ -227,6 +227,13 @@ VOICE_DEEPGRAM_NO_KEY,Deepgram を使うにはキーを入力してください�
 VOICE_DEEPGRAM_FAILED,Deepgram は読み上げられませんでした：{0}。代わりにブラウザーの音声が読みました。
 VOICE_DEEPGRAM_FAMILY,音声の種類
 VOICE_DEEPGRAM_OTHER,ほかの音声（playground での名前）
+VOICE_ELEVENLABS,ElevenLabs
+VOICE_ELEVENLABS_KEY,ElevenLabs の API キー
+VOICE_ELEVENLABS_NO_VOICES,このキーでは ElevenLabs から音声が返されませんでした。
+VOICE_ELEVENLABS_NOTE,テキストは読み上げのために ElevenLabs に送信されます。キーはこのブラウザーにのみ保存され、バックアップには含まれません。無料プランは個人利用のみです。
+VOICE_ELEVENLABS_NO_KEY,ElevenLabs を使うにはキーを入力してください（elevenlabs.io、Developers → API keys）。それまではブラウザーの音声が読み上げます。
+VOICE_ELEVENLABS_FAILED,ElevenLabs は読み上げられませんでした：{0}。代わりにブラウザーの音声が読み上げました。
+VOICE_ELEVENLABS_OTHER,ほかの音声（ElevenLabs での ID）
 HORROR_REMINDER,モンスターの行動後に恐怖判定を知らせる
 HORROR_REMINDER_TEXT,恐怖ステップ：各探索者は、範囲内で恐怖値が最も高いモンスターに対して恐怖判定を行う。
 BLANK_TILES,タイルがないときは止めずに白紙のタイルを置く

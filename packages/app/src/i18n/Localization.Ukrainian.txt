@@ -227,6 +227,13 @@ VOICE_DEEPGRAM_NO_KEY,Введіть ключ, щоб використовува
 VOICE_DEEPGRAM_FAILED,Deepgram не зміг прочитати: {0}. Прочитав голос браузера.
 VOICE_DEEPGRAM_FAMILY,Тип голосу
 VOICE_DEEPGRAM_OTHER,Інший голос (його назва в playground)
+VOICE_ELEVENLABS,ElevenLabs
+VOICE_ELEVENLABS_KEY,Ключ API ElevenLabs
+VOICE_ELEVENLABS_NO_VOICES,ElevenLabs не повернув голосів для цього ключа.
+VOICE_ELEVENLABS_NOTE,Тексти надсилаються до ElevenLabs для читання. Ключ залишається в цьому браузері й не потрапляє до резервних копій. Безкоштовний тариф — лише для особистого використання.
+VOICE_ELEVENLABS_NO_KEY,Введіть ключ, щоб використовувати ElevenLabs (elevenlabs.io, Developers → API keys). Поки що читає голос браузера.
+VOICE_ELEVENLABS_FAILED,ElevenLabs не зміг прочитати: {0}. Натомість прочитав голос браузера.
+VOICE_ELEVENLABS_OTHER,Інший голос (його ID в ElevenLabs)
 HORROR_REMINDER,Нагадувати про перевірки жаху після активації монстрів
 HORROR_REMINDER_TEXT,Крок жаху: кожен слідчий проходить перевірку жаху проти монстра в межах досяжності з найбільшим значенням жаху.
 BLANK_TILES,Показувати порожній тайл замість зупинки, якщо тайла немає

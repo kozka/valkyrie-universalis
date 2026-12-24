@@ -226,6 +226,13 @@ VOICE_DEEPGRAM_NO_KEY,Pon una clave para usar Deepgram (console.deepgram.com). M
 VOICE_DEEPGRAM_FAILED,Deepgram no ha podido leerlo: {0}. Lo ha leído la voz del navegador.
 VOICE_DEEPGRAM_FAMILY,Tipo de voz
 VOICE_DEEPGRAM_OTHER,Otra voz (su nombre en el playground)
+VOICE_ELEVENLABS,ElevenLabs
+VOICE_ELEVENLABS_KEY,Clave de la API de ElevenLabs
+VOICE_ELEVENLABS_NO_VOICES,ElevenLabs no ha dado voces para esta clave.
+VOICE_ELEVENLABS_NOTE,Los textos se mandan a ElevenLabs para leerlos. La clave se queda en este navegador y no va en las copias de seguridad. El plan gratis es solo para uso personal.
+VOICE_ELEVENLABS_NO_KEY,Pon una clave para usar ElevenLabs (elevenlabs.io, Developers → API keys). Mientras, lee la voz del navegador.
+VOICE_ELEVENLABS_FAILED,ElevenLabs no ha podido leerlo: {0}. Lo ha leído la voz del navegador.
+VOICE_ELEVENLABS_OTHER,Otra voz (su ID en ElevenLabs)
 HORROR_REMINDER,Recordar las tiradas de Horror tras activar los monstruos
 HORROR_REMINDER_TEXT,Paso de Horror: cada investigador hace una tirada de Horror contra el monstruo dentro del alcance con mayor puntuación de Horror.
 BLANK_TILES,Poner una loseta en blanco si falta alguna, en vez de parar
