@@ -118,6 +118,8 @@ export class TileSideData extends GenericData {
   pxPerSquare = 0;
   aspect = 0;
   reverse = '';
+  doors: string[] = [];
+  gridSize: { x: number; y: number } = { x: 0, y: 0 };
   static override type = 'TileSide';
 
   constructor(name: string, content: Map<string, string>, path: string, sets: string[] | null = null) {
@@ -153,6 +155,29 @@ export class TileSideData extends GenericData {
     if (content.has('reverse')) {
       this.reverse = content.get('reverse')!;
     }
+
+    // Optional doorway edge declarations (e.g. "N S E:1.75")
+    if (content.has('doors')) {
+      this.doors = (content.get('doors') ?? '').trim().split(/\s+/).filter(Boolean);
+    }
+
+    // Optional world-unit footprint (e.g. "7 3.5") for editor/validator bounds
+    if (content.has('size')) {
+      const parts = (content.get('size') ?? '').trim().split(/\s+/).filter(Boolean);
+      if (parts.length >= 2) {
+        const w = floatTryParse(parts[0]);
+        const h = floatTryParse(parts[1]);
+        if (w.ok && h.ok) {
+          this.gridSize = { x: w.value, y: h.value };
+        }
+      }
+    }
+  }
+
+  getWorldSize(rotation = 0): { x: number; y: number } {
+    const size = this.gridSize.x > 0 && this.gridSize.y > 0 ? this.gridSize : { x: 7, y: 7 };
+    const rot = ((rotation % 360) + 360) % 360;
+    return rot === 90 || rot === 270 ? { x: size.y, y: size.x } : size;
   }
 }
 
