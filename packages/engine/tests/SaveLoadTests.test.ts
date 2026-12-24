@@ -1,6 +1,23 @@
 // Ported from Valkyrie (Apache-2.0), modified: unity/Assets/UnitTests/Editor/SaveLoadTests.cs
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { Quest, SaveManager, ValkyrieDebug, VersionManager } from '../src/index.ts';
+import { strToU8, zipSync } from 'fflate';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { makePng, setupBasicGame } from './helpers/engineTestHelpers.ts';
+import {
+  Application,
+  ContentData,
+  Directory,
+  File,
+  Game,
+  IOException,
+  Path,
+  Quest,
+  QuestData,
+  SaveData,
+  SaveManager,
+  ValkyrieDebug,
+  VersionManager,
+  ZipManager,
+} from '../src/index.ts';
 import { NewLine } from '../src/platform/CSharp.ts';
 
 /**
@@ -284,5 +301,199 @@ describe('SaveLoadTests', () => {
 
     // Act & Assert
     expect(VersionManager.versionNewerOrEqual(minVersion, saveVersion), 'Exact minimum version should be accepted').toBe(true);
+  });
+});
+
+function writeMinimalQuestFiles(questDir: string, type = 'D2E'): void {
+  Directory.createDirectory(questDir);
+  File.writeAllText(
+    Path.combine(questDir, 'quest.ini'),
+    `[Quest]\nformat=21\ntype=${type}\ndefaultlanguage=English\nminhero=1\nmaxhero=4\n\n[QuestText]\nLocalization.English.txt\n\n[QuestData]\nevents.ini\n`,
+  );
+  File.writeAllText(
+    Path.combine(questDir, 'Localization.English.txt'),
+    '.,English\nquest.name,Test Quest\nEventStart.text,Hello\n',
+  );
+  File.writeAllText(
+    Path.combine(questDir, 'events.ini'),
+    '[EventStart]\ntrigger=EventStart\nbuttons=0\n',
+  );
+}
+
+describe('SaveManager and SaveData', () => {
+  const origQuit = Application.quit;
+  const origOnLoad = SaveManager.onLoad;
+  const origOnSaved = SaveManager.onSaved;
+  const origGame = Game.game;
+
+  beforeEach(() => {
+    ValkyrieDebug.enabled = false;
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+    Application.quit = origQuit;
+    SaveManager.onLoad = origOnLoad;
+    SaveManager.onSaved = origOnSaved;
+    ZipManager.lastError = null;
+    SaveManager.lastSaveError = null;
+    Game.game = origGame;
+    ValkyrieDebug.enabled = true;
+  });
+
+  const writeSaveZip = (
+    questDir: string,
+    saveIni: string,
+    questIni = File.readAllText(Path.combine(questDir, 'quest.ini')),
+  ) => {
+    const savePath = SaveManager.getSaveFilePath(1);
+    Directory.createDirectory(Path.getDirectoryName(savePath)!);
+    File.writeAllBytes(
+      savePath,
+      zipSync({
+        'save.ini': strToU8(saveIni),
+        'quest/quest.ini': strToU8(questIni),
+        'quest/Localization.English.txt': strToU8('.,English\nquest.name,Test Quest\n'),
+        'quest/events.ini': strToU8('[EventStart]\ntrigger=EventStart\nbuttons=0\n'),
+        'image.png': makePng(),
+      }),
+    );
+  };
+
+  it('reports saveExists() as false when no saves exist', () => {
+    setupBasicGame();
+    expect(SaveManager.saveExists()).toBe(false);
+  });
+
+  it('marks old-version save as invalid while loading its imageData', () => {
+    setupBasicGame();
+    const questDir = '/Quests/SaveCov';
+    writeMinimalQuestFiles(questDir, '');
+    writeSaveZip(
+      questDir,
+      `[Quest]\npath=/Temp/Valkyrie/Load/quest/quest.ini\noriginalpath=${questDir}\nquestname=Old\nvalkyrie=0.1.0\ntime=01/02/2026 10:20:30\n`,
+    );
+    const sd = new SaveData(1);
+    SaveManager.load(1);
+    expect({ exists: SaveManager.saveExists(), valid: sd.valid, hasImage: sd.imageData !== null }).toEqual({
+      exists: true,
+      valid: false,
+      hasImage: true,
+    });
+  });
+
+  it.each([
+    [
+      'invalid time format',
+      '[Quest]\npath=/Temp/Valkyrie/Load/quest/quest.ini\noriginalpath=/Quests/SaveCov\nquestname=BadTime\nvalkyrie=1.0.0\ntime=not-a-date\n',
+      undefined,
+    ],
+    [
+      'invalid quest format',
+      '[Quest]\npath=/Temp/Valkyrie/Load/quest/quest.ini\noriginalpath=/Quests/SaveCov\nquestname=BadQ\nvalkyrie=1.0.0\ntime=01/02/2026 10:20:30\n',
+      '[Quest]\nformat=999\n',
+    ],
+  ])('marks SaveData invalid on %s', (_label, saveIni, questIni) => {
+    setupBasicGame();
+    const questDir = '/Quests/SaveCov';
+    writeMinimalQuestFiles(questDir, '');
+    writeSaveZip(questDir, saveIni, questIni);
+    SaveManager.load(1);
+    SaveManager.load(3);
+    expect(new SaveData(1).valid).toBe(false);
+  });
+
+  it('maps legacy pack names FA, CotW, MoM1E on SaveManager.load', () => {
+    const { game } = setupBasicGame();
+    const loadSpy = vi.spyOn(game.contentLoader, 'loadContentID').mockImplementation(() => {});
+    vi.spyOn(game.gameType, 'displayHeroes').mockReturnValueOnce(false);
+    const questDir = '/Quests/SaveCov';
+    writeMinimalQuestFiles(questDir, '');
+    writeSaveZip(
+      questDir,
+      `[Quest]\npath=${questDir}/quest.ini\noriginalpath=${questDir}\nquestname=Legacy\nvalkyrie=1.0.0\ntime=01/02/2026 10:20:30\n\n[Packs]\nFA\nCotW\nMoM1E\n`,
+    );
+    SaveManager.load(1);
+    expect(loadSpy.mock.calls.map((c) => c[0])).toEqual(expect.arrayContaining(['FAI', 'CotWI', 'MoM1EI']));
+  });
+
+  it.each([
+    [new IOException('io fail'), 'save-unreadable', 'io fail'],
+    [new Error('generic fail'), 'save-unloadable', 'generic fail'],
+    ['string fail', 'save-unloadable', 'string fail'],
+  ] as const)('SaveManager.load calls Application.quit on %s', (err, reason, substr) => {
+    setupBasicGame();
+    const questDir = '/Quests/SaveCov';
+    writeMinimalQuestFiles(questDir, '');
+    writeSaveZip(
+      questDir,
+      `[Quest]\npath=${questDir}/quest.ini\noriginalpath=${questDir}\nquestname=Ok\nvalkyrie=1.0.0\ntime=01/02/2026 10:20:30\n`,
+    );
+    const quitSpy = vi.fn();
+    Application.quit = quitSpy;
+    vi.spyOn(Directory, 'delete').mockImplementationOnce(() => {
+      throw err;
+    });
+    SaveManager.load(1);
+    expect(quitSpy).toHaveBeenCalledWith(reason, expect.any(String), expect.stringContaining(substr));
+  });
+
+  it('saveWithScreen creates missing directories and invokes onSaved callback', () => {
+    const { game } = setupBasicGame();
+    const questDir = '/Quests/SaveCov';
+    writeMinimalQuestFiles(questDir);
+    game.currentQuest = new Quest(new QuestData.Quest(questDir));
+    game.currentQuest.fromSavegame = true;
+    Directory.delete(Game.appData(), true);
+    Directory.delete(ContentData.tempValkyriePath, true);
+
+    SaveManager.onSaved = null;
+    SaveManager.saveWithScreen(1, false);
+
+    const savedSpy = vi.fn();
+    SaveManager.onSaved = savedSpy;
+    game.currentQuest.fromSavegame = false;
+    SaveManager.saveWithScreen(1, false);
+    expect(savedSpy).toHaveBeenCalled();
+  });
+
+  it.each([
+    [null, 'Unable to create/update container file'],
+    ['mock zip error', 'mock zip error'],
+  ])('saveWithScreen records lastSaveError when writeZipAsync returns false (lastError=%j)', (lastError, expectedSubstr) => {
+    const { game } = setupBasicGame();
+    const questDir = '/Quests/SaveCov';
+    writeMinimalQuestFiles(questDir);
+    game.currentQuest = new Quest(new QuestData.Quest(questDir));
+    vi.spyOn(ZipManager, 'writeZipAsync').mockReturnValueOnce(false);
+    ZipManager.lastError = lastError;
+    SaveManager.saveWithScreen(1, false);
+    expect(SaveManager.lastSaveError).toContain(expectedSubstr);
+  });
+
+  it.each([
+    [new IOException('cannot write'), 'cannot write'],
+    [new Error('other write err'), 'other write err'],
+  ])('saveWithScreen records lastSaveError when File.writeAllText throws %s', (err, expectedMsg) => {
+    const { game } = setupBasicGame();
+    const questDir = '/Quests/SaveCov';
+    writeMinimalQuestFiles(questDir);
+    game.currentQuest = new Quest(new QuestData.Quest(questDir));
+    vi.spyOn(File, 'writeAllText').mockImplementationOnce(() => {
+      throw err;
+    });
+    SaveManager.saveWithScreen(1, false);
+    expect(SaveManager.lastSaveError).toBe(expectedMsg);
+  });
+
+  it('saveWithScreen handles wait4PreviousSave error on quit', () => {
+    const { game } = setupBasicGame();
+    const questDir = '/Quests/SaveCov';
+    writeMinimalQuestFiles(questDir);
+    game.currentQuest = new Quest(new QuestData.Quest(questDir));
+    vi.spyOn(ZipManager, 'wait4PreviousSave').mockImplementationOnce(() => {
+      throw new Error('wait err');
+    });
+    expect(() => SaveManager.saveWithScreen(1, true)).not.toThrow();
   });
 });

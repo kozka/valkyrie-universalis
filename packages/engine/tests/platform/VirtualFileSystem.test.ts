@@ -14,6 +14,7 @@ import {
   type CaseMismatch,
   type FileSystemChange,
 } from '../../src/index.ts';
+import { normalizePath, pathKey } from '../../src/platform/VirtualFileSystem.ts';
 
 describe('VirtualFileSystem', () => {
   beforeEach(() => {
@@ -138,5 +139,140 @@ describe('VirtualFileSystem', () => {
     expect(File.readAllText('/AppData/Valkyrie/MoM/Save/save1.vSave')).toBe('save');
     expect(File.exists('/Temp/Other/quest.ini')).toBe(false);
     expect(File.exists('/Temp/Q/quest.ini')).toBe(true);
+  });
+
+  it('normalizes paths and builds case-insensitive keys', () => {
+    expect({
+      normalized: normalizePath('a\\b/./c/../d//'),
+      asciiKey: pathKey('/abc'),
+      eszettKey: pathKey('/straße'),
+    }).toEqual({
+      normalized: '/a/b/d',
+      asciiKey: '/ABC',
+      eszettKey: '/STRAßE',
+    });
+  });
+
+  it('overwrites case-insensitively and emits case mismatch events', () => {
+    const vfs = new VirtualFileSystem();
+    const mismatches: string[] = [];
+    vfs.onCaseMismatch((m) => mismatches.push(`${m.requested}->${m.actual}`));
+
+    vfs.writeFile('/Dir/File.txt', new Uint8Array([1, 2]));
+    vfs.writeFile('/Dir/file.txt', new Uint8Array([3, 4, 5]));
+    expect({
+      actual: vfs.actualFilePath('/dir/FILE.TXT'),
+      mismatches,
+      size: vfs.fileSize('/Dir/File.txt'),
+      data: vfs.readFile('/Dir/File.txt'),
+      source: vfs.fileSource('/Dir/File.txt'),
+    }).toEqual({
+      actual: '/Dir/File.txt',
+      mismatches: ['/dir/FILE.TXT->/Dir/File.txt'],
+      size: 3,
+      data: new Uint8Array([3, 4, 5]),
+      source: new Uint8Array([3, 4, 5]),
+    });
+  });
+
+  it('supports lazy file writers and returns null for missing entries', () => {
+    const vfs = new VirtualFileSystem();
+    vfs.writeFile('/Dir/Sub/Lazy.txt', () => new Uint8Array([9]), 1);
+    expect({
+      lazy: vfs.readFile('/Dir/Sub/Lazy.txt'),
+      missingSize: vfs.fileSize('/missing'),
+      missingRead: vfs.readFile('/missing'),
+      missingSource: vfs.fileSource('/missing'),
+      missingActual: vfs.actualFilePath('/missing'),
+    }).toEqual({
+      lazy: new Uint8Array([9]),
+      missingSize: null,
+      missingRead: null,
+      missingSource: null,
+      missingActual: null,
+    });
+  });
+
+  it.each([
+    ['root path', (vfs: VirtualFileSystem) => vfs.writeFile('/', new Uint8Array(0)), /root path/],
+    ['file in the way', (vfs: VirtualFileSystem) => vfs.writeFile('/Dir/File.txt/child', new Uint8Array(0)), /file is in the way/],
+    ['folder conflict', (vfs: VirtualFileSystem) => vfs.writeFile('/Dir/Sub', new Uint8Array(0)), /folder has that name/],
+    ['createDirectory over file', (vfs: VirtualFileSystem) => vfs.createDirectory('/Dir/File.txt'), /file is in the way/],
+  ])('throws on invalid path operation (%s)', (_label, op, pattern) => {
+    const vfs = new VirtualFileSystem();
+    vfs.writeFile('/Dir/File.txt', new Uint8Array([1]));
+    vfs.writeFile('/Dir/Sub/Lazy.txt', new Uint8Array([2]));
+    expect(() => op(vfs)).toThrow(pattern);
+  });
+
+  it('lists files and directories with and without recursion', () => {
+    const vfs = new VirtualFileSystem();
+    vfs.writeFile('/Dir/File.txt', new Uint8Array([1]));
+    vfs.writeFile('/Dir/Sub/Lazy.txt', new Uint8Array([2]));
+    expect({
+      shallowFiles: vfs.listFiles('/Dir', false),
+      recursiveFiles: vfs.listFiles('/Dir', true),
+      missingFiles: vfs.listFiles('/missing', true),
+      recursiveDirs: vfs.listDirectories('/Dir', true),
+      missingDirs: vfs.listDirectories('/missing', false),
+    }).toEqual({
+      shallowFiles: ['/Dir/File.txt'],
+      recursiveFiles: ['/Dir/File.txt', '/Dir/Sub/Lazy.txt'],
+      missingFiles: [],
+      recursiveDirs: ['/Dir/Sub'],
+      missingDirs: [],
+    });
+  });
+
+  it('deletes files and directories and returns false for missing targets', () => {
+    const vfs = new VirtualFileSystem();
+    vfs.writeFile('/Dir/File.txt', new Uint8Array([1]));
+    expect({
+      delMissingFile: vfs.deleteFile('/missing'),
+      delFile: vfs.deleteFile('/Dir/File.txt'),
+      delMissingDir: vfs.deleteDirectory('/missing'),
+      delDir: vfs.deleteDirectory('/Dir'),
+      delRoot: vfs.deleteDirectory('/'),
+    }).toEqual({
+      delMissingFile: false,
+      delFile: true,
+      delMissingDir: false,
+      delDir: true,
+      delRoot: true,
+    });
+  });
+
+  it('stops notifying listeners after unsubscribe', () => {
+    const vfs = new VirtualFileSystem();
+    const changes: string[] = [];
+    const unsubChange = vfs.onChange((c) => changes.push(`${c.kind}:${c.path}`));
+    const unsubCase = vfs.onCaseMismatch(() => {});
+    unsubChange();
+    unsubCase();
+    vfs.writeFile('/after.txt', new Uint8Array([1]));
+    expect(changes).toEqual([]);
+  });
+
+  it('supports virtual trees with and without custom readers', () => {
+    const vfs = new VirtualFileSystem();
+    vfs.mountVirtualTree('/Import', (rel) => rel === 'a.png');
+    vfs.mountVirtualTree(
+      '/Content',
+      (rel) => rel === 'b.txt',
+      () => new Uint8Array([65]),
+    );
+    expect({
+      dirExists: vfs.directoryExists('/Import'),
+      aExists: vfs.fileExists('/Import/a.png'),
+      aBytes: vfs.readFile('/Import/a.png'),
+      nopeExists: vfs.fileExists('/Import/nope.png'),
+      bBytes: vfs.readFile('/Content/b.txt'),
+    }).toEqual({
+      dirExists: true,
+      aExists: true,
+      aBytes: new Uint8Array(0),
+      nopeExists: false,
+      bBytes: new Uint8Array([65]),
+    });
   });
 });

@@ -1,7 +1,7 @@
 // Ported from Valkyrie (Apache-2.0), modified: unity/Assets/UnitTests/Editor/LocalizationReadTests.cs
 // The "logic" tests that re-implement Valkyrie's loops in the test itself are kept, as in the original.
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { DictionaryI18n, LocalizationRead, StringKey, ValkyrieDebug } from '../src/index.ts';
+import { DictionaryI18n, Game, LocalizationRead, StringKey, ValkyrieDebug } from '../src/index.ts';
 
 function countMatches(s: string, pattern: string): number {
   return (s.match(new RegExp(pattern, 'g')) ?? []).length;
@@ -367,5 +367,79 @@ describe('LocalizationReadTests', () => {
     // It replaces "{0}" with "{0}", leaving the string unchanged.
     const sk = new StringKey('val', 'KEY_ERR', '{0}:' + 5);
     expect(LocalizationRead.dictLookup(sk)).toBe('Count: {0}');
+  });
+
+  describe('LocalizationRead extra coverage', () => {
+    let savedGame: Game | null;
+
+    beforeEach(() => {
+      savedGame = Game.game;
+      Game.game = { currentLang: 'English', fallbackLang: '' } as unknown as Game;
+    });
+
+    afterEach(() => {
+      Game.game = savedGame;
+    });
+
+    it('formats group translations with language switching and rich-text tags', () => {
+      const d = new DictionaryI18n(
+        ['.,English', 'GREET,Hello {0} [b]bold[/b] [i]ital[/i] [u]under[/u]', 'UNCLOSED,[b][i]hi'],
+        'English',
+      );
+      d.addData(['.,French', 'GREET,Bonjour {0}']);
+      LocalizationRead.addDictionary('val', d);
+      LocalizationRead.addDictionary('qst', new DictionaryI18n(['.,English'], 'English'));
+
+      LocalizationRead.addRequiredLanguage('French');
+      LocalizationRead.changeCurrentLangTo('French');
+      const langAfterFrench = d.currentLanguage;
+      LocalizationRead.updateScenarioText('SCEN_KEY', 'Scenario Value');
+      LocalizationRead.registerKeyInGroup(new StringKey('val', 'GREET'), 'grp1');
+      LocalizationRead.setGroupTranslationLanguage('grp1', 'English');
+      const frenchWithGroup = LocalizationRead.dictLookup(new StringKey('val', '{val:GREET:{0}:World}'));
+
+      LocalizationRead.changeCurrentLangTo('English');
+      const unclosed = LocalizationRead.dictLookup(new StringKey('val', '{val:UNCLOSED}'));
+
+      expect({
+        lang: langAfterFrench,
+        scenarioVal: LocalizationRead.dicts.get('qst')!.getValue('SCEN_KEY'),
+        frenchWithGroup,
+        unclosed,
+      }).toEqual({
+        lang: 'French',
+        scenarioVal: 'Scenario Value',
+        frenchWithGroup: 'Bonjour World [Hello World <b>bold</b> <i>ital</i> <b>under</b>]',
+        unclosed: '<b><i>hi</b></i>',
+      });
+    });
+
+    it('checks lookup availability and throws RangeError on malformed parameter syntax', () => {
+      const d = new DictionaryI18n(['.,English', 'GREET,Hello {0}'], 'English');
+      LocalizationRead.addDictionary('val', d);
+      expect({
+        plain: LocalizationRead.checkLookup(new StringKey('val', 'plain text')),
+        known: LocalizationRead.checkLookup(new StringKey('val', 'GREET')),
+        missingDict: LocalizationRead.checkLookup(new StringKey('missing', 'GREET')),
+      }).toEqual({ plain: false, known: true, missingDict: false });
+      expect(() => LocalizationRead.dictLookup(new StringKey('val', '{val:GREET:{0}:x::y}'))).toThrow(RangeError);
+    });
+
+    it('handles recursive loop guard, null dictionary entry, and lookupRegexKey', () => {
+      const d = new DictionaryI18n(['.,English', 'LOOP,{val:LOOP}'], 'English');
+      LocalizationRead.addDictionary('val', d);
+      LocalizationRead.dicts.set('nul', null);
+      expect({
+        loopResult: LocalizationRead.dictLookup(new StringKey('val', '{val:LOOP}')),
+        nullDictLookup: LocalizationRead.dictLookup(new StringKey('nul', '{nul:SOME_KEY}')),
+        nullDictCheck: LocalizationRead.checkLookup(new StringKey('nul', '{nul:SOME_KEY}')),
+        regexKey: LocalizationRead.lookupRegexKey(),
+      }).toEqual({
+        loopResult: expect.stringContaining('{val:LOOP}'),
+        nullDictLookup: 'SOME_KEY',
+        nullDictCheck: false,
+        regexKey: expect.stringContaining('nul'),
+      });
+    });
   });
 });

@@ -16,8 +16,7 @@
     "tools",
     "vitest.config.ts",
     "packages/app/vite.config.ts",
-    "packages/app/playwright.config.ts",
-    "packages/app/tests"
+    "packages/app/playwright.config.ts"
   ],
   "exclude": [
     "packages/engine/src/platform/globals.d.ts"

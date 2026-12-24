@@ -1,9 +1,10 @@
 // The adventures of a campaign in the editor (src/editor/campaign.ts): the campaign a quest's folder belongs to, the
 // editor's list with each adventure under its campaign, and the quests a change of quest can go to. Not ported from
 // Valkyrie, whose editor lists a campaign's adventures as scenarios of their own (QuestLoader.GetUserUnpackedQuests).
-import { beforeEach, describe, expect, it } from 'vitest';
-import { File, VirtualFileSystem, setFileSystem, type QuestData } from '@universalis/engine';
-import { byCampaign, campaignOf, pathFrom, questChanges, samePath } from '../src/editor/campaign.ts';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { File, Game, VirtualFileSystem, setFileSystem, type QuestData } from '@universalis/engine';
+import { MoMGameType } from '@universalis/module-mom';
+import { adventuresOf, byCampaign, campaignOf, pathFrom, questChanges, questTitle, samePath } from '../src/editor/campaign.ts';
 
 const EDITOR = '/AppData/Valkyrie/D2E/Editor';
 const QUESTS = ['Camp', 'Camp/First', 'Camp/Second', 'Camp/Second/Deeper', 'Alone', 'Folder/Inside'];
@@ -47,5 +48,56 @@ describe('campaign', () => {
   it('QuestChanges_TheCampaignsOtherQuestsFromItsFolder', () => {
     expect(questChanges(`${EDITOR}/Camp`, `${EDITOR}/Camp/First`)).toEqual(['quest.ini', 'Second/quest.ini', 'Second/Deeper/quest.ini']);
     expect(questChanges(`${EDITOR}/Alone`, `${EDITOR}/Alone`)).toEqual([]);
+  });
+});
+
+describe('editor/campaign', () => {
+  const camp = '/Editor/Camp';
+  let prevGame: Game | null;
+
+  beforeEach(() => {
+    setFileSystem(new VirtualFileSystem());
+    prevGame = Game.game;
+    Game.game = { currentLang: 'English', gameType: new MoMGameType(), questsList: {} } as unknown as Game;
+    File.writeAllText(`${camp}/quest.ini`, '[Quest]\r\nformat=21\r\ntype=MoM\r\n');
+    File.writeAllText(`${camp}/Sub/quest.ini`, '[Quest]\r\nformat=21\r\ntype=MoM\r\n[QuestText]\r\nLocalization.English.txt\r\n');
+    File.writeAllText(`${camp}/Sub/Localization.English.txt`, '.,English\nquest.name,Sub Adventure\n');
+    File.writeAllText(`${camp}/Other/quest.ini`, '[Quest]\r\nformat=21\r\ntype=D2E\r\n');
+  });
+
+  afterEach(() => {
+    Game.game = prevGame;
+  });
+
+  it('adventuresOf returns empty array for missing directory', () => {
+    expect(adventuresOf('/Missing')).toEqual([]);
+  });
+
+  it('adventuresOf discovers matching game-type sub-adventures', () => {
+    expect(adventuresOf(camp).map((a) => [a.folder, a.name])).toEqual([['Sub', 'Sub Adventure']]);
+  });
+
+  it('questChanges returns empty array for missing directory', () => {
+    expect(questChanges('/Missing', camp)).toEqual([]);
+  });
+
+  it('samePath ignores trailing slashes', () => {
+    expect(samePath(`${camp}/`, camp)).toBe(true);
+  });
+
+  it('pathFrom returns empty string for identical paths', () => {
+    expect(pathFrom(camp, camp)).toBe('');
+  });
+
+  it('campaignOf returns parent campaign folder', () => {
+    expect(campaignOf(`${camp}/Sub`)).toBe(camp);
+  });
+
+  it('questTitle returns null when localizationDict is null', () => {
+    expect(questTitle({ localizationDict: null } as unknown as QuestData.Quest)).toBeNull();
+  });
+
+  it('byCampaign returns empty array for empty input', () => {
+    expect(byCampaign([])).toEqual([]);
   });
 });

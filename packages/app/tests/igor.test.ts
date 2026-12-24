@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import guide from '../src/guide/MoM.json';
 import type { GuideScenario, GuideTag } from '../src/guide/guide.ts';
 import { igorLines } from '../src/igor/lines.ts';
-import { candidates, MOST_QUESTIONS, nextQuestion, OPTIONS, recommend, type Answers, type Player, type QuestionId } from '../src/igor/recommend.ts';
+import { candidates, MOST_QUESTIONS, nextQuestion, OPTIONS, reasons, recommend, score, type Answers, type Player, type QuestionId } from '../src/igor/recommend.ts';
 
 // The guide as guide.ts reads it, without the game (guide.ts asks the game which one is played)
 const all: GuideScenario[] = Object.entries(guide.scenarios as unknown as Record<string, Omit<GuideScenario, 'key' | 'tags'>>).map(([key, raw]) => {
@@ -72,5 +72,36 @@ describe('Igor', () => {
       expect(Object.keys(lines.why.tags).sort(), lang).toEqual(Object.keys(english.why.tags).sort());
       for (const text of [...lines.newsIntro, lines.why.players, lines.why.minutes]) expect(text, lang).toContain('{0}');
     }
+  });
+});
+
+describe('igor/lines & igor/recommend', () => {
+  const enOnly = { ...all[0]!, files: { languages: ['English'], sizes: [] } } as unknown as GuideScenario;
+  const pSpanish = { played: () => false, packs: new Set(all[0]!.store.packs), lang: 'Spanish' };
+  const pEnglish = { played: () => false, packs: new Set(all[0]!.store.packs), lang: 'English' };
+
+  it('igorLines falls back to English for unknown language', () => {
+    expect(igorLines('NonExistentLanguage')).toBe(igorLines('English'));
+  });
+
+  it('reasons returns an array of explanation entries', () => {
+    expect(Array.isArray(reasons(all[0]!, { players: '3', style: 'mystery' }))).toBe(true);
+  });
+
+  it('score returns a numeric score when scenario has no listed languages', () => {
+    const noLang = { ...all[0]!, files: { languages: [], sizes: [] } } as unknown as GuideScenario;
+    expect(score(noLang, {}, pSpanish)).toBeTypeOf('number');
+  });
+
+  it('score ranks matching-language scenario higher than non-matching', () => {
+    expect(score(enOnly, {}, pEnglish)).toBeGreaterThan(score(enOnly, {}, pSpanish));
+  });
+
+  it('nextQuestion returns null when fewer than three candidates remain', () => {
+    expect(nextQuestion(all.slice(0, 2), { players: '2' }, pEnglish, () => 0)).toBeNull();
+  });
+
+  it('candidates returns non-empty matching list', () => {
+    expect(candidates(all, {}, pSpanish).length).toBeGreaterThan(0);
   });
 });

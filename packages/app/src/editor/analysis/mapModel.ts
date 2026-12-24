@@ -63,12 +63,6 @@ function placer(tile: QuestData.Tile, side: TileSideData, w: number, h: number):
   };
 }
 
-function centreOf(points: Point[]): Point {
-  const x = points.reduce((s, p) => s + p[0], 0) / points.length;
-  const y = points.reduce((s, p) => s + p[1], 0) / points.length;
-  return [x, y];
-}
-
 /** Points every quarter unit along an outline, each with whether it lies on an opening of its tile's edge. */
 function samples(outline: Point[], open: (p: Point) => boolean): { at: Point; open: boolean }[] {
   const out: { at: Point; open: boolean }[] = [];

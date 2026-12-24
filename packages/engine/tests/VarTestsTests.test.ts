@@ -375,4 +375,140 @@ describe('VarTestsTests', () => {
     const op = new VarOperation('x,==,#fire');
     expect(op.value).toBe('$fire');
   });
+
+  // Additional VarTests coverage (merged from QuestCoreTests)
+
+  it('cycles VarTestsLogicalOperator between AND and OR', () => {
+    const lo = new VarTestsLogicalOperator();
+    const first = lo.toString();
+    lo.nextLogicalOperator();
+    const second = lo.toString();
+    lo.nextLogicalOperator();
+    expect([first, second, lo.toString()]).toEqual(['AND', 'OR', 'AND']);
+  });
+
+  it('parses incomplete VarOperation and normalizes #fire to $fire', () => {
+    const badOp = new VarOperation('onlyone');
+    const fireOp = new VarOperation('#fire,=,1');
+    expect({
+      badVar: badOp.var,
+      badOp: badOp.operation,
+      fireVar: fireOp.var,
+    }).toEqual({ badVar: 'onlyone', badOp: '', fireVar: '$fire' });
+  });
+
+  it('finds matching opening and closing parentheses including nested and unclosed cases', () => {
+    const vt = new VarTests();
+    vt.add(new VarOperation('a,==,1'));
+    vt.add(new VarTestsLogicalOperator('AND'));
+    vt.add(new VarOperation('b,==,2'));
+    vt.add(new VarTestsParenthesis('('));
+    vt.varTestsComponents.push(new VarTestsParenthesis(')'));
+
+    const nested = new VarTests();
+    nested.add('VarTestsParenthesis:(');
+    nested.add('VarTestsParenthesis:(');
+    nested.add('VarOperation:x,==,1');
+    nested.add('VarTestsParenthesis:)');
+
+    expect({
+      closeNeg: vt.findClosingParenthesis(-1),
+      close0: vt.findClosingParenthesis(0),
+      openOob: vt.findOpeningParenthesis(99),
+      open4: vt.findOpeningParenthesis(4),
+      nestedUnclosed: nested.findClosingParenthesis(0),
+      nestedOpen3: nested.findOpeningParenthesis(3),
+      nestedOpen0: nested.findOpeningParenthesis(0),
+    }).toEqual({
+      closeNeg: -1,
+      close0: 4,
+      openOob: -1,
+      open4: 0,
+      nestedUnclosed: -1,
+      nestedOpen3: 1,
+      nestedOpen0: -1,
+    });
+  });
+
+  it('moves operations and parentheses up and down in VarTests', () => {
+    const mv = new VarTests();
+    mv.add('VarTestsParenthesis:(');
+    mv.add('VarOperation:a,==,1');
+    mv.add('VarTestsLogicalOperator:AND');
+    mv.add('VarOperation:b,==,2');
+    mv.add('VarTestsParenthesis:)');
+    mv.add('VarTestsLogicalOperator:OR');
+    mv.add('VarOperation:c,==,3');
+
+    const opPos = mv.findNextValidPosition(2, true);
+    mv.moveComponent(1, false);
+    const afterDown = mv.varTestsComponents[3]!.toString();
+    mv.moveComponent(3, true);
+    const afterUp = mv.varTestsComponents[1]!.toString();
+    mv.moveComponent(4, false);
+    const parenDown = mv.varTestsComponents[6]!.toString();
+    mv.moveComponent(6, true);
+    mv.moveComponent(0, false);
+    mv.moveComponent(2, true);
+
+    expect({ opPos, afterDown, afterUp, parenDown, serialized: mv.toString() }).toEqual({
+      opPos: -1,
+      afterDown: 'a,==,1',
+      afterUp: 'a,==,1',
+      parenDown: ')',
+      serialized: expect.stringContaining('VarTestsParenthesis:('),
+    });
+  });
+
+  it('removes parentheses pairs, logical operators, and single operations', () => {
+    const rm = new VarTests();
+    rm.add('VarTestsParenthesis:(');
+    rm.add('VarOperation:a,==,1');
+    rm.add('VarTestsParenthesis:)');
+    rm.remove(1);
+
+    const rmPair = new VarTests();
+    rmPair.add('VarTestsParenthesis:(');
+    rmPair.add('VarOperation:a,==,1');
+    rmPair.add('VarTestsParenthesis:)');
+    rmPair.remove(2);
+    const pairMid = rmPair.varTestsComponents.length;
+    rmPair.remove(0);
+
+    const rmOps = new VarTests();
+    rmOps.add('VarOperation:a,==,1');
+    rmOps.add('VarTestsLogicalOperator:AND');
+    rmOps.add('VarOperation:b,==,2');
+    rmOps.add('VarTestsLogicalOperator:OR');
+    rmOps.add('VarOperation:c,==,3');
+    rmOps.remove(4);
+    const opsMid = rmOps.varTestsComponents.length;
+    rmOps.remove(0);
+
+    expect({
+      rmLen: rm.varTestsComponents.length,
+      pairMid,
+      pairEnd: rmPair.varTestsComponents.length,
+      opsMid,
+      opsEnd: rmOps.varTestsComponents.length,
+    }).toEqual({ rmLen: 0, pairMid: 1, pairEnd: 0, opsMid: 3, opsEnd: 1 });
+  });
+
+  it('returns boundary positions in findNextValidPosition and removes "(" with matching ")"', () => {
+    const vt = new VarTests();
+    vt.add('VarTestsParenthesis:(');
+    vt.add('VarOperation:aa,==,1');
+    vt.add('VarTestsParenthesis:)');
+    const positions = [
+      vt.findNextValidPosition(0, true),
+      vt.findNextValidPosition(2, false),
+      vt.findNextValidPosition(1, true),
+      vt.findNextValidPosition(1, false),
+    ];
+    vt.remove(0);
+    expect({ positions, afterRemoveOpenParen: vt.varTestsComponents.length }).toEqual({
+      positions: [0, 2, -1, -1],
+      afterRemoveOpenParen: 1,
+    });
+  });
 });

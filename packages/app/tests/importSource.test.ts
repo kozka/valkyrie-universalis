@@ -1,7 +1,7 @@
 // Tests of how the app reads Valkyrie's import folder as the player gives it (host/importSource.ts). Not ported from
 // Valkyrie; the rules for import.ini follow ImportManager.ImportZipFromPath.
 import { Zip, ZipDeflate, ZipPassThrough, strToU8, zipSync } from 'fflate';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { folderFiles, fromBase64, hasRawAssets, headSize, importRoot, isMacMetadata, isReadAtOnce, toBase64, zipFiles, type SourceFile } from '../src/host/importSource.ts';
 
 async function text(file: SourceFile): Promise<string> {
@@ -71,7 +71,7 @@ describe('zipFiles', () => {
   });
 
   it('takes the sizes from the central directory when the entries carry them after their data', async () => {
-    const files = await zipFiles(new Blob([streamedZip({ 'import.ini': '[Import]', 'img/B.dds': 'pixels' })]));
+    const files = await zipFiles(new Blob([streamedZip({ 'import.ini': '[Import]', 'img/B.dds': 'pixels' }) as BlobPart]));
     expect(files.map((f) => [f.name, f.size])).toEqual([
       ['import.ini', 8],
       ['img/B.dds', 6],
@@ -80,7 +80,7 @@ describe('zipFiles', () => {
   });
 
   it('reads the ZIP64 records of big zips', async () => {
-    const files = await zipFiles(new Blob([asZip64(zipSync({ 'import.ini': strToU8('[Import]'), 'audio/x.ogg': strToU8('sound') }))]));
+    const files = await zipFiles(new Blob([asZip64(zipSync({ 'import.ini': strToU8('[Import]'), 'audio/x.ogg': strToU8('sound') })) as BlobPart]));
     expect(files.map((f) => f.name)).toEqual(['import.ini', 'audio/x.ogg']);
     expect(await text(files[1]!)).toBe('sound');
   });
@@ -130,5 +130,66 @@ describe('what the app keeps of the import', () => {
     expect([headSize('img/A.dds'), headSize('img/B.PVR'), headSize('audio/x.ogg')]).toEqual([128, 52, 0]);
     const header = new Uint8Array([0x44, 0x44, 0x53, 0x20, 124, 0, 255]);
     expect([...fromBase64(toBase64(header))]).toEqual([...header]);
+  });
+});
+
+describe('host/importSource fallbacks & folderFiles', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it('zipFiles falls back to fflate Inflate when DecompressionStream throws', async () => {
+    const parts: Uint8Array[] = [];
+    const z = new Zip((err, chunk) => {
+      if (err) throw err;
+      parts.push(chunk);
+    });
+    const entry = new ZipDeflate('a.txt');
+    z.add(entry);
+    entry.push(strToU8('hello inflate'), true);
+    z.end();
+    const bytes = new Uint8Array(parts.reduce((n, p) => n + p.length, 0));
+    let at = 0;
+    for (const p of parts) {
+      bytes.set(p, at);
+      at += p.length;
+    }
+
+    vi.stubGlobal('DecompressionStream', function () {
+      throw new Error('unsupported');
+    });
+    const files = await zipFiles(new Blob([bytes]));
+    expect(await new Response(await files[0]!.stream()).text()).toBe('hello inflate');
+  });
+
+  it('zipFiles rejects unsupported compression methods', async () => {
+    const storeParts: Uint8Array[] = [];
+    const z2 = new Zip((err, chunk) => {
+      if (err) throw err;
+      storeParts.push(chunk);
+    });
+    const e2 = new ZipPassThrough('b.txt');
+    z2.add(e2);
+    e2.push(strToU8('hi'), true);
+    z2.end();
+    const b2 = new Uint8Array(storeParts.reduce((n, p) => n + p.length, 0));
+    let at2 = 0;
+    for (const p of storeParts) {
+      b2.set(p, at2);
+      at2 += p.length;
+    }
+    for (let i = 0; i < b2.length - 12; i++) {
+      if (b2[i] === 0x50 && b2[i + 1] === 0x4b && b2[i + 2] === 0x01 && b2[i + 3] === 0x02) {
+        b2[i + 10] = 99;
+        break;
+      }
+    }
+    const badFiles = await zipFiles(new Blob([b2]));
+    await expect(badFiles[0]!.stream()).rejects.toThrow('Unsupported compression method');
+  });
+
+  it('folderFiles wraps local File instances with readable streams', async () => {
+    const localFiles = folderFiles([new globalThis.File(['abc'], 'test.txt')]);
+    expect(await new Response(await localFiles[0]!.stream()).text()).toBe('abc');
   });
 });

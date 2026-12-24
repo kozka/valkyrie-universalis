@@ -1,5 +1,6 @@
 // The calm autosave is skipped when nothing but the clock changed (play/saveState.ts); the board is drawn again a few
 // times after losing its WebGL context, and then the player is told (board/contextLoss.ts). Not ported from Valkyrie.
+import { strToU8 } from 'fflate';
 import { describe, expect, it } from 'vitest';
 import { LOSS_WINDOW_MS, LossCounter, MAX_REBUILDS } from '../src/board/contextLoss.ts';
 import { saveState } from '../src/play/saveState.ts';
@@ -31,5 +32,36 @@ describe('the board lost again and again', () => {
     expect(losses.allow(MAX_REBUILDS * 1000)).toBe(false);
     // A minute after the first, one more may go
     expect(losses.allow(LOSS_WINDOW_MS)).toBe(true);
+  });
+});
+
+describe('play/saveState', () => {
+  it('saveState strips time= from [Quest] while keeping other keys', () => {
+    const state = saveState('[Quest]\ntime=10\nduration=5\nname=Test\n', new Map());
+    expect([state.includes('name=Test'), state.includes('time=10')]).toEqual([true, false]);
+  });
+
+  it('saveState preserves time= in non-[Quest] sections', () => {
+    expect(saveState('[Quest]\ntime=10\n[Other]\ntime=20\n', new Map())).toContain('time=20');
+  });
+
+  it('saveState appends extra files in sorted order', () => {
+    const extra = new Map<string, Uint8Array>([
+      ['b.txt', strToU8('two')],
+      ['a.txt', strToU8('one')],
+      ['c.txt', strToU8('three')],
+    ]);
+    const state = saveState('[Quest]\ntime=10\n', extra);
+    expect(state.indexOf('a.txt')).toBeLessThan(state.indexOf('b.txt'));
+  });
+
+  it('saveState handles duplicate keys in extra entries iterable', () => {
+    const dupMap = {
+      *[Symbol.iterator]() {
+        yield ['a', new Uint8Array([1])];
+        yield ['a', new Uint8Array([2])];
+      },
+    } as unknown as ReadonlyMap<string, Uint8Array>;
+    expect(saveState('a=1', dupMap)).toContain('a');
   });
 });

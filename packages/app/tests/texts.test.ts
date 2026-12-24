@@ -4,9 +4,10 @@
 // language being read. Not ported from Valkyrie.
 import { readFileSync, readdirSync } from 'node:fs';
 import path from 'node:path';
-import { describe, expect, it } from 'vitest';
-import { DictionaryI18n } from '@universalis/engine';
+import { beforeAll, describe, expect, it } from 'vitest';
+import { DictionaryI18n, LocalizationRead, StringKey } from '@universalis/engine';
 import { LANGUAGE_CODES, languageName } from '../src/ui/languages.ts';
+import { gameName, initials, nameOf, uni, val, wordsOf } from '../src/ui/text.ts';
 
 const folder = path.join(import.meta.dirname, '..', 'src', 'i18n');
 const gapsFolder = path.join(folder, 'valkyrie');
@@ -99,5 +100,66 @@ describe("the languages' names", () => {
     expect(languageName('Spanish', 'Spanish')).toBe('Español');
     expect(languageName('Spanish', 'French')).toBe('Espagnol');
     expect(languageName('Japanese', 'Japanese')).toBe('日本語');
+  });
+});
+
+describe('ui/text', () => {
+  beforeAll(() => {
+    const uniDict = new DictionaryI18n();
+    uniDict.addData(
+      readFileSync(path.join(import.meta.dirname, '..', 'src', 'i18n', 'Localization.English.txt'), 'utf8').split('\n'),
+    );
+    uniDict.addData(
+      readFileSync(path.join(import.meta.dirname, '..', 'src', 'editor', 'i18n', 'Localization.English.txt'), 'utf8').split('\n'),
+    );
+    LocalizationRead.removeDictionary('uni');
+    LocalizationRead.addDictionary('uni', uniDict);
+
+    const valDict = new DictionaryI18n();
+    valDict.addData(['.,English', 'TEST_KEY,  Hello {0}  ']);
+    LocalizationRead.removeDictionary('val');
+    LocalizationRead.addDictionary('val', valDict);
+  });
+
+  it.each([
+    [['TEST_KEY', 'World'], 'Hello World'],
+    [['TEST_KEY'], 'Hello {0}'],
+  ])('val resolves key with args %j', (args, expected) => {
+    expect(val(...(args as [string, ...string[]]))).toBe(expected);
+  });
+
+  it('uni resolves known key MOM_TITLE', () => {
+    expect(uni('MOM_TITLE')).toBeDefined();
+  });
+
+  it.each([
+    ['INVESTIGATOR_RITA_YOUNG', 'Rita Young'],
+    ['TILE_ATTIC_MAD20', 'Attic'],
+  ])('wordsOf formats %s as %s', (key, expected) => {
+    expect(wordsOf(key)).toBe(expected);
+  });
+
+  it('nameOf formats ffg StringKey without translation', () => {
+    expect(nameOf(new StringKey('ffg', 'INVESTIGATOR_RITA_YOUNG', false))).toBe('Rita Young');
+  });
+
+  it('nameOf translates uni StringKey', () => {
+    expect(nameOf(new StringKey('uni', 'MOM_TITLE'))).toBe(uni('MOM_TITLE'));
+  });
+
+  it.each([
+    ['Rita Young', 'RY'],
+    ['Agnes', 'AG'],
+    ['123', '?'],
+  ])('initials(%s) returns %s', (input, expected) => {
+    expect(initials(input)).toBe(expected);
+  });
+
+  it('gameName formats D2E with subtitle colon', () => {
+    expect(gameName('D2E')).toContain(':');
+  });
+
+  it('gameName returns non-empty name for MoM', () => {
+    expect(gameName('MoM').length).toBeGreaterThan(0);
   });
 });

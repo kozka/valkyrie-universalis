@@ -4,7 +4,7 @@
 // numbers in place. Not ported from Valkyrie.
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
-import { describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it } from 'vitest';
 import { DictionaryI18n, LocalizationRead } from '@universalis/engine';
 import { problemKey, problemText } from '../src/editor/problemText.ts';
 
@@ -104,5 +104,30 @@ describe("the editor's texts", () => {
     expect(problemText({ level: 'wrong', code: 'add-missing-unreached', where: 'EventA', params: { target: 'TokenX', more: 2 } })).toBe(
       'It adds TokenX, which does not exist: Valkyrie stops when the event runs. Today nothing reaches it, so it does not happen yet. And 2 more like it.',
     );
+  });
+});
+
+describe('editor/problemText', () => {
+  beforeAll(() => {
+    const dictionary = new DictionaryI18n();
+    for (const language of LANGUAGES) dictionary.addData(lines(language));
+    LocalizationRead.removeDictionary('edi');
+    LocalizationRead.addDictionary('edi', dictionary);
+  });
+
+  it.each(['never-added', 'never-added-unreached'])('problemKey maps %s to PROBLEM_NEVER_ADDED', (code) => {
+    expect(problemKey(code as never)).toBe('PROBLEM_NEVER_ADDED');
+  });
+
+  it('problemText formats never-added problem', () => {
+    expect(problemText({ code: 'never-added', params: { name: 'EvA' } } as never).length).toBeGreaterThan(0);
+  });
+
+  it('problemText includes extra count for never-added-unreached', () => {
+    expect(problemText({ code: 'never-added-unreached', params: { name: 'EvA', more: 3 } } as never)).toContain('3');
+  });
+
+  it('problemText handles never-added-unreached without params', () => {
+    expect(problemText({ code: 'never-added-unreached' } as never).length).toBeGreaterThan(0);
   });
 });

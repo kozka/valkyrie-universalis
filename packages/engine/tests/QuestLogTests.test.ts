@@ -1,8 +1,65 @@
 // Ported from Valkyrie (Apache-2.0), modified: unity/Assets/UnitTests/Editor/QuestLogTests.cs
 // NUnit runs these tests inside the Unity editor, so Application.isEditor is true while they run.
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { Application, Quest, QuestLog, ValkyrieDebug } from '../src/index.ts';
+import {
+  Application,
+  ContentData,
+  Directory,
+  File,
+  Game,
+  HeadlessUI,
+  LocalizationRead,
+  LogWindow,
+  Path,
+  Quest,
+  QuestData,
+  QuestListMode,
+  QuestLog,
+  setFileSystem,
+  ValkyrieDebug,
+  VirtualFileSystem,
+} from '../src/index.ts';
 import { split, trimEnd } from '../src/platform/CSharp.ts';
+
+function setupLogQuestEnvironment(): { game: Game; ui: HeadlessUI; questDir: string } {
+  setFileSystem(new VirtualFileSystem());
+  Application.applicationDataPath = '/AppData';
+  Application.temporaryCachePath = '/Temp';
+  Application.streamingAssetsPath = '/StreamingAssets';
+  Directory.createDirectory('/AppData/Valkyrie/Content');
+  Directory.createDirectory('/Temp/Valkyrie');
+  Directory.createDirectory('/StreamingAssets/content');
+  Directory.createDirectory('/StreamingAssets/Resources');
+  LocalizationRead.dicts.clear();
+  ContentData.textureCache = null;
+
+  const game = new Game();
+  game.version = '1.0.0';
+  game.gameType.typeName = () => 'D2E';
+  game.questsList = { quest_list_mode: QuestListMode.ONLINE } as unknown as Game['questsList'];
+  game.cd = new ContentData('/AppData/Valkyrie/Content');
+  const ui = new HeadlessUI();
+  game.ui = ui;
+  Game.game = game;
+
+  const questDir = '/AppData/Valkyrie/TestQuest';
+  Directory.createDirectory(questDir);
+  File.writeAllText(
+    Path.combine(questDir, 'quest.ini'),
+    '[Quest]\nformat=21\ntype=D2E\ndefaultlanguage=English\nminhero=1\nmaxhero=4\n\n[QuestText]\nLocalization.English.txt\n\n[QuestData]\nevents.ini\n',
+  );
+  File.writeAllText(
+    Path.combine(questDir, 'Localization.English.txt'),
+    '.,English\nquest.name,Test Quest\nEventPuzzle.text,Solve\nEventPuzzle.button1,Finish\n',
+  );
+  File.writeAllText(
+    Path.combine(questDir, 'events.ini'),
+    '[EventPuzzle]\ntrigger=EventPuzzle\nbuttons=1\n',
+  );
+
+  game.currentQuest = new Quest(new QuestData.Quest(questDir));
+  return { game, ui, questDir };
+}
 
 /**
  * Unit tests for QuestLog class and Quest.LogEntry class - Quest logging functionality
@@ -293,5 +350,107 @@ describe('QuestLogTests', () => {
 
     // Assert
     expect(newEntry.getEntry()).toBe(entry.getEntry());
+  });
+
+  describe('LogWindow', () => {
+    let savedGame: Game | null;
+    let savedFatalErrors: typeof Application.fatalErrors;
+
+    beforeEach(() => {
+      savedGame = Game.game;
+      savedFatalErrors = Application.fatalErrors;
+      Application.fatalErrors = [];
+    });
+
+    afterEach(() => {
+      Game.game = savedGame;
+      Application.fatalErrors = savedFatalErrors;
+      ContentData.textureCache = null;
+    });
+
+    it('defaults developerToggle to false when testMode is off', () => {
+      const { game } = setupLogQuestEnvironment();
+      game.testMode = false;
+      expect(new LogWindow().developerToggle).toBe(false);
+    });
+
+    it('returns empty entries when log is empty', () => {
+      const { game } = setupLogQuestEnvironment();
+      game.testMode = false;
+      const lw = new LogWindow();
+      game.currentQuest!.log = new QuestLog();
+      expect(lw.entries()).toEqual([]);
+    });
+
+    it('does not draw dialog when log and vars are empty', () => {
+      const { game } = setupLogQuestEnvironment();
+      game.testMode = false;
+      const lw = new LogWindow();
+      game.currentQuest!.log = new QuestLog();
+      expect(lw.drawsDialog()).toBe(false);
+    });
+
+    it('excludes blank and editor-only entries when developerToggle is false', () => {
+      const { game } = setupLogQuestEnvironment();
+      game.testMode = false;
+      const lw = new LogWindow();
+      const quest = game.currentQuest!;
+      quest.log = new QuestLog();
+      quest.log.add(new Quest.LogEntry('First line'));
+      quest.log.add(new Quest.LogEntry('\n\n'));
+      quest.log.add(new Quest.LogEntry('Dev only', true));
+      expect(lw.entries()).toEqual(['First line']);
+    });
+
+    it('draws dialog when log has non-blank entries', () => {
+      const { game } = setupLogQuestEnvironment();
+      game.testMode = false;
+      const lw = new LogWindow();
+      game.currentQuest!.log = new QuestLog();
+      game.currentQuest!.log.add(new Quest.LogEntry('First line'));
+      expect(lw.drawsDialog()).toBe(true);
+    });
+
+    it('includes editor-only entries after update(true)', () => {
+      const { game } = setupLogQuestEnvironment();
+      game.testMode = false;
+      const lw = new LogWindow();
+      const quest = game.currentQuest!;
+      quest.log = new QuestLog();
+      quest.log.add(new Quest.LogEntry('First line'));
+      quest.log.add(new Quest.LogEntry('Dev only', true));
+      lw.update(true);
+      expect(lw.entries()).toEqual(['First line', 'Dev only']);
+    });
+
+    it('does not draw dialog when developerToggle is true and both log and vars are empty', () => {
+      const { game } = setupLogQuestEnvironment();
+      game.testMode = false;
+      const lw = new LogWindow();
+      lw.update(true);
+      const quest = game.currentQuest!;
+      quest.log = new QuestLog();
+      quest.vars.vars.clear();
+      expect(lw.drawsDialog()).toBe(false);
+    });
+
+    it('draws dialog when developerToggle is true and vars exist even if log is empty', () => {
+      const { game } = setupLogQuestEnvironment();
+      game.testMode = false;
+      const lw = new LogWindow();
+      lw.update(true);
+      const quest = game.currentQuest!;
+      quest.log = new QuestLog();
+      quest.vars.vars.clear();
+      quest.vars.setValue('score', 5);
+      expect(lw.drawsDialog()).toBe(true);
+    });
+
+    it('parses float and updates quest vars via updateValue', () => {
+      const { game } = setupLogQuestEnvironment();
+      const lw = new LogWindow();
+      lw.updateValue('score', '42.5');
+      expect(game.currentQuest!.vars.getValue('score')).toBe(42.5);
+    });
   });
 });

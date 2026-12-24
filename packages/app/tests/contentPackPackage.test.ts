@@ -131,3 +131,103 @@ describe('the community packs of the store', () => {
     });
   }
 });
+
+describe('checkContentPack & manifestEntry', () => {
+  function zipText(files: Record<string, string>): Uint8Array {
+    return zipSync(Object.fromEntries(Object.entries(files).map(([k, v]) => [k, strToU8(v)])));
+  }
+
+  function packSummary(files: Record<string, string>, context: ContentPackContext) {
+    const res = checkContentPack(zipText(files), context);
+    if (res.kind !== 'pack') return { kind: res.kind };
+    return {
+      kind: res.kind,
+      errors: res.errors.map((e) => e.key),
+      warnings: res.warnings.map((w) => w.key),
+      pack: res.pack,
+    };
+  }
+
+  const ctx: ContentPackContext = {
+    gameType: 'MoM',
+    officialIds: new Set(['Official']),
+    storeIds: new Set(['StorePack']),
+    knownNames: new Map([['HeroTaken', 'OtherPack']]),
+  };
+
+  it('warns on store ID, taken hero name, rooted image, and missing image', () => {
+    const summary = packSummary(
+      {
+        'content_pack.ini':
+          '[ContentPack]\nname=Store\nid=StorePack\ntype=MoMCustom\nimage=Hero.png\n[LanguageData]\nEnglish Lang.txt\n[ContentPackData]\nHeroes.ini\n',
+        'hero.png': 'x',
+        'lang.txt': '.,English\n',
+        'heroes.ini': '[HeroTaken]\nimage={import}img/hero.dds\n[HeroMissing]\nimage=/rooted.png\n[HeroNoImg]\nimage=missing.png\n',
+      },
+      ctx,
+    );
+    expect(summary).toMatchObject({
+      kind: 'pack',
+      warnings: expect.arrayContaining(['PACK_STORE_ID', 'PACK_NAME_TAKEN', 'PACK_IMAGE_ROOTED', 'PACK_MISSING_IMAGE']),
+    });
+  });
+
+  it('manifestEntry extracts pack name', () => {
+    const res = checkContentPack(
+      zipText({
+        'content_pack.ini': '[ContentPack]\nname=Store\nid=StorePack\ntype=MoMCustom\nimage=Hero.png\n',
+        'hero.png': 'x',
+      }),
+      ctx,
+    );
+    expect(res.kind === 'pack' ? manifestEntry(res.pack).get('name') : null).toBe('Store');
+  });
+
+  it('warns on malformed LanguageData lines, missing files, and missing localization headers', () => {
+    expect(
+      packSummary(
+        {
+          'content_pack.ini':
+            '[ContentPack]\nname=Store\nid=StorePack\ntype=MoMCustom\n[LanguageData]\nbadline_nospace\nEnglish missing_lang.txt\nEnglish headerless.txt\n',
+          'headerless.txt': 'no_comma_here\n',
+        },
+        ctx,
+      ),
+    ).toMatchObject({
+      kind: 'pack',
+      warnings: expect.arrayContaining(['PACK_LANGUAGE_LINE', 'PACK_MISSING_LANGUAGE', 'CHECK_LOCALIZATION_HEADER']),
+    });
+  });
+
+  it('reports missing name, bad ID, other game type, and missing image/icon', () => {
+    expect(
+      packSummary(
+        {
+          'content_pack.ini': '[ContentPack]\nid=bad id!\ntype=D2ECustom\nimage=missing.png\nicon=missing_icon.png\n',
+        },
+        ctx,
+      ),
+    ).toMatchObject({
+      kind: 'pack',
+      errors: expect.arrayContaining(['PACK_NO_NAME', 'PACK_BAD_ID', 'PACK_OTHER_GAME']),
+      warnings: expect.arrayContaining(['PACK_NO_IMAGE', 'PACK_NO_ICON']),
+    });
+  });
+
+  it('reports official ID, non-custom type, unknown section, and duplicate section', () => {
+    expect(
+      packSummary(
+        {
+          'content_pack.ini': '[ContentPack]\nname=X\nid=Official\ntype=MoM\n[ContentPackData]\na.ini\nb.ini\n',
+          'a.ini': '[UnknownSec]\nx=1\n[HeroOne]\nx=1\n',
+          'b.ini': '[HeroOne]\nx=2\n',
+        },
+        ctx,
+      ),
+    ).toMatchObject({
+      kind: 'pack',
+      errors: expect.arrayContaining(['PACK_OFFICIAL_ID']),
+      warnings: expect.arrayContaining(['PACK_NOT_CUSTOM', 'PACK_UNKNOWN_SECTION', 'PACK_DUPLICATE']),
+    });
+  });
+});

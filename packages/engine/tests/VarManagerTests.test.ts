@@ -1,6 +1,69 @@
 // Ported from Valkyrie (Apache-2.0), modified: unity/Assets/UnitTests/Editor/VarManagerTests.cs
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { ValkyrieDebug, VarManager, VarOperation, VarTests, VarTestsLogicalOperator } from '../src/index.ts';
+import {
+  Application,
+  ContentData,
+  Directory,
+  File,
+  Game,
+  HeadlessUI,
+  NoGameType,
+  Path,
+  Quest,
+  QuestData,
+  QuestListMode,
+  QuestsManager,
+  ValkyrieDebug,
+  VarManager,
+  VarOperation,
+  VarTests,
+  VarTestsLogicalOperator,
+  VirtualFileSystem,
+  setFileSystem,
+} from '../src/index.ts';
+
+class TestD2EGameType extends NoGameType {
+  override typeName(): string {
+    return 'D2E';
+  }
+  override baseContentPackId(): string {
+    return 'D2EBase';
+  }
+}
+
+function setupVarQuestEnv(): Game {
+  const vfs = new VirtualFileSystem();
+  setFileSystem(vfs);
+  Application.applicationDataPath = '/AppData';
+  Application.temporaryCachePath = '/Temp';
+  Application.streamingAssetsPath = '/StreamingAssets';
+  Application.fatalErrors.length = 0;
+
+  Directory.createDirectory('/AppData/Valkyrie/Content');
+  Directory.createDirectory('/AppData/Valkyrie/D2E/Editor');
+  Directory.createDirectory('/Temp/Valkyrie');
+  Directory.createDirectory('/StreamingAssets/content');
+
+  const game = new Game();
+  game.version = '1.0.0';
+  game.currentLang = 'English';
+  game.gameType = new TestD2EGameType();
+  game.cd = new ContentData('/AppData/Valkyrie/Content');
+  game.ui = new HeadlessUI();
+  game.questsList = { quest_list_mode: QuestListMode.LOCAL } as unknown as QuestsManager;
+  Game.game = game;
+
+  const questDir = '/AppData/Valkyrie/D2E/Editor/TestQuest';
+  Directory.createDirectory(questDir);
+  File.writeAllText(
+    Path.combine(questDir, 'quest.ini'),
+    '[Quest]\nformat=21\ntype=D2E\ndefaultlanguage=English\nminhero=1\nmaxhero=4\n\n[QuestText]\nLocalization.English.txt\n\n[QuestData]\nevents.ini\n',
+  );
+  File.writeAllText(Path.combine(questDir, 'Localization.English.txt'), '.,English\nquest.name,Test Quest\n');
+  File.writeAllText(Path.combine(questDir, 'events.ini'), '[EventStart]\ntrigger=EventStart\n');
+  game.currentQuest = new Quest(new QuestData.Quest(questDir));
+  return game;
+}
 
 /**
  * Creates a VarOperation with the specified parameters without using the string constructor
@@ -382,5 +445,124 @@ describe('VarManagerTests', () => {
     varManager.vars.set('#comment', 5);
     const result = varManager.toString();
     expect(result.includes('\\#comment=5')).toBe(true);
+  });
+
+  // Additional VarManager coverage (merged from QuestCoreTests)
+
+  it('initializes prefixed vars, serializes non-zero vars, and trims quest vars', () => {
+    setupVarQuestEnv();
+    const vm = new VarManager(
+      new Map<string, string>([
+        ['\\#flag', '2'],
+        ['%keep', '5'],
+        ['$%global', '7'],
+        ['temp', '0'],
+      ]),
+    );
+    vm.setValue('xx', 1);
+    const flagVal = vm.getValue('#flag');
+    const pctSize = vm.getPrefixVars('%').size;
+    const serialized = vm.toString();
+    vm.trimQuest();
+
+    expect({
+      flagVal,
+      pctSize,
+      hasFlag: serialized.includes('\\#flag=2'),
+      hasKeep: serialized.includes('%keep=5'),
+      hasTemp: serialized.includes('temp=0'),
+      keepAfterTrim: vm.getValue('%keep'),
+      globalAfterTrim: vm.getValue('$%global'),
+      xxAfterTrim: vm.getValue('xx'),
+    }).toEqual({
+      flagVal: 2,
+      pctSize: 1,
+      hasFlag: true,
+      hasKeep: true,
+      hasTemp: false,
+      keepAfterTrim: 5,
+      globalAfterTrim: 7,
+      xxAfterTrim: 0,
+    });
+  });
+
+  it('evaluates getOpValue for empty values and #rand bounds', () => {
+    setupVarQuestEnv();
+    const vm = new VarManager(new Map());
+    const emptyVal = vm.getOpValue(new VarOperation('vv,==,'));
+    const randVal = vm.getOpValue(new VarOperation('vv,=,#rand5'));
+    expect({ emptyVal, inRange: randVal >= 1 && randVal <= 5 }).toEqual({ emptyVal: 0, inRange: true });
+  });
+
+  it('executes arithmetic operations and ignores invalid or read-only # operations', () => {
+    setupVarQuestEnv();
+    const vm = new VarManager(new Map());
+    vm.perform([
+      new VarOperation('bad'),
+      new VarOperation('#ignored,=,9'),
+      new VarOperation('xx,=,10'),
+      new VarOperation('xx,%,3'),
+      new VarOperation('aa,=,10'),
+      new VarOperation('aa,+,5'),
+      new VarOperation('aa,-,3'),
+      new VarOperation('aa,*,2'),
+      new VarOperation('aa,/,4'),
+    ]);
+    expect({
+      xx: vm.getValue('xx'),
+      ignored: vm.getValue('#ignored'),
+      aa: vm.getValue('aa'),
+    }).toEqual({ xx: 1, ignored: 0, aa: 6 });
+  });
+
+  it('evaluates VarManager.test for single op, unknown op, unclosed paren, and nested OR/AND', () => {
+    setupVarQuestEnv();
+    const vm = new VarManager(new Map());
+    vm.setValue('xx', 1);
+    vm.setValue('aa', 6);
+
+    const unclosed = new VarTests();
+    unclosed.add('VarTestsParenthesis:(');
+    unclosed.add('VarOperation:xx,==,1');
+
+    const orNested = new VarTests();
+    orNested.add('VarOperation:xx,==,99');
+    orNested.add('VarTestsLogicalOperator:OR');
+    orNested.add('VarTestsParenthesis:(');
+    orNested.add('VarOperation:xx,==,1');
+    orNested.add('VarTestsLogicalOperator:AND');
+    orNested.add('VarOperation:xx,>,0');
+    orNested.add('VarTestsParenthesis:)');
+
+    const orParen = new VarTests();
+    orParen.add('VarOperation:aa,==,0');
+    orParen.add('VarTestsLogicalOperator:OR');
+    orParen.add('VarTestsParenthesis:(');
+    orParen.add('VarOperation:aa,==,6');
+    orParen.add('VarTestsParenthesis:)');
+
+    expect({
+      eq: vm.test(new VarOperation('xx,==,1')),
+      unknown: vm.test(new VarOperation('xx,??,1')),
+      unclosed: vm.test(unclosed),
+      orNested: vm.test(orNested),
+      orParen: vm.test(orParen),
+      comparisons: ['aa,!=,5', 'aa,>=,6', 'aa,<=,6', 'aa,>,5', 'aa,<,7'].map((e) => vm.test(new VarOperation(e))),
+    }).toEqual({
+      eq: true,
+      unknown: false,
+      unclosed: true,
+      orNested: true,
+      orParen: true,
+      comparisons: [true, true, true, true, true],
+    });
+  });
+
+  it('sets and gets values when currentQuest is null', () => {
+    const game = setupVarQuestEnv();
+    const vm = game.currentQuest!.vars;
+    game.currentQuest = null;
+    vm.setValue('zz', 42);
+    expect(vm.getValue('zz')).toBe(42);
   });
 });

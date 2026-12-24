@@ -23,4 +23,24 @@ describe('rich text', () => {
   it('leaves a line without addresses as it is', () => {
     expect(linkParts('No address here.')).toEqual([{ text: 'No address here.' }]);
   });
+
+  it('plainText strips TMP formatting tags', () => {
+    expect(plainText('<b><i><color=#fff><size=12>Hi</size></color></i></b>')).toBe('Hi');
+  });
+
+  it.each([
+    [
+      'Visit www.example.com, or mail a@b.co!',
+      [
+        { text: 'Visit ' },
+        { text: 'www.example.com', href: 'https://www.example.com' },
+        { text: ', or mail ' },
+        { text: 'a@b.co', href: 'mailto:a@b.co' },
+        { text: '!' },
+      ],
+    ],
+    ['https://a.com', [{ text: 'https://a.com', href: 'https://a.com' }]],
+  ])('linkParts parses links in %s', (input, expected) => {
+    expect(linkParts(input)).toEqual(expected);
+  });
 });
