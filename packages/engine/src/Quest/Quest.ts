@@ -55,6 +55,9 @@ import { NextStageButton } from './NextStageButton.ts';
 import type { Puzzle } from './Puzzle.ts';
 import { PuzzleCode } from './PuzzleCode.ts';
 import { PuzzleImage } from './PuzzleImage.ts';
+import { PuzzleLock } from './PuzzleLock.ts';
+import { PuzzlePipe } from './PuzzlePipe.ts';
+import { PuzzleRotate } from './PuzzleRotate.ts';
 import { PuzzleSlide } from './PuzzleSlide.ts';
 import { PuzzleTower } from './PuzzleTower.ts';
 import { QuestActivation, QuestMonster } from './QuestMonster.ts';
@@ -1764,6 +1767,18 @@ export class Quest {
 
       if (key.indexOf('PuzzleTower') === 0) {
         dictAdd(this.puzzle, substring(key, 'PuzzleTower'.length, key.length - 'PuzzleTower'.length), new PuzzleTower(value));
+      }
+
+      if (key.indexOf('PuzzleLock') === 0) {
+        dictAdd(this.puzzle, substring(key, 'PuzzleLock'.length, key.length - 'PuzzleLock'.length), new PuzzleLock(value));
+      }
+
+      if (key.indexOf('PuzzlePipe') === 0) {
+        dictAdd(this.puzzle, substring(key, 'PuzzlePipe'.length, key.length - 'PuzzlePipe'.length), new PuzzlePipe(value));
+      }
+
+      if (key.indexOf('PuzzleRotate') === 0) {
+        dictAdd(this.puzzle, substring(key, 'PuzzleRotate'.length, key.length - 'PuzzleRotate'.length), new PuzzleRotate(value));
       }
     }
 

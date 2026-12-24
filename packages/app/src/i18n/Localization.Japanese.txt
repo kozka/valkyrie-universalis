@@ -423,3 +423,7 @@ PACK_DUPLICATE,[{0}] が {1} と {2} の両方にあります。有効なのは�
 PACK_NAME_TAKEN,[{0}] はすでにパック {1} で定義されています。どちらか一方しか有効になりません。独自の名前にしてください。
 PACK_MISSING_IMAGE,{0}、[{1}]：画像 {2} がパック内にありません（.png、.jpg、.dds… を付けても）。画像なしで表示されます。
 PACK_IMAGE_ROOTED,{0}、[{1}]：画像 {2} がスラッシュで始まるため、Valkyrie はパックの外を探します。スラッシュを外してください。
+PUZZLE_LOCK_KEY,鍵ブロック
+PUZZLE_LOCK_RESET,リセット
+PUZZLE_PIPE_CELL,パイプ {0}
+PUZZLE_ROTATE_DIAL,ダイヤル {0}: {1} / {2}

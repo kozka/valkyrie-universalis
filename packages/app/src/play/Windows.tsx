@@ -54,7 +54,7 @@ import { nameOf, uni, val } from '../ui/text.ts';
 import { openQuickOptions } from './QuickOptions.tsx';
 import { openRulesHelp } from '../ui/RulesHelp.tsx';
 import { openFeedback } from '../ui/Feedback.tsx';
-import { PuzzleImageView, PuzzleSlideView, PuzzleTowerView } from './Puzzles.tsx';
+import { PuzzleImageView, PuzzleLockView, PuzzlePipeView, PuzzleRotateView, PuzzleSlideView, PuzzleTowerView } from './Puzzles.tsx';
 import { EndGameWindow } from '../screens/EndGameScreen.tsx';
 import { SaveSelectWindow } from '../screens/SaveSelectScreen.tsx';
 import './play.css';
@@ -1030,6 +1030,12 @@ function WindowView({ window }: { window: GameWindow }) {
       return <PuzzleImageView window={window.window} />;
     case 'puzzle-tower':
       return <PuzzleTowerView window={window.window} />;
+    case 'puzzle-lock':
+      return <PuzzleLockView window={window.window} />;
+    case 'puzzle-pipe':
+      return <PuzzlePipeView window={window.window} />;
+    case 'puzzle-rotate':
+      return <PuzzleRotateView window={window.window} />;
     case 'monster-image':
     case 'transition':
     case 'end':

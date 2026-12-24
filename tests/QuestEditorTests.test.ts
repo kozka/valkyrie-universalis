@@ -838,7 +838,7 @@ describe('QuestEditorTests', () => {
   it('PuzzlePanel_KindSkillLevelsSolutionAndPicture_AsValkyriesPuzzlePanelSetsThem', () => {
     const qd = edit();
     const puzzle = qd.components.get(Game.get().qed!.newPuzzle()) as QuestData.Puzzle;
-    expect(EditorComponentPuzzle.classChoices()).toEqual(['slide', 'code', 'image', 'tower']);
+    expect(EditorComponentPuzzle.classChoices()).toEqual(['slide', 'code', 'image', 'tower', 'lock', 'pipe', 'rotate']);
     puzzle.imageType = 'img/cover.jpg';
     EditorComponentPuzzle.selectClass(puzzle, 'code');
     expect(puzzle.imageType).toBe('');

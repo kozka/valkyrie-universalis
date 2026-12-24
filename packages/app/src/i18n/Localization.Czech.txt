@@ -423,3 +423,7 @@ PACK_DUPLICATE,[{0}] je v {1} i v {2}: platí jen první. Dejte každému vlastn
 PACK_NAME_TAKEN,[{0}] už definuje balíček {1}: platí jen jeden z nich. Dejte svému vlastní název.
 PACK_MISSING_IMAGE,{0}, [{1}]: obrázek {2} v balíčku není (ani jako .png, .jpg, .dds…): zobrazí se bez obrázku.
 PACK_IMAGE_ROOTED,{0}, [{1}]: obrázek {2} začíná lomítkem, takže ho Valkyrie hledá mimo balíček. Lomítko odstraňte.
+PUZZLE_LOCK_KEY,Klíčový blok
+PUZZLE_LOCK_RESET,Obnovit
+PUZZLE_PIPE_CELL,Potrubí {0}
+PUZZLE_ROTATE_DIAL,Ciferník {0}: {1} / {2}

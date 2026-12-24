@@ -23,6 +23,9 @@ import type {
   NextStageButton,
   PuzzleCodeWindow,
   PuzzleImageWindow,
+  PuzzleLockWindow,
+  PuzzlePipeWindow,
+  PuzzleRotateWindow,
   PuzzleSlideWindow,
   PuzzleTowerWindow,
   Quest,
@@ -83,6 +86,9 @@ export type GameWindow =
   | { kind: 'puzzle-slide'; tag: 'dialog'; window: PuzzleSlideWindow }
   | { kind: 'puzzle-image'; tag: 'dialog'; window: PuzzleImageWindow }
   | { kind: 'puzzle-tower'; tag: 'dialog'; window: PuzzleTowerWindow }
+  | { kind: 'puzzle-lock'; tag: 'dialog'; window: PuzzleLockWindow }
+  | { kind: 'puzzle-pipe'; tag: 'dialog'; window: PuzzlePipeWindow }
+  | { kind: 'puzzle-rotate'; tag: 'dialog'; window: PuzzleRotateWindow }
   | { kind: 'end'; tag: 'endgame' }
   | { kind: 'loading'; tag: 'dialog'; text: string; progress: number | null };
 
