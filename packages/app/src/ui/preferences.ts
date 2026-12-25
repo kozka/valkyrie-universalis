@@ -48,7 +48,7 @@ export type PieceSize = keyof typeof PIECE_SIZES;
  * and the camera keeping what an event shows in the middle of the screen's width, above or below its window
  * (`centreFirst`, board/focus.ts), nearer Valkyrie's camera than the free part beside a tall window.
  */
-export const SWITCHES = ['confirmPhase', 'keepZoom', 'hideCursor', 'autoRead', 'horrorReminder', 'blankTiles', 'autoTranslate', 'buttonHints', 'gameTimer', 'scenarioFaults', 'tvMode', 'clickSound', 'buttonsApart', 'epicSpawns', 'centreFirst'] as const;
+export const SWITCHES = ['confirmPhase', 'keepZoom', 'hideCursor', 'autoRead', 'horrorReminder', 'blankTiles', 'autoTranslate', 'buttonHints', 'gameTimer', 'scenarioFaults', 'tvMode', 'clickSound', 'buttonsApart', 'epicSpawns', 'centreFirst', 'highContrast'] as const;
 export type Switch = (typeof SWITCHES)[number];
 
 const SECTION = 'Universalis';
@@ -267,6 +267,7 @@ export function applyPreferences(): void {
   const size = TEXT_SIZES[textSize()] * (tv ? 1.2 : 1);
   root.style.fontSize = size === 100 ? '' : `${size}%`;
   root.toggleAttribute('data-tv', tv);
+  root.toggleAttribute('data-high-contrast', switchOn('highContrast'));
   root.toggleAttribute('data-buttons-apart', switchOn('buttonsApart'));
   root.toggleAttribute('data-hide-cursor', switchOn('hideCursor'));
   root.dataset.itemSize = itemSize();

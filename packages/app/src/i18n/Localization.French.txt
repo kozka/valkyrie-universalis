@@ -423,3 +423,4 @@ PACK_DUPLICATE,[{0}] est dans {1} et dans {2} : seul le premier compte. Donnez �
 PACK_NAME_TAKEN,[{0}] est déjà défini par le pack {1} : un seul des deux compte. Donnez au vôtre un nom propre.
 PACK_MISSING_IMAGE,{0}, [{1}] : l'image {2} n'est pas dans le pack (ni en .png, .jpg, .dds…) : il s'affichera sans image.
 PACK_IMAGE_ROOTED,{0}, [{1}] : l'image {2} commence par une barre oblique, donc Valkyrie la cherche hors du pack. Retirez la barre.
+HIGH_CONTRAST,Contraste élevé

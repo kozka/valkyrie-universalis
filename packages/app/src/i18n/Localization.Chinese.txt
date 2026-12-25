@@ -423,3 +423,4 @@ PACK_DUPLICATE,[{0}] 同時在 {1} 和 {2} 中：只有第一個有效。請替�
 PACK_NAME_TAKEN,[{0}] 已由內容包 {1} 定義：兩者只有一個有效。請替你的取一個自己的名稱。
 PACK_MISSING_IMAGE,{0}，[{1}]：圖片 {2} 不在內容包中（加上 .png、.jpg、.dds… 也沒有）：將不顯示圖片。
 PACK_IMAGE_ROOTED,{0}，[{1}]：圖片 {2} 以斜線開頭，所以 Valkyrie 會到內容包外尋找。請拿掉斜線。
+HIGH_CONTRAST,高对比度

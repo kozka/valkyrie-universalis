@@ -422,3 +422,4 @@ PACK_DUPLICATE,[{0}] is in {1} and in {2}: only the first one counts. Give each 
 PACK_NAME_TAKEN,[{0}] is already defined by the pack {1}: only one of them counts. Give yours a name of its own.
 PACK_MISSING_IMAGE,{0}, [{1}]: the picture {2} is not in the pack (with or without .png, .jpg, .dds…): it will show without one.
 PACK_IMAGE_ROOTED,{0}, [{1}]: the picture {2} starts with a slash, so Valkyrie looks for it outside the pack. Remove the slash.
+HIGH_CONTRAST,High contrast
