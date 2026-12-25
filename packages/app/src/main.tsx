@@ -43,7 +43,7 @@ boot(new ReactUI())
     // The colour, felt and board's lean the player chose (config.ini), before the first screen
     resetThemeOnce();
     applyPreferences();
-    drawGameSelection();
+    drawGameSelection(true);
     if (host.storage === null) update({ notice: uni('STORAGE_OFF') });
     else if (host.backupProblem !== null) update({ notice: uni('BACKUP_NOT_FINISHED', host.backupProblem) });
   })

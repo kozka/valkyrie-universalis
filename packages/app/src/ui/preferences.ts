@@ -48,7 +48,7 @@ export type PieceSize = keyof typeof PIECE_SIZES;
  * and the camera keeping what an event shows in the middle of the screen's width, above or below its window
  * (`centreFirst`, board/focus.ts), nearer Valkyrie's camera than the free part beside a tall window.
  */
-export const SWITCHES = ['confirmPhase', 'keepZoom', 'hideCursor', 'autoRead', 'horrorReminder', 'blankTiles', 'autoTranslate', 'buttonHints', 'gameTimer', 'scenarioFaults', 'tvMode', 'clickSound', 'buttonsApart', 'epicSpawns', 'centreFirst'] as const;
+export const SWITCHES = ['confirmPhase', 'keepZoom', 'hideCursor', 'autoRead', 'horrorReminder', 'blankTiles', 'autoTranslate', 'buttonHints', 'gameTimer', 'scenarioFaults', 'tvMode', 'clickSound', 'buttonsApart', 'epicSpawns', 'centreFirst', 'rememberGame'] as const;
 export type Switch = (typeof SWITCHES)[number];
 
 const SECTION = 'Universalis';
@@ -254,6 +254,17 @@ export function resetOptions(): void {
   game.config.save();
   applyPreferences();
   update();
+}
+
+
+export function defaultGame(): string {
+  return Game.game?.config.data.get('UserConfig', 'defaultGame') ?? '';
+}
+
+export function setDefaultGame(value: string): void {
+  const game = Game.get();
+  game.config.data.add('UserConfig', 'defaultGame', value);
+  game.config.save();
 }
 
 /** Gives the page, and the browser's bars around it, the chosen theme, lays the chosen felt, leans the board, and sizes
