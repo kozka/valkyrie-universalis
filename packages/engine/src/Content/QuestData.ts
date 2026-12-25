@@ -236,6 +236,7 @@ class Event extends QuestComponent {
   quotaVar = '';
   audio = '';
   music: string[] = [];
+  ambient = '';
 
   get text_key(): string {
     return this.genKey('text');
@@ -357,6 +358,10 @@ class Event extends QuestComponent {
       for (let i = 0; i < this.music.length; i++) {
         this.music[i] = this.music[i]!.replace(/\\/g, '/');
       }
+    }
+    if (data.has('ambient')) {
+      const value = data.get('ambient');
+      this.ambient = value !== undefined && value !== null ? value.replace(/\\/g, '/') : (value as unknown as string);
     }
   }
 
@@ -486,6 +491,10 @@ class Event extends QuestComponent {
 
     if (this.music.length > 0) {
       r += 'music=' + joinWithSpaces(this.music) + nl;
+    }
+
+    if (this.ambient.length > 0) {
+      r += 'ambient=' + this.ambient + nl;
     }
 
     return r;

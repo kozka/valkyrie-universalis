@@ -91,6 +91,11 @@ class WebMusic implements MusicSource<WebClip> {
   private source: MediaElementAudioSourceNode | null = null;
   private bufferSource: AudioBufferSourceNode | null = null;
   private url: string | null = null;
+  private readonly loop: boolean;
+
+  constructor(loop = false) {
+    this.loop = loop;
+  }
 
   get volume(): number {
     return this.level;
@@ -112,6 +117,7 @@ class WebMusic implements MusicSource<WebClip> {
     if (clip.buffer !== undefined) {
       const source = ctx.createBufferSource();
       source.buffer = clip.buffer;
+      source.loop = this.loop;
       source.connect(this.gain);
       source.onended = () => {
         if (source === this.bufferSource) this.stop();
@@ -123,6 +129,7 @@ class WebMusic implements MusicSource<WebClip> {
     }
     const url = URL.createObjectURL(new Blob([clip.bytes.slice()], { type: clip.type }));
     const element = new Audio(url);
+    element.loop = this.loop;
     const ended = () => {
       if (element === this.element) this.stop();
     };
@@ -168,6 +175,7 @@ const resources = new Map<string, Promise<WebClip | string>>();
 
 const output: AudioOutput<WebClip> = {
   music: new WebMusic(),
+  ambient: new WebMusic(true),
 
   async getAudioClip(file: string): Promise<WebClip | string> {
     // The official import's sounds are in its store
