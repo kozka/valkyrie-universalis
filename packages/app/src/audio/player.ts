@@ -22,6 +22,7 @@ export interface MusicSource<C extends Clip> {
 
 export interface AudioOutput<C extends Clip> {
   readonly music: MusicSource<C>;
+  readonly ambient?: MusicSource<C>;
   /** UnityWebRequestMultimedia.GetAudioClip: the clip, or the error when it cannot be loaded. */
   getAudioClip(file: string): Promise<C | string>;
   /** Resources.Load: a sound built into Valkyrie (the options' test sound), or the error. */
@@ -158,5 +159,20 @@ export class AudioPlayer<C extends Clip> {
   // Valkyrie: Audio.cs Audio.StopAudioEffect
   stopAudioEffect(): void {
     this.output.stopEffects();
+  }
+
+  async playAmbient(fileName: string): Promise<void> {
+    if (!this.output.ambient) return;
+    const clip = await this.output.getAudioClip(fileName);
+    if (typeof clip === 'string') {
+      ValkyrieDebug.log('Warning: Unable to load ambient audio: ' + fileName + ' Error: ' + clip);
+      return;
+    }
+    this.output.ambient.volume = this.volumeOf(clip);
+    this.output.ambient.play(clip);
+  }
+
+  stopAmbient(): void {
+    this.output.ambient?.stop();
   }
 }

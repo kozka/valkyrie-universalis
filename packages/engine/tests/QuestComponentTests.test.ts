@@ -1215,4 +1215,17 @@ describe('QuestComponentTests', () => {
     expect(spawn.mTypes[0]).toBe('RenamedMonster');
   });
 
+  it('Event_Ambient_ParsesAndSerializes', () => {
+    const data = new Map<string, string>([['ambient', 'audio\\rain_loop.ogg']]);
+    const ev = new QuestData.Event('EventAmbient', data, 'events.ini', 0);
+    expect(ev.ambient).toBe('audio/rain_loop.ogg');
+    expect(ev.toString()).toContain('ambient=audio/rain_loop.ogg');
+  });
+
+  it('Event_Ambient_OmittedWhenEmpty', () => {
+    const ev = new QuestData.Event('EventNoAmbient', new Map(), 'events.ini', 0);
+    expect(ev.ambient).toBe('');
+    expect(ev.toString()).not.toContain('ambient=');
+  });
+
 });

@@ -575,6 +575,20 @@ export class EventManager {
       }
     }
 
+    // Set Ambient
+    if (e.qEvent.ambient.length > 0) {
+      if (e.qEvent.ambient === 'stop') {
+        game.audioControl.stopAmbient();
+      } else {
+        const ambientData = game.cd.tryGet(AudioData, e.qEvent.ambient);
+        if (ambientData !== undefined) {
+          game.audioControl.playAmbient(ambientData.file);
+        } else {
+          game.audioControl.playAmbient(Quest.findLocalisedMultimediaFile(e.qEvent.ambient, Path.getDirectoryName(quest.qd.questPath)!));
+        }
+      }
+    }
+
     // Perform var operations
     quest.vars.perform(e.qEvent.operations);
     // Update morale change
