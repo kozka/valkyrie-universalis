@@ -66,4 +66,16 @@ export const ProblemFixes = {
         return null;
     }
   },
+
+  /** Applies every deterministic fix across `problems` and returns the affected component names. */
+  fixAll(problems: readonly Problem[]): string[] {
+    const fixed: string[] = [];
+    for (const problem of problems) {
+      const fix = ProblemFixes.fixOf(problem);
+      if (fix === null) continue;
+      fix.apply();
+      fixed.push(problem.where);
+    }
+    return fixed;
+  },
 };

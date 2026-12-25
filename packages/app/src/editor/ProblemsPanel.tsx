@@ -34,6 +34,16 @@ function mend(problem: Problem): void {
   });
 }
 
+function mendAll(problems: readonly Problem[], count: number): void {
+  change(edi('EDITOR_FIX_ALL', count), () => {
+    const components = Game.get().currentQuest!.qd.components;
+    for (const where of new Set(ProblemFixes.fixAll(problems))) {
+      const component = components.get(where);
+      if (component instanceof QuestData.Tile || component instanceof QuestData.Token) redrawOnBoard(where);
+    }
+  });
+}
+
 function Actions({ problem }: { problem: Problem }) {
   const fix = ProblemFixes.fixOf(problem);
   if (fix === null && problem.level === 'breaks') return null;
@@ -59,9 +69,17 @@ export function ProblemsPanel() {
   const components = Game.get().currentQuest!.qd.components;
   const told = all.filter((p) => !isIgnored(p));
   const ignored = all.filter(isIgnored);
+  const fixable = told.filter((p) => ProblemFixes.fixOf(p) !== null);
   return (
     <>
       {told.length === 0 && <p className="quiet">{edi('EDITOR_NO_PROBLEMS')}</p>}
+      {fixable.length > 1 && (
+        <p className="editor-problem-actions">
+          <button type="button" className="button" onClick={() => run(() => mendAll(fixable, fixable.length))}>
+            {edi('EDITOR_FIX_ALL', fixable.length)}
+          </button>
+        </p>
+      )}
       {LEVELS.map(({ level, title }) => {
         const found = told.filter((p) => p.level === level);
         if (found.length === 0) return null;

@@ -1646,4 +1646,18 @@ describe('QuestEditorTests', () => {
     expect(game.cd.loadedPacks.has('SoT')).toBe(false);
     expect(Application.fatalErrors).toEqual([]);
   });
+
+  it('ProblemFixes_AppliesFixAllAcrossMultipleProblems', () => {
+    const qd = edit();
+    const cm = new QuestData.CustomMonster('CustomMonsterBug', new Map([['imageplace', 'img\\boss.png']]), 'monsters.ini');
+    qd.components.set('CustomMonsterBug', cm);
+    qd.quest.hidden = true;
+    const fixed = ProblemFixes.fixAll([
+      { level: 'wrong', code: 'custom-image-backslash', where: 'CustomMonsterBug', key: 'imageplace' },
+      { level: 'wrong', code: 'hidden', where: '[Quest]' },
+    ]);
+    expect(fixed).toEqual(['CustomMonsterBug', '[Quest]']);
+    expect(cm.imagePlace).toBe('img/boss.png');
+    expect(qd.quest.hidden).toBe(false);
+  });
 });
