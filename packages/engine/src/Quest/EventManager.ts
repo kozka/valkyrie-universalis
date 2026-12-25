@@ -653,6 +653,15 @@ export class EventManager {
     quest.add(e.qEvent.addComponents, itemList.length > 1);
     // Remove board components
     quest.remove(e.qEvent.removeComponents);
+    if (e.qEvent.moveTile.length > 0) {
+      quest.moveTile(e.qEvent.moveTile);
+    }
+    if (e.qEvent.defeatAllMonsters) {
+      quest.defeatAllMonsters();
+    }
+    if (e.qEvent.cooldownChange !== 0) {
+      quest.changeMonsterCooldowns(e.qEvent.cooldownChange);
+    }
 
     // Move camera
     if (e.qEvent.locationSpecified && !(e.qEvent instanceof QuestData.UI)) {
