@@ -1,6 +1,7 @@
 // What the app says when it reads a text aloud (ui/spokenText.ts): no formatting tags, the symbols by name, the lines as
 // pauses. Not ported from Valkyrie.
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { PcmPlayer, clearPcmCache, playCachedPcm, setNextPcmCacheKey } from '../src/ui/pcmPlayer.ts';
 import { spokenParts, spokenText } from '../src/ui/spokenText.ts';
 
 describe('a text read aloud', () => {
@@ -43,5 +44,54 @@ describe('a long text read aloud', () => {
     expect(words.join(' ')).toBe('word '.repeat(100).trim());
     expect(spokenParts('字'.repeat(450))).toEqual(['字'.repeat(200), '字'.repeat(200), '字'.repeat(50)]);
     expect(spokenParts('一つ目。二つ目！', 4)).toEqual(['一つ目。', '二つ目！']);
+  });
+});
+
+describe('in-session cloud TTS PCM cache', () => {
+  const origAudioContext = (globalThis as { AudioContext?: unknown }).AudioContext;
+
+  afterEach(() => {
+    clearPcmCache();
+    (globalThis as { AudioContext?: unknown }).AudioContext = origAudioContext;
+    vi.restoreAllMocks();
+  });
+
+  it('caches completed PcmPlayer chunks and replays them without re-fetching', async () => {
+    const startedBuffers: number[] = [];
+    class FakeAudioContext {
+      currentTime = 0;
+      destination = {};
+      resume = vi.fn().mockResolvedValue(undefined);
+      createBuffer(_ch: number, len: number) {
+        return { duration: 0.1, getChannelData: () => new Float32Array(len) };
+      }
+      createBufferSource() {
+        const src = {
+          buffer: null as { duration: number } | null,
+          onended: null as (() => void) | null,
+          connect: vi.fn(),
+          start: () => {
+            startedBuffers.push(src.buffer?.duration ?? 0);
+            queueMicrotask(() => src.onended?.());
+          },
+          stop: vi.fn(),
+        };
+        return src;
+      }
+    }
+    (globalThis as { AudioContext?: unknown }).AudioContext = FakeAudioContext;
+
+    expect(playCachedPcm('gemini:en:hello')).toBeNull();
+
+    setNextPcmCacheKey('gemini:en:hello');
+    const player = new PcmPlayer(24000);
+    player.push(new Uint8Array([0, 1, 2, 3]));
+    await player.ended();
+    expect(startedBuffers).toHaveLength(1);
+
+    const replay = playCachedPcm('gemini:en:hello');
+    expect(replay).not.toBeNull();
+    await replay;
+    expect(startedBuffers).toHaveLength(2);
   });
 });

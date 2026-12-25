@@ -5,6 +5,31 @@ import { useSyncExternalStore } from 'react';
 
 let context: AudioContext | null = null;
 let current: PcmPlayer | null = null;
+const MAX_CACHED_PCM = 32;
+const pcmCache = new Map<string, { rate: number; chunks: Uint8Array[] }>();
+let pendingCacheKey: string | null = null;
+
+/** Sets the cache key to record the next completed PcmPlayer playback under. */
+export function setNextPcmCacheKey(key: string | null): void {
+  pendingCacheKey = key;
+}
+
+/** Clears the in-session cloud TTS audio cache. */
+export function clearPcmCache(): void {
+  pcmCache.clear();
+}
+
+/** Replays a cached cloud TTS clip if present, or returns null when not cached. */
+export function playCachedPcm(key: string): Promise<void> | null {
+  const cached = pcmCache.get(key);
+  if (cached === undefined) return null;
+  pcmCache.delete(key);
+  pcmCache.set(key, cached);
+  pendingCacheKey = null;
+  const player = new PcmPlayer(cached.rate);
+  for (const chunk of cached.chunks) player.push(chunk);
+  return player.ended();
+}
 
 export class PcmPlayer {
   readonly stop = new AbortController();
@@ -17,9 +42,13 @@ export class PcmPlayer {
 
   /** A new player stops the one before. */
   private readonly rate: number;
+  private readonly cacheKey: string | null;
+  private readonly recorded: Uint8Array[] = [];
 
   constructor(rate: number) {
     this.rate = rate;
+    this.cacheKey = pendingCacheKey;
+    pendingCacheKey = null;
     stopPcm();
     current = this;
     context ??= new AudioContext();
@@ -33,6 +62,7 @@ export class PcmPlayer {
 
   push(bytes: Uint8Array): void {
     if (this.stopped) return;
+    if (this.cacheKey !== null && bytes.length > 0) this.recorded.push(new Uint8Array(bytes));
     const joined = new Uint8Array(this.leftover.length + bytes.length);
     joined.set(this.leftover);
     joined.set(bytes, this.leftover.length);
@@ -62,10 +92,23 @@ export class PcmPlayer {
   /** Resolves when the last piece has sounded; never, once stopped. */
   ended(): Promise<void> {
     return new Promise<void>((resolve) => {
+      const saveCache = () => {
+        if (this.cacheKey !== null && !this.stopped && this.recorded.length > 0) {
+          if (pcmCache.size >= MAX_CACHED_PCM) {
+            const oldest = pcmCache.keys().next().value;
+            if (oldest !== undefined) pcmCache.delete(oldest);
+          }
+          pcmCache.set(this.cacheKey, { rate: this.rate, chunks: this.recorded });
+        }
+      };
       const last = this.sources[this.sources.length - 1];
-      if (last === undefined) return resolve();
+      if (last === undefined) {
+        saveCache();
+        return resolve();
+      }
       last.onended = () => {
         if (current === this) current = null;
+        saveCache();
         resolve();
       };
     });
