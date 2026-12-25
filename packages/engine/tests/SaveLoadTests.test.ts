@@ -285,4 +285,314 @@ describe('SaveLoadTests', () => {
     // Act & Assert
     expect(VersionManager.versionNewerOrEqual(minVersion, saveVersion), 'Exact minimum version should be accepted').toBe(true);
   });
+
+  it('SaveData_NormalizesDesktopWindowsPaths', async () => {
+    const {
+      Application,
+      ContentData,
+      Directory,
+      File,
+      Game,
+      HeadlessUI,
+      Path,
+      QuestsManager,
+      SaveData,
+      ValkyrieDebug,
+      VirtualFileSystem,
+      ZipManager,
+      setFileSystem,
+    } = await import('../src/index.ts');
+    const logs: string[] = [];
+    const off = ValkyrieDebug.onLog((m) => { if (m !== undefined) logs.push(m); });
+    ValkyrieDebug.enabled = true;
+
+    const prevGame = Game.game;
+    try {
+      setFileSystem(new VirtualFileSystem());
+      Application.applicationDataPath = '/AppData';
+      Application.temporaryCachePath = '/Temp';
+      Application.streamingAssetsPath = '/StreamingAssets';
+      Directory.createDirectory('/AppData/Valkyrie/Save/D2E');
+      Directory.createDirectory('/AppData/Valkyrie/Content');
+      Directory.createDirectory('/StreamingAssets/content');
+      Directory.createDirectory('/Temp/Valkyrie/preload/quest');
+
+      const game = new Game();
+      game.version = '3.28.0';
+      game.gameType.typeName = () => 'D2E';
+      game.cd = new ContentData('/AppData/Valkyrie/Content');
+      game.ui = new HeadlessUI();
+      Game.game = game;
+      game.questsList = new QuestsManager();
+
+      const saveDir = '/Temp/win-save';
+      Directory.createDirectory(saveDir);
+      const staging = '/Temp/win-save-staging';
+      Directory.createDirectory(staging);
+      File.writeAllBytes(
+        saveDir + '/image.png',
+        new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 13, 0x49, 0x48, 0x44, 0x52, 0, 0, 0, 1, 0, 0, 0, 1, 8, 2, 0, 0, 0]),
+      );
+      File.writeAllText(
+        saveDir + '/save.ini',
+        [
+          '[Quest]',
+          'valkyrie=3.28.0',
+          'path=C:\\Users\\alice\\AppData\\Local\\Temp\\Valkyrie\\load\\quest\\quest.ini',
+          'originalpath=C:\\Users\\alice\\AppData\\Roaming\\Valkyrie\\D2E\\MyQuest',
+          'questname=Desktop Save',
+          'time=12/24/2026 12:00:00',
+        ].join('\n'),
+      );
+      File.writeAllText(
+        staging + '/quest.ini',
+        '[Quest]\nformat=21\ntype=D2E\ndefaultlanguage=English\nminhero=1\nmaxhero=4\n\n[QuestText]\nLocalization.English.txt\n',
+      );
+      File.writeAllText(staging + '/Localization.English.txt', '.,English\nquest.name,Desktop Save\n');
+      ZipManager.writeZipAsync(saveDir, staging, SaveManager.getSaveFilePath(9), false);
+      expect(Path.combine(ContentData.valkyriePreloadPath, 'quest', 'quest.ini')).toBe('/Temp/Valkyrie/Preload/quest/quest.ini');
+      const save = new SaveData(9);
+      off();
+      expect(save.valid, logs.join(' | ')).toBe(true);
+      expect(save.quest_name).toBe('Desktop Save');
+    } finally {
+      Game.game = prevGame;
+    }
+  });
+
+  it('SaveData rejects unsupported quest format, old valkyrie version, and invalid save time', async () => {
+    const {
+      Application,
+      ContentData,
+      Directory,
+      File,
+      Game,
+      HeadlessUI,
+      QuestsManager,
+      SaveData,
+      SaveManager,
+      ValkyrieDebug,
+      VirtualFileSystem,
+      ZipManager,
+      setFileSystem,
+    } = await import('../src/index.ts');
+    const logs: string[] = [];
+    const off = ValkyrieDebug.onLog((m) => { if (m !== undefined) logs.push(m); });
+    const prevEnabled = ValkyrieDebug.enabled;
+    ValkyrieDebug.enabled = true;
+    const prevGame = Game.game;
+    try {
+      setFileSystem(new VirtualFileSystem());
+      Application.applicationDataPath = '/AppData';
+      Application.temporaryCachePath = '/Temp';
+      Application.streamingAssetsPath = '/StreamingAssets';
+      Directory.createDirectory('/AppData/Valkyrie/Save/D2E');
+      Directory.createDirectory('/AppData/Valkyrie/Content');
+      Directory.createDirectory('/StreamingAssets/content');
+
+      const game = new Game();
+      game.version = '3.28.0';
+      game.gameType.typeName = () => 'D2E';
+      game.cd = new ContentData('/AppData/Valkyrie/Content');
+      game.ui = new HeadlessUI();
+      Game.game = game;
+      game.questsList = new QuestsManager();
+
+      const makeSave = (slot: number, valkyrieVer: string, time: string, format: number) => {
+        const dir = `/Temp/s-${slot}`;
+        const stg = `/Temp/stg-${slot}`;
+        Directory.createDirectory(dir);
+        Directory.createDirectory(stg);
+        File.writeAllBytes(dir + '/image.png', new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 13, 0x49, 0x48, 0x44, 0x52, 0, 0, 0, 1, 0, 0, 0, 1, 8, 2, 0, 0, 0]));
+        File.writeAllText(
+          dir + '/save.ini',
+          `[Quest]\nvalkyrie=${valkyrieVer}\npath=/Temp/Valkyrie/Load/quest/quest.ini\noriginalpath=/MyQuest\nquestname=Bad\ntime=${time}\n`,
+        );
+        File.writeAllText(stg + '/quest.ini', `[Quest]\nformat=${format}\ntype=${format === 999 ? 'MoM' : 'D2E'}\ndefaultlanguage=English\nminhero=1\nmaxhero=4\n`);
+        ZipManager.writeZipAsync(dir, stg, SaveManager.getSaveFilePath(slot), false);
+        return new SaveData(slot);
+      };
+
+      expect(makeSave(10, '3.28.0', '12/24/2026 12:00:00', 999).valid).toBe(false);
+      expect(makeSave(11, '0.1.0', '12/24/2026 12:00:00', 21).valid).toBe(false);
+      expect(makeSave(12, '3.28.0', 'not-a-date', 21).valid).toBe(false);
+      expect(logs.some((l) => l.includes('unsupported quest version')), logs.join(' | ')).toBe(true);
+      expect(logs.some((l) => l.includes('old unsupported version')), logs.join(' | ')).toBe(true);
+      expect(logs.some((l) => l.includes('Unable to open save file'))).toBe(true);
+    } finally {
+      ValkyrieDebug.enabled = prevEnabled;
+      off();
+      Game.game = prevGame;
+    }
+  });
+
+  it('SaveManager.saveWithScreen handles missing dirs, zip failure, exceptions, and quit error', async () => {
+    const {
+      Application,
+      ContentData,
+      Directory,
+      File,
+      Game,
+      GameStateManager,
+      HeadlessUI,
+      IOException,
+      SaveManager,
+      ValkyrieDebug,
+      VirtualFileSystem,
+      ZipManager,
+      setFileSystem,
+    } = await import('../src/index.ts');
+    const logs: string[] = [];
+    const off = ValkyrieDebug.onLog((m) => { if (m !== undefined) logs.push(m); });
+    const prevEnabled = ValkyrieDebug.enabled;
+    ValkyrieDebug.enabled = true;
+    const prevGame = Game.game;
+    const origWrite = ZipManager.writeZipAsync;
+    const origWait = ZipManager.wait4PreviousSave;
+    const origMainMenu = GameStateManager.mainMenu;
+    try {
+      setFileSystem(new VirtualFileSystem());
+      Application.applicationDataPath = '/AppData';
+      Application.temporaryCachePath = '/Temp';
+      Application.streamingAssetsPath = '/StreamingAssets';
+      Directory.createDirectory('/StreamingAssets/content');
+
+      const game = new Game();
+      game.gameType.typeName = () => 'D2E';
+      game.ui = new HeadlessUI();
+      game.currentQuest = {
+        firstAutoSaveDone: false,
+        fromSavegame: false,
+        originalPath: '/q',
+        toString: () => '[Quest]\n',
+      } as unknown as typeof game.currentQuest;
+      Game.game = game;
+
+      ZipManager.writeZipAsync = () => {
+        ZipManager.lastError = 'disk full';
+        return false;
+      };
+      SaveManager.saveWithScreen(1, false);
+      expect(SaveManager.lastSaveError).toContain('disk full');
+
+      game.currentQuest = {
+        toString: () => { throw new IOException('io fail'); },
+      } as unknown as typeof game.currentQuest;
+      SaveManager.saveWithScreen(1, false);
+      expect(SaveManager.lastSaveError).toBe('io fail');
+
+      game.currentQuest = {
+        toString: () => { throw new Error('generic fail'); },
+      } as unknown as typeof game.currentQuest;
+      ZipManager.wait4PreviousSave = () => { throw new Error('wait fail'); };
+      GameStateManager.mainMenu = () => {};
+      SaveManager.saveWithScreen(1, true);
+      expect(SaveManager.lastSaveError).toBe('generic fail');
+      expect(logs.some((l) => l.includes('Unable to finalize save file'))).toBe(true);
+    } finally {
+      ZipManager.writeZipAsync = origWrite;
+      ZipManager.wait4PreviousSave = origWait;
+      GameStateManager.mainMenu = origMainMenu;
+      off();
+      Game.game = prevGame;
+    }
+  });
+
+  it('SaveManager.load handles invalid quest, old version, legacy packs, hidden heroes, and errors', async () => {
+    const {
+      Application,
+      ContentData,
+      Directory,
+      File,
+      Game,
+      GameStateManager,
+      HeadlessUI,
+      IOException,
+      QuestsManager,
+      SaveManager,
+      ValkyrieDebug,
+      VirtualFileSystem,
+      ZipManager,
+      setFileSystem,
+    } = await import('../src/index.ts');
+    const logs: string[] = [];
+    const off = ValkyrieDebug.onLog((m) => { if (m !== undefined) logs.push(m); });
+    const prevEnabled = ValkyrieDebug.enabled;
+    ValkyrieDebug.enabled = true;
+    const prevGame = Game.game;
+    const origMainMenu = GameStateManager.mainMenu;
+    const origQuit = Application.quit;
+    const origExtract = ZipManager.extract;
+    try {
+      setFileSystem(new VirtualFileSystem());
+      Application.applicationDataPath = '/AppData';
+      Application.temporaryCachePath = '/Temp';
+      Application.streamingAssetsPath = '/StreamingAssets';
+      Directory.createDirectory('/AppData/Valkyrie/Save/MoM');
+      Directory.createDirectory('/AppData/Valkyrie/Content');
+      Directory.createDirectory('/StreamingAssets/content');
+
+      const loadedPacks: string[] = [];
+      const game = new Game();
+      game.version = '3.28.0';
+      game.gameType.typeName = () => 'MoM';
+      game.gameType.displayHeroes = () => false;
+      game.gameType.displayMorale = () => false;
+      game.cd = new ContentData('/AppData/Valkyrie/Content');
+      game.ui = new HeadlessUI();
+      Game.game = game;
+      game.questsList = new QuestsManager();
+      game.contentLoader.loadContentID = (id: string) => { loadedPacks.push(id); };
+      game.heroCanvas = {
+        setupUI: () => {},
+        updateImages: () => {},
+        updateStatus: () => {},
+        clean: () => {},
+      } as unknown as typeof game.heroCanvas;
+
+      let mainMenuCalls = 0;
+      GameStateManager.mainMenu = () => { mainMenuCalls++; };
+
+      const writeSave = (slot: number, valkyrieVer: string, format: number, packs: string) => {
+        const dir = `/Temp/ld-${slot}`;
+        const stg = `/Temp/ld-stg-${slot}`;
+        Directory.createDirectory(dir);
+        Directory.createDirectory(stg);
+        File.writeAllBytes(dir + '/image.png', new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 13, 0x49, 0x48, 0x44, 0x52, 0, 0, 0, 1, 0, 0, 0, 1, 8, 2, 0, 0, 0]));
+        File.writeAllText(
+          dir + '/save.ini',
+          `[Quest]\nvalkyrie=${valkyrieVer}\npath=/Temp/Valkyrie/Load/quest/quest.ini\noriginalpath=/MyQuest\nquestname=Test\ntime=12/24/2026 12:00:00\n\n[Packs]\n${packs}\n\n[QuestData]\n\n[Log]\n\n[Items]\n\n[Board]\n\n[HeroSelection]\n\n[EventQuota]\n\n[EventManager]\n`,
+        );
+        File.writeAllText(stg + '/quest.ini', `[Quest]\nformat=${format}\ntype=${format === 999 ? 'D2E' : 'MoM'}\ndefaultlanguage=English\nminhero=1\nmaxhero=4\n\n[QuestText]\nLocalization.English.txt\n`);
+        File.writeAllText(stg + '/Localization.English.txt', '.,English\nquest.name,Test\n');
+        ZipManager.writeZipAsync(dir, stg, SaveManager.getSaveFilePath(slot), false);
+      };
+
+      writeSave(20, '3.28.0', 999, '');
+      SaveManager.load(20);
+      expect(mainMenuCalls, logs.join(' | ')).toBe(1);
+
+      writeSave(21, '0.1.0', 21, '');
+      SaveManager.load(21);
+      expect(mainMenuCalls).toBe(2);
+
+      writeSave(22, '3.28.0', 21, 'FA=\nCotW=\nMoM1E=\n');
+      SaveManager.load(22);
+      expect(loadedPacks, logs.join(' | ')).toEqual(['FAI', 'FAM', 'FAT', 'FA', 'CotWI', 'CotWM', 'CotWT', 'CotW', 'MoM1EI', 'MoM1EM', 'MoM1ET']);
+
+      const quits: string[] = [];
+      Application.quit = (reason: string) => { quits.push(reason); };
+      ZipManager.extract = () => { throw new IOException('bad zip'); };
+      SaveManager.load(22);
+      ZipManager.extract = () => { throw new Error('unexpected'); };
+      SaveManager.load(22);
+      expect(quits).toEqual(['save-unreadable', 'save-unloadable']);
+    } finally {
+      ZipManager.extract = origExtract;
+      Application.quit = origQuit;
+      GameStateManager.mainMenu = origMainMenu;
+      off();
+      Game.game = prevGame;
+    }
+  });
 });
