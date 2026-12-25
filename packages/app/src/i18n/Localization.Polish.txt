@@ -423,3 +423,4 @@ PACK_DUPLICATE,[{0}] jest w {1} i w {2}: liczy się tylko pierwszy. Nadaj każde
 PACK_NAME_TAKEN,[{0}] definiuje już pakiet {1}: liczy się tylko jeden z nich. Nadaj swojemu własną nazwę.
 PACK_MISSING_IMAGE,{0}, [{1}]: obrazu {2} nie ma w pakiecie (ani jako .png, .jpg, .dds…): będzie wyświetlany bez obrazu.
 PACK_IMAGE_ROOTED,{0}, [{1}]: obraz {2} zaczyna się od ukośnika, więc Valkyrie szuka go poza pakietem. Usuń ukośnik.
+REMEMBER_GAME,Zapamiętaj wybór gry

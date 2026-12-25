@@ -10,6 +10,7 @@ import logo from '../assets/logo.webp';
 import { EditorWarning } from '../ui/EditorWarning.tsx';
 import { enterFullscreen } from '../ui/fullscreen.ts';
 import { RulesHelp, openRulesHelp } from '../ui/RulesHelp.tsx';
+import { setSwitch } from '../ui/preferences.ts';
 import { run } from '../ui/run.ts';
 import { show, useUI } from '../ui/store.ts';
 import { uni, val } from '../ui/text.ts';
@@ -82,6 +83,7 @@ function gameSelection(): void {
   // Clean up everything
   Destroyer.destroy();
   Game.get().gameType = new NoGameType();
+  setSwitch('rememberGame', false);
   drawGameSelection();
 }
 
