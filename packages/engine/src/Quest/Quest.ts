@@ -219,6 +219,17 @@ class Tile extends BoardComponent {
     game.ui.boardCanvasAdd(this.unityObject);
   }
 
+  // Move this tile to a new board position
+  // Valkyrie: Quest.cs Tile.MoveTo
+  moveTo(x: number, y: number): void {
+    const dx = x - this.qTile.location.x;
+    const dy = y - this.qTile.location.y;
+    this.qTile.location = new Vector2(x, y);
+    if (this.unityObject) {
+      this.unityObject.transform.translate(dx, dy);
+    }
+  }
+
   // Remove this tile
   // Valkyrie: Quest.cs Tile.Remove
   override remove(): void {
@@ -725,6 +736,7 @@ class Monster {
 
   // State
   activated = false;
+  activationDelay = 0;
   minionStarted = false;
 
   masterStarted = false;
@@ -1928,6 +1940,35 @@ export class Quest {
     }
   }
 
+  /** Move a board tile by "TileName x y" specification. */
+  // Valkyrie: Quest.cs Quest.MoveTile
+  moveTile(spec: string): void {
+    const parts = spec.trim().split(/\s+/);
+    if (parts.length < 3) return;
+    const x = floatTryParse(parts[1]);
+    const y = floatTryParse(parts[2]);
+    if (!x.ok || !y.ok) return;
+    const item = this.boardItems.get(parts[0]!);
+    if (item instanceof Tile) {
+      item.moveTo(x.value, y.value);
+    }
+  }
+
+  /** Defeat and remove all active monsters from the quest. */
+  // Valkyrie: Quest.cs Quest.DefeatAllMonsters
+  defeatAllMonsters(): void {
+    this.remove('#monsters');
+  }
+
+  /** Adjust activation cooldowns on all active monsters. */
+  // Valkyrie: Quest.cs Quest.ChangeMonsterCooldowns
+  changeMonsterCooldowns(delta: number): void {
+    if (delta === 0) return;
+    for (const m of this.monsters) {
+      m.activationDelay = Math.max(0, m.activationDelay + delta);
+    }
+  }
+
   /** Remove an active component, or a list of them. */
   // Valkyrie: Quest.cs Quest.Remove
   remove(names: string | readonly string[]): void {
@@ -1970,7 +2011,7 @@ export class Quest {
 
     if (name === '#monsters') {
       this.monsters.length = 0;
-      game.monsterCanvas.updateList();
+      game.monsterCanvas?.updateList();
       game.currentQuest!.vars.setValue('#monsters', 0);
     }
 

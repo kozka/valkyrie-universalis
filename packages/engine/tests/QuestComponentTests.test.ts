@@ -1,6 +1,6 @@
 // Ported from Valkyrie (Apache-2.0), modified: unity/Assets/UnitTests/Editor/QuestComponentTests.cs
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { QuestData, TextAlignment, ValkyrieDebug } from '../src/index.ts';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { Quest, QuestData, TextAlignment, ValkyrieDebug } from '../src/index.ts';
 
 describe('QuestComponentTests', () => {
   beforeEach(() => {
@@ -1213,6 +1213,53 @@ describe('QuestComponentTests', () => {
     // Note: only renames if oldName doesn't start with "Monster"
     spawn.changeReference('OldMonster', 'RenamedMonster');
     expect(spawn.mTypes[0]).toBe('RenamedMonster');
+  });
+
+  it('Event_BoardAndMonsterActionFields_ParseAndSerialize', () => {
+    const data = new Map<string, string>([
+      ['movetile', 'TileHall 3.5 -2'],
+      ['defeatallmonsters', 'true'],
+      ['cooldownchange', '-1'],
+    ]);
+    const ev = new QuestData.Event('EventActions', data, 'events.ini', 0);
+    expect(ev.moveTile).toBe('TileHall 3.5 -2');
+    expect(ev.defeatAllMonsters).toBe(true);
+    expect(ev.cooldownChange).toBe(-1);
+
+    const out = ev.toString();
+    expect(out).toContain('movetile=TileHall 3.5 -2');
+    expect(out).toContain('defeatallmonsters=true');
+    expect(out).toContain('cooldownchange=-1');
+  });
+
+  it('Event_BoardAndMonsterActionFields_DefaultOmittedFromSerialization', () => {
+    const ev = new QuestData.Event('EventPlain', new Map(), 'events.ini', 0);
+    expect(ev.moveTile).toBe('');
+    expect(ev.defeatAllMonsters).toBe(false);
+    expect(ev.cooldownChange).toBe(0);
+
+    const out = ev.toString();
+    expect(out).not.toContain('movetile=');
+    expect(out).not.toContain('defeatallmonsters=');
+    expect(out).not.toContain('cooldownchange=');
+  });
+
+  it('Quest_BoardAndMonsterActions_UpdateCooldownsAndDefeatAll', () => {
+    const q = Object.create(Quest.prototype) as Quest;
+    const m1 = Object.create(Quest.Monster.prototype) as Quest.Monster;
+    m1.activationDelay = 2;
+    const m2 = Object.create(Quest.Monster.prototype) as Quest.Monster;
+    m2.activationDelay = 0;
+    q.monsters = [m1, m2];
+
+    q.changeMonsterCooldowns(-1);
+    expect(m1.activationDelay).toBe(1);
+    expect(m2.activationDelay).toBe(0);
+
+    const spy = vi.spyOn(q, 'remove').mockImplementation(() => {});
+    q.defeatAllMonsters();
+    expect(spy).toHaveBeenCalledWith('#monsters');
+    spy.mockRestore();
   });
 
 });
