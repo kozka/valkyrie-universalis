@@ -19,7 +19,7 @@ export const EditorTools = {
    * folder (with 2, 3... when taken); returns that folder, or null when it could not be written.
    */
   // Valkyrie: EditorTools.cs EditorTools.CreatePackage
-  createPackage(desktopDir: string): string | null {
+  async createPackage(desktopDir: string): Promise<string | null> {
     Destroyer.dialog();
     const game = Game.get();
     const quest = game.currentQuest!.qd.quest;
@@ -43,7 +43,7 @@ export const EditorTools = {
       File.writeAllBytes(packageFile, ZipManager.zipDirectory(questDir));
 
       // Append sha version
-      quest.version = bitConverterToString(sha256(File.readAllBytes(packageFile)));
+      quest.version = bitConverterToString(await sha256(File.readAllBytes(packageFile)));
 
       const icon = quest.image.replace(/\\/g, '/');
       if (icon.length > 0) {

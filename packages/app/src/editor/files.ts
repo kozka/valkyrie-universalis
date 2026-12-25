@@ -64,11 +64,11 @@ const PACKAGE_FOLDER = '/editor-package';
  * manifest and its cover, zipped for the player to put in a repository for the store. Not in Valkyrie, which packages
  * the files as they are: when the save did not go through, nothing is handed over ('not-saved').
  */
-export function downloadPackage(): 'ready' | 'failed' | 'not-saved' {
+export async function downloadPackage(): Promise<'ready' | 'failed' | 'not-saved'> {
   if (Directory.exists(PACKAGE_FOLDER)) Directory.delete(PACKAGE_FOLDER, true);
   Directory.createDirectory(PACKAGE_FOLDER);
   try {
-    const destination = EditorTools.createPackage(PACKAGE_FOLDER);
+    const destination = await EditorTools.createPackage(PACKAGE_FOLDER);
     if (QuestEditor.lastSaveProblems.length > 0 || QuestEditor.lastSaveUnstable.length > 0) return 'not-saved';
     if (destination === null) return 'failed';
     download(ZipManager.zipDirectory(PACKAGE_FOLDER), Path.getFileName(destination) + '-package.zip');

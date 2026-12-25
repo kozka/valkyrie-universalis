@@ -191,8 +191,8 @@ function save(): void {
 }
 
 // Valkyrie: EditorTools.cs EditorTools.CreatePackage, which saves first
-function createPackage(name: string): void {
-  const made = downloadPackage();
+async function createPackage(name: string): Promise<void> {
+  const made = await downloadPackage();
   if (!afterSave()) return;
   say(made === 'ready' ? edi('EDITOR_PACKAGE_READY', name) : edi('EDITOR_PACKAGE_FAILED'));
 }
@@ -490,7 +490,7 @@ export function Workbench({ path }: { path: string }) {
     run(() => {
       setAsking(null);
       if (what === 'package') {
-        createPackage(Path.getFileName(folder));
+        void createPackage(Path.getFileName(folder));
       } else if (what === 'open') {
         const target = useEditor.getState().opening;
         openInCampaign(null);
