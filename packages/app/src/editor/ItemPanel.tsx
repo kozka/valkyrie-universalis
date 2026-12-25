@@ -79,6 +79,14 @@ export function ItemPanel({ item }: { item: QuestData.QItem }) {
       </Field>
       <Traits item={item} pool={false} />
       <Traits item={item} pool />
+      {item.traits.length + item.traitpool.length > 0 && (() => {
+        const matchCount = EditorComponentItem.countMatchingItems(item);
+        return (
+          <p className={matchCount === 0 ? 'editor-tree-missing' : 'quiet'}>
+            {matchCount === 0 ? edi('EDITOR_ITEM_MATCHING_ZERO') : edi('EDITOR_ITEM_MATCHING_COUNT', matchCount)}
+          </p>
+        );
+      })()}
       {mansions && (
         <Field label={val('INSPECT')}>
           <span className="editor-inline">

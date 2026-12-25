@@ -91,4 +91,15 @@ export const EditorComponentItem = {
     item.inspect = toAdd;
     return toAdd;
   },
+
+  /** Number of content items matching this QItem's required traits and traitpool. */
+  countMatchingItems(item: QuestData.QItem): number {
+    let count = 0;
+    for (const data of Game.get().cd.values(ItemData)) {
+      if (item.traits.some((t) => !data.containsTrait(t))) continue;
+      if (item.traitpool.length > 0 && !item.traitpool.some((t) => data.containsTrait(t))) continue;
+      count++;
+    }
+    return count;
+  },
 };
