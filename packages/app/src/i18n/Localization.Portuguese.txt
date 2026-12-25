@@ -452,3 +452,5 @@ TV_CODE_BROWSER,Este navegador não pode se conectar com um código: não tem We
 TV_PAIR_HINT,No aparelho em que você joga, abra «Enviar para a TV» e digite este código:
 TV_PAIR_WAIT,Pedindo um código…
 REMEMBER_GAME,Começar no último jogo que escolhi
+MINIMAP_BUTTON,Mapa
+MINIMAP_LABEL,Mapa do tabuleiro

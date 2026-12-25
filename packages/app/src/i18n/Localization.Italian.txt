@@ -452,3 +452,5 @@ TV_CODE_BROWSER,Questo browser non può connettersi con un codice: non ha WebRTC
 TV_PAIR_HINT,Sul dispositivo con cui giochi, apri «Invia alla TV» e scrivi questo codice:
 TV_PAIR_WAIT,Richiesta di un codice…
 REMEMBER_GAME,Avvia con l'ultimo gioco scelto
+MINIMAP_BUTTON,Mappa
+MINIMAP_LABEL,Mappa del tabellone

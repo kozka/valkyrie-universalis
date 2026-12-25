@@ -452,3 +452,5 @@ TV_CODE_BROWSER,このブラウザーはコードで接続できません。WebR
 TV_PAIR_HINT,プレイしている端末で「テレビに送る」を開き、このコードを入力してください：
 TV_PAIR_WAIT,コードを取得中…
 REMEMBER_GAME,前回選んだゲームで始める
+MINIMAP_BUTTON,マップ
+MINIMAP_LABEL,ボードマップ
