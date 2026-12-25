@@ -8,7 +8,7 @@ import { languageCode } from './languages.ts';
 import { deepgramReady, deepgramSpeak } from './deepgramSpeech.ts';
 import { elevenlabsReady, elevenlabsSpeak } from './elevenlabsSpeech.ts';
 import { geminiReady, geminiSpeak } from './geminiSpeech.ts';
-import { stopPcm } from './pcmPlayer.ts';
+import { playCachedPcm, setNextPcmCacheKey, stopPcm } from './pcmPlayer.ts';
 import { browserVoice, voiceEngine } from './preferences.ts';
 import { speechifyReady, speechifySpeak } from './speechifySpeech.ts';
 import { spokenParts, spokenText } from './spokenText.ts';
@@ -80,16 +80,34 @@ export function speak(id: string, text: string): void {
     if (session === mine && reading === id) setReading(null);
   };
   const engine = voiceEngine();
-  const online =
-    engine === 'gemini' && geminiReady()
-      ? geminiSpeak(said)
-      : engine === 'speechify' && speechifyReady()
-        ? speechifySpeak(said, code)
-        : engine === 'deepgram' && deepgramReady()
-          ? deepgramSpeak(said, code)
-          : engine === 'elevenlabs' && elevenlabsReady()
-            ? elevenlabsSpeak(said, code)
-            : null;
+  const cacheKey = `${engine}:${code}:${said}`;
+  const cached = engine !== 'browser' && engine !== 'off' ? playCachedPcm(cacheKey) : null;
+  if (cached !== null) {
+    setReading(id);
+    cached.then(done, () => {
+      if (session === mine && reading === id) browserSpeak(id, said, code, mine, done);
+    });
+    return;
+  }
+  const online = (() => {
+    if (engine === 'gemini' && geminiReady()) {
+      setNextPcmCacheKey(cacheKey);
+      return geminiSpeak(said);
+    }
+    if (engine === 'speechify' && speechifyReady()) {
+      setNextPcmCacheKey(cacheKey);
+      return speechifySpeak(said, code);
+    }
+    if (engine === 'deepgram' && deepgramReady()) {
+      setNextPcmCacheKey(cacheKey);
+      return deepgramSpeak(said, code);
+    }
+    if (engine === 'elevenlabs' && elevenlabsReady()) {
+      setNextPcmCacheKey(cacheKey);
+      return elevenlabsSpeak(said, code);
+    }
+    return null;
+  })();
   if (online !== null) {
     setReading(id);
     online.then(done, () => {
