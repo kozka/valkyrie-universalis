@@ -1,6 +1,6 @@
 // Ported from Valkyrie (Apache-2.0), modified: unity/Assets/UnitTests/Editor/QuestComponentTests.cs
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { QuestData, TextAlignment, ValkyrieDebug } from '../src/index.ts';
+import { Game, QuestData, TextAlignment, ValkyrieDebug } from '../src/index.ts';
 
 describe('QuestComponentTests', () => {
   beforeEach(() => {
@@ -1215,4 +1215,19 @@ describe('QuestComponentTests', () => {
     expect(spawn.mTypes[0]).toBe('RenamedMonster');
   });
 
+
+  it('QuestData.Quest parses tablemat= from INI', () => {
+    const prev = Game.game;
+    Game.game = {
+      currentLang: 'English',
+      gameType: { typeName: () => 'MoM', maxHeroes: () => 5, defaultHeroes: () => 2 },
+      questsList: { quest_list_mode: 0 },
+    } as unknown as Game;
+    try {
+      const q = new QuestData.Quest('test', new Map([['format', '21'], ['type', 'MoM'], ['tablemat', 'velvet']]));
+      expect(q.tableMat).toBe('velvet');
+    } finally {
+      Game.game = prev;
+    }
+  });
 });

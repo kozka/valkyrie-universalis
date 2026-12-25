@@ -1638,6 +1638,7 @@ class QuestData_Quest {
   // is package available locally
   downloaded = false;
   update_available = false;
+  tableMat = '';
 
   // -- data inside translation file (for unzipped quest)
   get name_key(): string {
@@ -1810,6 +1811,10 @@ class QuestData_Quest {
       this.defaultMusicOn = boolTryParse(iniData.get('defaultmusicon')).value;
     } else {
       this.defaultMusicOn = true;
+    }
+
+    if (iniData.has('tablemat')) {
+      this.tableMat = (iniData.get('tablemat') ?? '').trim().toLowerCase();
     }
 
     if (iniData.has('hidden')) {
