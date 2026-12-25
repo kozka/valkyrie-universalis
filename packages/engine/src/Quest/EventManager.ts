@@ -257,9 +257,16 @@ class Event {
     return false;
   }
 
+  static onceVarName(eventSectionName: string): string {
+    return '$used_' + eventSectionName;
+  }
+
   // Is this event disabled?
   // Valkyrie: EventManager.cs Event.Disabled
   disabled(): boolean {
+    if (this.qEvent.once && this.game.currentQuest?.vars.getValue(Event.onceVarName(this.qEvent.sectionName)) !== 0) {
+      return true;
+    }
     if (this.game.debugTests) {
       ValkyrieDebug.log('Event test ' + this.qEvent.sectionName + ' result is : ' + boolToString(this.game.currentQuest!.vars.test(this.qEvent.tests)));
     }
@@ -549,6 +556,9 @@ export class EventManager {
 
     const quest = game.currentQuest!;
     if (game.testMode) this.startedNow(e);
+    if (e.qEvent.once) {
+      quest.vars.setValue(Event.onceVarName(e.qEvent.sectionName), 1);
+    }
 
     // Play audio
     const audioData = game.cd.tryGet(AudioData, e.qEvent.audio);
