@@ -1,6 +1,6 @@
 // Ported from Valkyrie (Apache-2.0), modified: unity/Assets/UnitTests/Editor/QuestComponentTests.cs
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { QuestData, TextAlignment, ValkyrieDebug } from '../src/index.ts';
+import { ItemData, Quest, QuestData, TextAlignment, ValkyrieDebug } from '../src/index.ts';
 
 describe('QuestComponentTests', () => {
   beforeEach(() => {
@@ -1213,6 +1213,19 @@ describe('QuestComponentTests', () => {
     // Note: only renames if oldName doesn't start with "Monster"
     spawn.changeReference('OldMonster', 'RenamedMonster');
     expect(spawn.mTypes[0]).toBe('RenamedMonster');
+  });
+
+  it('TraitExclude_ParsesSerializesAndFilters', () => {
+    const qItem = new QuestData.QItem('QItemExclude', new Map([['traits', 'weapon'], ['traitexclude', 'arcane']]), 'test.ini');
+    expect(qItem.traitExclude).toEqual(['arcane']);
+    expect(qItem.toString()).toContain('traitexclude=arcane');
+
+    const item = new ItemData('ItemArcane', new Map([['traits', 'weapon arcane']]), '/tmp');
+    expect(Quest.hasExcludedTrait(item, qItem.traitExclude)).toBe(true);
+
+    const spawn = new QuestData.Spawn('SpawnExclude', new Map([['traitexclude', 'boss']]), null, 'test.ini');
+    expect(spawn.mTraitsExclude).toEqual(['boss']);
+    expect(spawn.toString()).toContain('traitexclude=boss');
   });
 
 });

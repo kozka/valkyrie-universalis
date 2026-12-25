@@ -891,6 +891,7 @@ class Spawn extends Event {
   mTypes: string[] = [];
   mTraitsRequired: string[] = [];
   mTraitsPool: string[] = [];
+  mTraitsExclude: string[] = [];
 
   get uniquetitle_key(): string {
     return this.genKey('uniquetitle');
@@ -954,6 +955,10 @@ class Spawn extends Event {
     this.mTraitsPool = [];
     if (data.has('traitpool')) {
       this.mTraitsPool = split(data.get('traitpool')!, [' '], undefined, true);
+    }
+    this.mTraitsExclude = [];
+    if (data.has('traitexclude')) {
+      this.mTraitsExclude = split(data.get('traitexclude')!, [' '], undefined, true);
     }
 
     // Array of placements by hero count
@@ -1025,6 +1030,9 @@ class Spawn extends Event {
     }
     if (this.mTraitsPool.length > 0) {
       r += 'traitpool=' + joinWithSpaces(this.mTraitsPool) + nl;
+    }
+    if (this.mTraitsExclude.length > 0) {
+      r += 'traitexclude=' + joinWithSpaces(this.mTraitsExclude) + nl;
     }
     for (let i = 0; i < this.placement.length; i++) {
       if (this.placement[i]!.length > 0) {
@@ -1490,6 +1498,7 @@ class QItem extends QuestComponent {
   itemName: string[] = [];
   traits: string[] = [];
   traitpool: string[] = [];
+  traitExclude: string[] = [];
   starting = false;
   inspect = '';
 
@@ -1529,6 +1538,11 @@ class QItem extends QuestComponent {
     } else {
       this.traitpool = [];
     }
+    if (data.has('traitexclude')) {
+      this.traitExclude = split(data.get('traitexclude')!, [' '], undefined, true);
+    } else {
+      this.traitExclude = [];
+    }
     if (data.has('inspect')) {
       this.inspect = data.get('inspect')!;
     }
@@ -1552,6 +1566,9 @@ class QItem extends QuestComponent {
     }
     if (this.traitpool.length > 0) {
       r += 'traitpool=' + joinWithSpaces(this.traitpool) + nl;
+    }
+    if (this.traitExclude.length > 0) {
+      r += 'traitexclude=' + joinWithSpaces(this.traitExclude) + nl;
     }
 
     if (this.inspect.length > 0) {
