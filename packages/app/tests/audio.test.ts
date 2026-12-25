@@ -1,7 +1,7 @@
 // Characterization tests of the sound player, written from Valkyrie's Audio.cs (Start, FixedUpdate, the PlayMusic and
 // PlayEffect coroutines, UpdateMusic and StopAudioEffect), which has no NUnit tests. Not ported from Valkyrie.
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { ValkyrieDebug } from '@universalis/engine';
+import { Audio, Game, ValkyrieDebug } from '@universalis/engine';
 import { AudioPlayer, type AudioOutput, type Clip, type MusicSource } from '../src/audio/player.ts';
 
 class FakeMusic implements MusicSource<Clip> {
@@ -21,6 +21,7 @@ class FakeMusic implements MusicSource<Clip> {
 
 class FakeOutput implements AudioOutput<Clip> {
   readonly music = new FakeMusic();
+  ambient?: FakeMusic;
   readonly files = new Set(['a.ogg', 'b.ogg', 'x.ogg']);
   readonly shots: [string, number][] = [];
   stops = 0;
@@ -151,5 +152,45 @@ describe('AudioPlayer', () => {
 
     await player.playTest();
     expect(output.shots.at(-1)).toEqual(['test', 0.5]);
+  });
+
+  it('PlayAmbient_PlaysOnAmbientSourceOrWarnsAndStops', async () => {
+    const player = new AudioPlayer(output, '0.4', '');
+    await player.playAmbient('a.ogg');
+    expect(logs).toEqual([]);
+
+    output.ambient = new FakeMusic();
+    await player.playAmbient('a.ogg');
+    expect(output.ambient.isPlaying).toBe(true);
+    expect(output.ambient.volume).toBe(1);
+    expect(output.ambient.played).toEqual(['a.ogg']);
+
+    await player.playAmbient('missing.ogg');
+    expect(logs).toEqual(['Warning: Unable to load ambient audio: missing.ogg Error: Not found']);
+
+    player.stopAmbient();
+    expect(output.ambient.isPlaying).toBe(false);
+  });
+
+  it('EngineAudio_DelegatesPlayMusicAndAmbientMethodsToUI', () => {
+    const calls: string[] = [];
+    const prevGame = Game.game;
+    Game.game = {
+      ui: {
+        audioPlayMusic: (files: string[], questDefault: boolean) => calls.push(`music:${files.join(',')}:${questDefault}`),
+        audioPlayAmbient: (file: string) => calls.push(`ambient:${file}`),
+        audioStopAmbient: () => calls.push('ambient:stop'),
+      },
+    } as unknown as typeof Game.game;
+    try {
+      const audio = new Audio();
+      audio.playMusic(['m.ogg']);
+      audio.playAmbient('');
+      audio.playAmbient('rain.ogg');
+      audio.stopAmbient();
+      expect(calls).toEqual(['music:m.ogg:false', 'ambient:rain.ogg', 'ambient:stop']);
+    } finally {
+      Game.game = prevGame;
+    }
   });
 });

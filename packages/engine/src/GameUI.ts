@@ -46,6 +46,8 @@ export interface GameUI {
   audioPlayEffect(fileName: string): void;
   // Valkyrie: Audio.cs Audio.StopAudioEffect
   audioStopAudioEffect(): void;
+  audioPlayAmbient?(fileName: string): void;
+  audioStopAmbient?(): void;
 
   // Valkyrie: Quest/HeroCanvas.cs HeroCanvas.SetupUI, Clean, UpdateStatus and UpdateImages
   heroCanvasSetupUI(): void;
@@ -200,6 +202,8 @@ export class HeadlessUI implements GameUI {
   audioPlayMusic(): void {}
   audioPlayEffect(): void {}
   audioStopAudioEffect(): void {}
+  audioPlayAmbient(): void {}
+  audioStopAmbient(): void {}
 
   heroCanvasSetupUI(): void {}
   heroCanvasClean(): void {}

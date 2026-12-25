@@ -43,4 +43,12 @@ export class Audio {
   stopAudioEffect(): void {
     Game.get().ui.audioStopAudioEffect();
   }
+
+  playAmbient(file: string): void {
+    if (file.length > 0) Game.get().ui.audioPlayAmbient?.(file);
+  }
+
+  stopAmbient(): void {
+    Game.get().ui.audioStopAmbient?.();
+  }
 }

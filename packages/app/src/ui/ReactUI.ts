@@ -81,6 +81,14 @@ export class ReactUI implements GameUI {
     stopAudioEffects();
   }
 
+  audioPlayAmbient(fileName: string): void {
+    void audioPlayer().playAmbient(fileName);
+  }
+
+  audioStopAmbient(): void {
+    audioPlayer().stopAmbient();
+  }
+
   heroCanvasSetupUI(): void {
     update({ heroCanvas: true });
   }
