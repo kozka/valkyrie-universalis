@@ -4,6 +4,10 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#0e0e0e" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; font-src 'self' data:; media-src 'self' blob: data:; worker-src 'self' blob:; connect-src 'self' blob: data: https://raw.githubusercontent.com https://api.github.com https://openrouter.ai https://generativelanguage.googleapis.com https://api.speechify.com https://api.deepgram.com; object-src 'none'; base-uri 'self'; form-action 'self'"
+    />
     <!-- The app has its own languages: a browser that translated the page under React broke it (Firefox, 19 October 2026) -->
     <meta name="google" content="notranslate" />
     <meta name="description" content="Unofficial, fan-made web version of Valkyrie for Mansions of Madness and Descent." />
