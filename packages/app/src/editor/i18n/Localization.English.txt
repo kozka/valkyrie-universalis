@@ -728,3 +728,4 @@ ANALYSIS_WORN,A worn phrase, «{0}»: show what is there (a sound, a smell, some
 ANALYSIS_ROOMS_UNSAID,{0} events place a room with things to look at and hardly say what is there: describe what draws the eye, and let each token come from that description, so the table chooses what to look at instead of pressing everything.
 ANALYSIS_DULL_TOKENS,{0} of {1} tokens to look at change nothing (no variable, item, piece or roll): a few are atmosphere or a red herring; this many make the table press everything. Give them something that counts later, or leave them out.
 ANALYSIS_UNREAD,{0} variables are set and nothing reads them ({1}): what was found does not change what can be done. Use each clue later: a button that appears, a line that names it, a different ending.
+
