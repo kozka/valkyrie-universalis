@@ -423,3 +423,5 @@ PACK_DUPLICATE,[{0}] steht in {1} und in {2}: Nur das erste zählt. Gib jedem ei
 PACK_NAME_TAKEN,[{0}] wird schon vom Paket {1} definiert: Nur eines der beiden zählt. Gib deinem einen eigenen Namen.
 PACK_MISSING_IMAGE,{0}, [{1}]: Das Bild {2} ist nicht im Paket (auch nicht mit .png, .jpg, .dds…): Es wird ohne Bild angezeigt.
 PACK_IMAGE_ROOTED,{0}, [{1}]: Das Bild {2} beginnt mit einem Schrägstrich, daher sucht Valkyrie es außerhalb des Pakets. Entferne den Schrägstrich.
+MINIMAP_BUTTON,Karte
+MINIMAP_LABEL,Spielplankarte

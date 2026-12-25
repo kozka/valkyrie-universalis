@@ -29,6 +29,7 @@ import { DescentHeroRoom } from '../themes/universalis/DescentHeroRoom.tsx';
 import { DoomHeroRoom } from '../themes/universalis/DoomHeroRoom.tsx';
 import { DescentButtons, MenuButton, MonsterList, noteQuestMonsters, PhaseBar } from '../play/Hud.tsx';
 import { useCalmAutoSave } from '../play/autoSave.ts';
+import { BoardMinimap } from '../play/BoardMinimap.tsx';
 import { NotesWindow } from '../play/NotesWindow.tsx';
 import { GameTimer } from '../play/GameTimer.tsx';
 import { switchOn } from '../ui/preferences.ts';
@@ -256,6 +257,7 @@ export function QuestScreen() {
         {state.classSelection !== null && <ClassSelectionView quest={quest} screen={state.classSelection} />}
         {state.monsterList && <MonsterList />}
         {state.questButtons && <MenuButton />}
+        {state.questButtons && <BoardMinimap />}
         {state.questButtons && switchOn('gameTimer') && <GameTimer />}
         {state.questButtons && <DescentButtons />}
         {state.stageBar !== null && <PhaseBar button={state.stageBar} />}
