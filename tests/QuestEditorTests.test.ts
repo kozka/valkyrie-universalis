@@ -1646,4 +1646,27 @@ describe('QuestEditorTests', () => {
     expect(game.cd.loadedPacks.has('SoT')).toBe(false);
     expect(Application.fatalErrors).toEqual([]);
   });
+
+  it('EditorComponentItem.countMatchingItems counts required traits and traitpool', () => {
+    const prevGame = Game.game;
+    const items = [
+      { containsTrait: (t: string) => t === 'weapon' || t === 'bladed' },
+      { containsTrait: (t: string) => t === 'weapon' || t === 'firearm' },
+      { containsTrait: (t: string) => t === 'tome' },
+    ];
+    Game.game = { cd: { values: () => items } } as unknown as Game;
+    try {
+      const q1 = new QuestData.QItem('QItemTest1');
+      q1.traits = ['weapon'];
+      expect(EditorComponentItem.countMatchingItems(q1)).toBe(2);
+
+      q1.traitpool = ['bladed'];
+      expect(EditorComponentItem.countMatchingItems(q1)).toBe(1);
+
+      q1.traits = ['impossible'];
+      expect(EditorComponentItem.countMatchingItems(q1)).toBe(0);
+    } finally {
+      Game.game = prevGame;
+    }
+  });
 });
