@@ -19,7 +19,7 @@ export const THEMES = ['universalis', 'classic', ...TONES] as const;
 export type Theme = (typeof THEMES)[number];
 
 /** The felts, the default first: pure black without grain, as Valkyrie's camera clears to black, or a colour. */
-export const FELTS = ['pure', ...TONES] as const;
+export const FELTS = ['pure', ...TONES, 'astrology', 'velvet', 'tarot', 'mahogany'] as const;
 export type Felt = (typeof FELTS)[number];
 
 /** How far the board leans, in degrees: as little as Valkyrie's camera, the default, or like a table seen from a chair. */
@@ -261,7 +261,8 @@ export function resetOptions(): void {
 export function applyPreferences(): void {
   const root = document.documentElement;
   root.dataset.theme = theme();
-  root.dataset.felt = felt();
+  const questMat = (Game.game?.currentQuest?.qd.quest as { tableMat?: string } | undefined)?.tableMat ?? '';
+  root.dataset.felt = questMat !== '' && questMat !== 'none' ? questMat : felt();
   // Not in Valkyrie: the television mode makes everything a fifth bigger, on top of the text size (theme.css, data-tv)
   const tv = switchOn('tvMode');
   const size = TEXT_SIZES[textSize()] * (tv ? 1.2 : 1);
