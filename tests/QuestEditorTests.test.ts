@@ -1674,15 +1674,15 @@ describe('QuestEditorTests', () => {
     expect(names()).toEqual(['TokenLook', 'EventStart', 'EventA', 'TileHall']);
   });
 
-  it('CreatePackage_WritesThePackageItsManifestAndTheCover', () => {
+  it('CreatePackage_WritesThePackageItsManifestAndTheCover', async () => {
     edit();
-    const destination = EditorTools.createPackage('/Desktop');
+    const destination = await EditorTools.createPackage('/Desktop');
     expect(destination).toBe('/Desktop/EditTest');
     const zip = File.readAllBytes('/Desktop/EditTest/EditTest.valkyrie');
     const entries = readZipDirectory(zip);
     expect(entries.map((e) => e.name).sort()).toEqual(['Localization.English.txt', 'Localization.Spanish.txt', 'events.ini', 'img/cover.jpg', 'quest.ini', 'tiles.ini']);
     expect(new TextDecoder().decode(readZipEntry(zip, entries.find((e) => e.name === 'quest.ini')!))).toBe(File.readAllText(QUEST + '/quest.ini'));
-    const version = bitConverterToString(sha256(zip));
+    const version = bitConverterToString(await sha256(zip));
     const quest = Game.get().currentQuest!.qd.quest;
     expect(quest.version).toBe(version);
     expect(quest.image).toBe('img/cover.jpg');
@@ -1706,17 +1706,31 @@ describe('QuestEditorTests', () => {
       ].join(NL),
     );
     // A second package does not overwrite the first
-    expect(EditorTools.createPackage('/Desktop')).toBe('/Desktop/EditTest2');
+    expect(await EditorTools.createPackage('/Desktop')).toBe('/Desktop/EditTest2');
   });
 
-  it('CreatePackage_WithAMissingCoverWritesNoManifest', () => {
+  it('CreatePackage_WithAMissingCoverWritesNoManifest', async () => {
     // As Valkyrie: File.Copy throws and the manifest is never written; the editor checks the cover before
     edit();
     File.delete(QUEST + '/img/cover.jpg');
-    expect(EditorTools.createPackage('/Desktop2')).toBeNull();
+    expect(await EditorTools.createPackage('/Desktop2')).toBeNull();
     expect(File.exists('/Desktop2/EditTest/EditTest.valkyrie')).toBe(true);
     expect(File.exists('/Desktop2/EditTest/EditTest.ini')).toBe(false);
     expect(log.some((m) => m.startsWith('Warning: Unable to write to valkyrie package.'))).toBe(true);
+  });
+
+  it('CreatePackage_WritesLocalizedSynopsysAuthorsAndShortAuthorsToManifest', async () => {
+    edit();
+    QuestEditorTexts.setText('quest.synopsys', 'English', 'Line1\r\nLine2');
+    QuestEditorTexts.setText('quest.authors', 'English', 'Alice\nBob\\r');
+    QuestEditorTexts.setText('quest.authors_short', 'English', 'A&B\r\n');
+    QuestEditor.save();
+    const destination = await EditorTools.createPackage('/Desktop3');
+    expect(destination).toBe('/Desktop3/EditTest');
+    const manifest = File.readAllText('/Desktop3/EditTest/EditTest.ini');
+    expect(manifest).toContain('synopsys.English=Line1Line2');
+    expect(manifest).toContain('authors.English=Alice\\nBob');
+    expect(manifest).toContain('authors_short.English=A&B');
   });
 
   it('NewQuest_WritesValkyriesStarterFiles', () => {

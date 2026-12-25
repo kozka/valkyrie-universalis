@@ -204,11 +204,11 @@ export function saveScenario(): boolean {
 }
 
 // Valkyrie: EditorTools.cs EditorTools.CreatePackage, which saves first
-function createPackage(name: string): void {
+async function createPackage(name: string): Promise<void> {
   // Not in Valkyrie: saved before, so that a file moved does not go in the package under its old name too
   QuestEditor.save();
   if (!afterSave()) return;
-  const made = downloadPackage();
+  const made = await downloadPackage();
   if (!afterSave()) return;
   say(made === 'ready' ? edi('EDITOR_PACKAGE_READY', name) : edi('EDITOR_PACKAGE_FAILED'));
 }
@@ -535,7 +535,7 @@ export function Workbench({ path }: { path: string }) {
     run(() => {
       setAsking(null);
       if (what === 'package') {
-        createPackage(Path.getFileName(folder));
+        void createPackage(Path.getFileName(folder));
       } else if (what === 'open') {
         const target = useEditor.getState().opening;
         openInCampaign(null);
