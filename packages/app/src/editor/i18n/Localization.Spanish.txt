@@ -727,3 +727,4 @@ ANALYSIS_WORN,Una frase gastada, «{0}»: enseña lo que hay (un ruido, un olor,
 ANALYSIS_ROOMS_UNSAID,{0} eventos colocan una sala con cosas que mirar y apenas dicen qué hay: describe lo que llama la atención y que cada ficha salga de esa descripción, para que la mesa elija qué mirar en vez de pulsarlo todo.
 ANALYSIS_DULL_TOKENS,{0} de {1} fichas para mirar no cambian nada (ni variable, ni objeto, ni pieza, ni tirada): unas pocas son ambiente o un despiste; tantas obligan a pulsarlo todo. Dales algo que cuente después, o quítalas.
 ANALYSIS_UNREAD,{0} variables se ponen y nada las lee ({1}): lo encontrado no cambia lo que se puede hacer. Usa cada pista después: un botón que aparece, una frase que la nombra, otro final.
+EDITOR_TEST_RELOAD,Recargar
