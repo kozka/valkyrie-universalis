@@ -168,6 +168,7 @@ export {
   ZipFormatError,
   canCopyZipEntry,
   copyZipEntries,
+  findEndOfCentralDirectory,
   locateZipDirectory,
   readCentralDirectory,
   readZip64Record,
