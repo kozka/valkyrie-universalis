@@ -217,6 +217,20 @@
   --table-grain: 1;
 }
 
+
+:root[data-high-contrast] {
+  --panel: #000000;
+  --card: #000000;
+  --line: #ffeb3b;
+  --edge: #ffeb3b;
+  --card-edge: #ffeb3b;
+  --text: #ffffff;
+  --text-bright: #ffffff;
+  --card-text: #ffffff;
+  --accent: #ffeb3b;
+  --accent-bright: #fff176;
+}
+
 /* Mansions with the official import: Valkyrie's fonts for it (MADGaramondPro, OldNewspaperTypes), loaded from the
    import (officialImport.ts), which brings the glyphs of its symbols */
 /* The scenario editor's own colours (editor/layout.ts, chosen in its bar): Dusk is the app's, as the player chose it;
