@@ -549,6 +549,7 @@ export class EventManager {
 
     const quest = game.currentQuest!;
     if (game.testMode) this.startedNow(e);
+    Quest.tryResolveDynamicLocation(e.qEvent, quest.boardItems, quest.qd.components, game.cd.getAll(TileSideData));
 
     // Play audio
     const audioData = game.cd.tryGet(AudioData, e.qEvent.audio);

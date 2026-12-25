@@ -1,6 +1,6 @@
 // Ported from Valkyrie (Apache-2.0), modified: unity/Assets/UnitTests/Editor/QuestComponentTests.cs
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { QuestData, TextAlignment, ValkyrieDebug } from '../src/index.ts';
+import { Quest, QuestData, TextAlignment, ValkyrieDebug } from '../src/index.ts';
 
 describe('QuestComponentTests', () => {
   beforeEach(() => {
@@ -1213,6 +1213,29 @@ describe('QuestComponentTests', () => {
     // Note: only renames if oldName doesn't start with "Monster"
     spawn.changeReference('OldMonster', 'RenamedMonster');
     expect(spawn.mTypes[0]).toBe('RenamedMonster');
+  });
+
+  it('TryResolveDynamicLocation_And_ActivationDelay', () => {
+    const tile = new QuestData.Tile('TileDining', new Map([['xposition', '14'], ['yposition', '0'], ['side', 'TileSideDining']]), 'test.ini');
+    const token = new QuestData.Token('TokenSpawn1', new Map([['type', 'TokenSearch'], ['xposition', '10'], ['yposition', '-5']]), null, 'test.ini');
+    const components = new Map<string, QuestData.QuestComponent>([
+      ['TileDining', tile],
+      ['TokenSpawn1', token],
+    ]);
+
+    const evTile = new QuestData.Event('EventRelTile', new Map([['targettile', 'TileDining'], ['xposition', '1.75'], ['yposition', '-1.75']]), 'test.ini', 0);
+    expect(Quest.tryResolveDynamicLocation(evTile, null, components, null, () => 0)).toBe(true);
+    expect(evTile.location.x).toBeCloseTo(15.75, 2);
+    expect(evTile.location.y).toBeCloseTo(-1.75, 2);
+
+    const evToken = new QuestData.Event('EventRelToken', new Map([['targettoken', 'TokenSpawn1']]), 'test.ini', 0);
+    expect(Quest.tryResolveDynamicLocation(evToken, null, components, null, () => 0)).toBe(true);
+    expect(evToken.location.x).toBeCloseTo(10, 2);
+    expect(evToken.location.y).toBeCloseTo(-5, 2);
+
+    const spawn = new QuestData.Spawn('SpawnDelayed', new Map([['monster', 'MonsterCultist'], ['activationdelay', '2']]), null, 'test.ini');
+    expect(spawn.activationDelay).toBe(2);
+    expect(spawn.toString()).toContain('activationdelay=2');
   });
 
 });
