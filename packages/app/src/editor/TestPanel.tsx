@@ -13,7 +13,7 @@ import { update, useUI } from '../ui/store.ts';
 import { val } from '../ui/text.ts';
 import { pathFrom, samePath } from './campaign.ts';
 import { clearMinis, lookOf, minisOn, useMinis, type MiniOf } from './minis.ts';
-import { back, tested } from './test.ts';
+import { back, hotReloadTest, tested } from './test.ts';
 import { dragFromPanel, MINI_DRAG, putMiniInView } from './TestMinis.tsx';
 import { edi } from './text.ts';
 import './TestPanel.css';
@@ -258,6 +258,9 @@ export function TestPanel() {
         <h2>
           {edi('EDITOR_TEST')}: <RichText text={test?.name ?? quest.qd.quest.name.translate()} />
         </h2>
+        <button type="button" className="button" onClick={() => run(() => hotReloadTest())}>
+          {edi('EDITOR_TEST_RELOAD')}
+        </button>
         <button type="button" className="button" onClick={() => run(() => back())}>
           {val('EDITOR')}
         </button>

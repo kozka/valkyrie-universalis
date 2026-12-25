@@ -17,24 +17,37 @@ import { TestMinis } from './TestMinis.tsx';
 import { TestPanel } from './TestPanel.tsx';
 
 /** The scenario tested, as the editor opened it, its name, its history, and the campaign it is an adventure of. */
-let testing: { path: string; name: string; history: QuestEditorHistory; root: string } | null = null;
+let testing: { path: string; name: string; history: QuestEditorHistory; root: string; heroes: number } | null = null;
 
-/** Plays the scenario open, which was just saved, with that many heroes (ToolsButton.StartTest). */
-export function startTest(heroes: number): void {
-  const view = useEditor.getState().view;
-  if (view.name !== 'quest') return;
-  const { history, root } = currentSession();
-  testing = { path: view.path, name: questHeading(), history, root };
+function launchTest(path: string, heroes: number, root: string): void {
   clearMinis();
   setEditorTest({ Panel: TestPanel, Board: TestMinis, back });
   try {
-    ToolsButton.startTest(heroes, { ...(playingDoom() ? { heroes: heroesToChoose } : {}), ...(samePath(root, view.path) ? {} : { root }) });
+    ToolsButton.startTest(heroes, { ...(playingDoom() ? { heroes: heroesToChoose } : {}), ...(samePath(root, path) ? {} : { root }) });
   } catch (e) {
     // What was half made goes, and the editor opens the scenario again
     back();
     throw e;
   }
   show({ name: 'quest' });
+}
+
+/** Plays the scenario open, which was just saved, with that many heroes (ToolsButton.StartTest). */
+export function startTest(heroes: number): void {
+  const view = useEditor.getState().view;
+  if (view.name !== 'quest') return;
+  const { history, root } = currentSession();
+  testing = { path: view.path, name: questHeading(), history, root, heroes };
+  launchTest(view.path, heroes, root);
+}
+
+/** Reloads the scenario from disk and restarts the live test with the same hero count. */
+export function hotReloadTest(): void {
+  if (testing === null) return;
+  const { path, name, history, root, heroes } = testing;
+  openQuest(path, history);
+  testing = { path, name, history, root, heroes };
+  launchTest(path, heroes, root);
 }
 
 /** The scenario tested, its name and its campaign's folder, while a test runs. */
