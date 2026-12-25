@@ -725,12 +725,27 @@ class Monster {
 
   // State
   activated = false;
+  activationDelay = 0;
   minionStarted = false;
 
   masterStarted = false;
 
   // Accumulated damage
   damage = 0;
+
+  /** Returns true if this monster can activate in the current Mythos phase. */
+  canActivate(): boolean {
+    return !this.activated && this.activationDelay <= 0;
+  }
+
+  /** Resets per-round activation flags and decrements any activation delay. */
+  resetForNextRound(): void {
+    this.activated = false;
+    this.minionStarted = false;
+    this.masterStarted = false;
+    this.currentActivation = null;
+    if (this.activationDelay > 0) this.activationDelay--;
+  }
 
   // Quest specific info
   unique = false;
@@ -753,6 +768,7 @@ class Monster {
     this.monsterData = monsterEvent.cMonster;
     this.spawnEventName = monsterEvent.qMonster.sectionName;
     this.activated = monsterEvent.qMonster.activated;
+    this.activationDelay = monsterEvent.qMonster.activationDelay;
     this.unique = monsterEvent.qMonster.unique;
     this.uniqueTitle = monsterEvent.getUniqueTitle();
     this.uniqueText = monsterEvent.qMonster.uniqueText;
@@ -1180,6 +1196,84 @@ export class Quest {
     }
 
     this.vars.setValue('$restock', 0);
+  }
+
+  /** Resolves targettile / targettoken on an Event or Spawn into world coordinates. */
+  static tryResolveDynamicLocation(
+    qEvent: QuestData.Event | null,
+    boardItems: Map<string, BoardComponent> | null,
+    allComponents: Map<string, QuestData.QuestComponent> | null,
+    tileSides: Iterable<[string, TileSideData]> | null = null,
+    rng: () => number = Math.random,
+  ): boolean {
+    if (qEvent === null || (qEvent.targetTile.length === 0 && qEvent.targetToken.length === 0)) return false;
+
+    if (qEvent.targetToken.length > 0) {
+      const names = qEvent.targetToken.split(/\s+/).filter(Boolean);
+      const candidates: Vector2[] = [];
+      for (const n of names) {
+        const bc = boardItems?.get(n);
+        if (bc instanceof Token) candidates.push(bc.qToken.location);
+      }
+      if (candidates.length === 0 && allComponents !== null) {
+        for (const n of names) {
+          const qc = allComponents.get(n);
+          if (qc?.locationSpecified) candidates.push(qc.location);
+        }
+      }
+      if (candidates.length === 0) return false;
+      const chosen = candidates[Math.floor(rng() * candidates.length)]!;
+      qEvent.location = qEvent.hasRelativeOffset
+        ? new Vector2(chosen.x + qEvent.relativeOffset.x, chosen.y + qEvent.relativeOffset.y)
+        : chosen;
+      qEvent.locationSpecified = true;
+      return true;
+    }
+
+    const tileCandidates: QuestData.Tile[] = [];
+    if (qEvent.targetTile.trim() === '*') {
+      if (boardItems !== null) {
+        for (const bc of boardItems.values()) {
+          if (bc instanceof Tile) tileCandidates.push(bc.qTile);
+        }
+      }
+      if (tileCandidates.length === 0 && allComponents !== null) {
+        for (const qc of allComponents.values()) {
+          if (qc instanceof QuestData.Tile && qc.locationSpecified) tileCandidates.push(qc);
+        }
+      }
+    } else {
+      const names = qEvent.targetTile.split(/\s+/).filter(Boolean);
+      for (const n of names) {
+        const bc = boardItems?.get(n);
+        if (bc instanceof Tile) tileCandidates.push(bc.qTile);
+      }
+      if (tileCandidates.length === 0 && allComponents !== null) {
+        for (const n of names) {
+          const qc = allComponents.get(n);
+          if (qc instanceof QuestData.Tile) tileCandidates.push(qc);
+        }
+      }
+    }
+    if (tileCandidates.length === 0) return false;
+
+    const selected = tileCandidates[Math.floor(rng() * tileCandidates.length)]!;
+    if (qEvent.hasRelativeOffset) {
+      qEvent.location = new Vector2(selected.location.x + qEvent.relativeOffset.x, selected.location.y + qEvent.relativeOffset.y);
+    } else {
+      let centerOffset = new Vector2(3.5, -3.5);
+      if (tileSides !== null) {
+        for (const [k, side] of tileSides) {
+          if (k === selected.tileSideName) {
+            centerOffset = side.containsTrait('small') ? new Vector2(1.75, -1.75) : new Vector2(3.5, -3.5);
+            break;
+          }
+        }
+      }
+      qEvent.location = new Vector2(selected.location.x + centerOffset.x, selected.location.y + centerOffset.y);
+    }
+    qEvent.locationSpecified = true;
+    return true;
   }
 
   // Valkyrie: Quest.cs Quest.AttemptItemMatch
