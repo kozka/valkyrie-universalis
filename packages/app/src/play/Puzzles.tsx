@@ -8,6 +8,10 @@ import {
   StringKey,
   type PuzzleImage,
   type PuzzleImageWindow,
+  type PuzzleLockWindow,
+  PuzzlePipe,
+  type PuzzlePipeWindow,
+  type PuzzleRotateWindow,
   type PuzzleSlideWindow,
   type PuzzleTowerWindow,
   type QuestData,
@@ -50,7 +54,7 @@ function usePuzzleUnit(): { unit: number; frame: RefObject<HTMLElement | null> }
       if (box === null || box.scrollHeight === 0 || box.scrollWidth === 0) return;
       const ratio = Math.min(box.clientHeight / box.scrollHeight, box.clientWidth / box.scrollWidth);
       // Only while the puzzle is what does not fit: beside taller counts, a smaller puzzle wins no room
-      const puzzle = box.querySelector('.slide-board, .image-board, .tower-row');
+      const puzzle = box.querySelector('.slide-board, .image-board, .tower-row, .pipe-grid, .rotate-dials');
       const row = puzzle?.parentElement;
       const tallest = puzzle !== null && puzzle !== undefined && row !== null && row !== undefined && [...row.children].every((c) => c === puzzle || c.getBoundingClientRect().height <= puzzle.getBoundingClientRect().height + 1 || c.getBoundingClientRect().top >= puzzle.getBoundingClientRect().bottom);
       if (ratio < 0.995 && tallest) setUnit((u) => Math.max(screenUnit() * 0.35, u * ratio * 0.98));
@@ -342,3 +346,138 @@ export function PuzzleTowerView({ window }: { window: PuzzleTowerWindow }) {
     </PuzzleFrame>
   );
 }
+
+/** 6x6 Klotski / sliding-block lock puzzle (ported from Valkyrie 4 PuzzleLockWindow.cs). */
+export function PuzzleLockView({ window }: { window: PuzzleLockWindow }) {
+  const { unit, frame } = usePuzzleUnit();
+  const puzzle = window.puzzle;
+  const boardSize = 18 * unit;
+  const cell = 3 * unit;
+
+  return (
+    <PuzzleFrame name={window.questPuzzle.sectionName} className="lock-window" frame={frame}>
+      <div className="slide-board lock-board" style={{ width: boardSize, height: boardSize }} role="group" aria-label={uni('PUZZLE_BLOCKS')}>
+        <span className="slide-exit" style={{ top: 2 * cell, height: cell }} aria-hidden="true" />
+        {puzzle.blocks.map((b, i) => {
+          const w = (b.horizontal ? b.len : 1) * cell;
+          const h = (b.horizontal ? 1 : b.len) * cell;
+          return (
+            <button
+              key={i}
+              type="button"
+              className={`slide-block lock-block${i === 0 ? ' target' : ''}`}
+              aria-label={i === 0 ? uni('PUZZLE_LOCK_KEY') : uni('PUZZLE_BLOCK')}
+              style={{ left: b.x * cell, top: b.y * cell, width: w, height: h }}
+              onClick={(e) => {
+                const rect = e.currentTarget.getBoundingClientRect();
+                const firstHalf = b.horizontal ? e.clientX - rect.left < rect.width / 2 : e.clientY - rect.top < rect.height / 2;
+                const primary = firstHalf ? -1 : 1;
+                if (puzzle.canMove(i, primary)) {
+                  run(() => window.moveBlock(i, primary));
+                } else {
+                  run(() => window.moveBlock(i, -primary));
+                }
+              }}
+            />
+          );
+        })}
+      </div>
+      <div className="puzzle-actions">
+        <button type="button" onClick={() => run(() => window.reset())}>
+          {uni('PUZZLE_LOCK_RESET')}
+        </button>
+      </div>
+      <PuzzleButtons solved={puzzle.solved()} finishLabel={window.finishLabel} close={() => window.close()} finished={() => window.finished()} />
+    </PuzzleFrame>
+  );
+}
+
+function pipeGlyph(mask: number): string {
+  switch (mask) {
+    case PuzzlePipe.N | PuzzlePipe.S:
+      return '│';
+    case PuzzlePipe.E | PuzzlePipe.W:
+      return '─';
+    case PuzzlePipe.N | PuzzlePipe.E:
+      return '└';
+    case PuzzlePipe.E | PuzzlePipe.S:
+      return '┌';
+    case PuzzlePipe.S | PuzzlePipe.W:
+      return '┐';
+    case PuzzlePipe.W | PuzzlePipe.N:
+      return '┘';
+    case PuzzlePipe.N | PuzzlePipe.E | PuzzlePipe.S:
+      return '├';
+    case PuzzlePipe.E | PuzzlePipe.S | PuzzlePipe.W:
+      return '┬';
+    case PuzzlePipe.S | PuzzlePipe.W | PuzzlePipe.N:
+      return '┤';
+    case PuzzlePipe.W | PuzzlePipe.N | PuzzlePipe.E:
+      return '┴';
+    case PuzzlePipe.N | PuzzlePipe.E | PuzzlePipe.S | PuzzlePipe.W:
+      return '┼';
+    default:
+      return '·';
+  }
+}
+
+/** Rotatable grid pipe-connection puzzle (ported from Valkyrie 4 PuzzlePipeWindow.cs). */
+export function PuzzlePipeView({ window }: { window: PuzzlePipeWindow }) {
+  const { unit, frame } = usePuzzleUnit();
+  const puzzle = window.puzzle;
+  const connected = puzzle.getConnectedCells();
+  const solved = puzzle.solved();
+  const cellSize = Math.floor((18 * unit) / puzzle.size);
+
+  return (
+    <PuzzleFrame name={window.questPuzzle.sectionName} className="pipe-window" frame={frame}>
+      <div className="pipe-grid" style={{ gridTemplateColumns: `repeat(${puzzle.size}, ${cellSize}px)` }} role="group" aria-label={uni('PUZZLE_PIECES')}>
+        {Array.from({ length: puzzle.size * puzzle.size }, (_, idx) => {
+          const r = Math.floor(idx / puzzle.size);
+          const c = idx % puzzle.size;
+          const mask = puzzle.getEffectiveMask(r, c);
+          const isConnected = Boolean(connected[idx]);
+          return (
+            <button
+              key={idx}
+              type="button"
+              className={`pipe-cell${isConnected ? ' connected' : ''}${solved && isConnected ? ' solved' : ''}`}
+              style={{ width: cellSize, height: cellSize, fontSize: cellSize * 0.55 }}
+              aria-label={uni('PUZZLE_PIPE_CELL', idx + 1)}
+              onClick={() => run(() => window.rotate(r, c))}
+            >
+              {pipeGlyph(mask)}
+            </button>
+          );
+        })}
+      </div>
+      <PuzzleButtons solved={solved} finishLabel={window.finishLabel} close={() => window.close()} finished={() => window.finished()} />
+    </PuzzleFrame>
+  );
+}
+
+/** Rotating-dial alignment puzzle (ported from Valkyrie 4 PuzzleRotateWindow.cs). */
+export function PuzzleRotateView({ window }: { window: PuzzleRotateWindow }) {
+  const { frame } = usePuzzleUnit();
+  const puzzle = window.puzzle;
+  const solved = puzzle.solved();
+
+  return (
+    <PuzzleFrame name={window.questPuzzle.sectionName} className="rotate-window" frame={frame}>
+      <div className="rotate-dials" role="group" aria-label={uni('PUZZLE_SYMBOLS')}>
+        {puzzle.positions.map((pos, idx) => (
+          <button
+            key={idx}
+            type="button"
+            className={`rotate-dial${pos === 0 ? ' aligned' : ''}`}
+            onClick={() => run(() => window.rotateDial(idx))}
+          >
+            {uni('PUZZLE_ROTATE_DIAL', idx + 1, pos, puzzle.segments)}
+          </button>
+        ))}
+      </div>
+      <PuzzleButtons solved={solved} finishLabel={window.finishLabel} close={() => window.close()} finished={() => window.finished()} />
+    </PuzzleFrame>
+  );
+}
+

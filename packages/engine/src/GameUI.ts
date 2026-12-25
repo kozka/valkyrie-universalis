@@ -25,6 +25,9 @@ import type { MoraleDisplay } from './Quest/MoraleDisplay.ts';
 import type { NextStageButton } from './Quest/NextStageButton.ts';
 import type { PuzzleCodeWindow } from './Quest/PuzzleCodeWindow.ts';
 import type { PuzzleImageWindow } from './Quest/PuzzleImageWindow.ts';
+import type { PuzzleLockWindow } from './Quest/PuzzleLockWindow.ts';
+import type { PuzzlePipeWindow } from './Quest/PuzzlePipeWindow.ts';
+import type { PuzzleRotateWindow } from './Quest/PuzzleRotateWindow.ts';
 import type { PuzzleSlideWindow } from './Quest/PuzzleSlideWindow.ts';
 import type { PuzzleTowerWindow } from './Quest/PuzzleTowerWindow.ts';
 import type { Quest } from './Quest/Quest.ts';
@@ -124,6 +127,12 @@ export interface GameUI {
   puzzleImageWindow(window: PuzzleImageWindow): void;
   // Valkyrie: Quest/PuzzleTowerWindow.cs PuzzleTowerWindow.CreateWindow
   puzzleTowerWindow(window: PuzzleTowerWindow): void;
+  // Valkyrie 4: Quest/PuzzleLockWindow.cs PuzzleLockWindow.CreateWindow
+  puzzleLockWindow(window: PuzzleLockWindow): void;
+  // Valkyrie 4: Quest/PuzzlePipeWindow.cs PuzzlePipeWindow.CreateWindow
+  puzzlePipeWindow(window: PuzzlePipeWindow): void;
+  // Valkyrie 4: Quest/PuzzleRotateWindow.cs PuzzleRotateWindow.CreateWindow
+  puzzleRotateWindow(window: PuzzleRotateWindow): void;
   // Valkyrie: Quest/ActivateDialog.cs ActivateDialog.CreateWindow (tag activation)
   activateDialog(dialog: ActivateDialog): void;
   // Valkyrie: Quest/ActivateDialogMoM.cs ActivateDialogMoM.CreateWindow, CreateAttackWindow and CreateMoveWindow
@@ -341,6 +350,18 @@ export class HeadlessUI implements GameUI {
   }
 
   puzzleTowerWindow(window: PuzzleTowerWindow): void {
+    this.open('dialog', window);
+  }
+
+  puzzleLockWindow(window: PuzzleLockWindow): void {
+    this.open('dialog', window);
+  }
+
+  puzzlePipeWindow(window: PuzzlePipeWindow): void {
+    this.open('dialog', window);
+  }
+
+  puzzleRotateWindow(window: PuzzleRotateWindow): void {
     this.open('dialog', window);
   }
 

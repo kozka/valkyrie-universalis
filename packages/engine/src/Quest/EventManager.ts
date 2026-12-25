@@ -36,6 +36,9 @@ import { DialogWindow } from './DialogWindow.ts';
 import { LogEntry } from './LogEntry.ts';
 import { PuzzleCodeWindow } from './PuzzleCodeWindow.ts';
 import { PuzzleImageWindow } from './PuzzleImageWindow.ts';
+import { PuzzleLockWindow } from './PuzzleLockWindow.ts';
+import { PuzzlePipeWindow } from './PuzzlePipeWindow.ts';
+import { PuzzleRotateWindow } from './PuzzleRotateWindow.ts';
 import { PuzzleSlideWindow } from './PuzzleSlideWindow.ts';
 import { PuzzleTowerWindow } from './PuzzleTowerWindow.ts';
 import { Quest } from './Quest.ts';
@@ -673,6 +676,15 @@ export class EventManager {
       if (p.puzzleClass === 'tower') {
         new PuzzleTowerWindow(e);
       }
+      if (p.puzzleClass === 'lock') {
+        new PuzzleLockWindow(e);
+      }
+      if (p.puzzleClass === 'pipe') {
+        new PuzzlePipeWindow(e);
+      }
+      if (p.puzzleClass === 'rotate') {
+        new PuzzleRotateWindow(e);
+      }
       if (EventManager.knownPuzzle(p)) return;
     }
 
@@ -739,6 +751,15 @@ export class EventManager {
       if (p.puzzleClass === 'tower') {
         new PuzzleTowerWindow(e);
       }
+      if (p.puzzleClass === 'lock') {
+        new PuzzleLockWindow(e);
+      }
+      if (p.puzzleClass === 'pipe') {
+        new PuzzlePipeWindow(e);
+      }
+      if (p.puzzleClass === 'rotate') {
+        new PuzzleRotateWindow(e);
+      }
       if (EventManager.knownPuzzle(p)) return;
     }
     new DialogWindow(e);
@@ -746,7 +767,7 @@ export class EventManager {
 
   /** Not in Valkyrie (16 October 2026): a puzzle of an unknown class opened no window, leaving the game stuck; it shows as a plain event. */
   private static knownPuzzle(p: QuestData.Puzzle): boolean {
-    if (['slide', 'code', 'image', 'tower'].includes(p.puzzleClass)) return true;
+    if (['slide', 'code', 'image', 'tower', 'lock', 'pipe', 'rotate'].includes(p.puzzleClass)) return true;
     ValkyrieDebug.log('Warning: Unknown puzzle class ' + p.puzzleClass + ' in event: ' + p.sectionName);
     Game.get().currentQuest!.log.add(new LogEntry('Warning: Unknown puzzle class ' + p.puzzleClass + ' in event: ' + p.sectionName, true));
     return false;

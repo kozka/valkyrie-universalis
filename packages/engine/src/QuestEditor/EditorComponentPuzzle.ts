@@ -12,7 +12,7 @@ export const EditorComponentPuzzle = {
   /** The kinds of puzzle, as written. */
   // Valkyrie: EditorComponentPuzzle.cs EditorComponentPuzzle.Class
   classChoices(): string[] {
-    return ['slide', 'code', 'image', 'tower'];
+    return ['slide', 'code', 'image', 'tower', 'lock', 'pipe', 'rotate'];
   },
 
   /** Another kind loses the picture of the one before. */
