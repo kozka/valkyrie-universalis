@@ -452,3 +452,4 @@ TV_CODE_BROWSER,這個瀏覽器無法用代碼連線：沒有 WebRTC，或已停
 TV_PAIR_HINT,在您遊玩的裝置上開啟「傳送到電視」，然後輸入這個代碼：
 TV_PAIR_WAIT,正在取得代碼…
 REMEMBER_GAME,启动时直接进入上次选择的游戏
+HIGH_CONTRAST,高对比度

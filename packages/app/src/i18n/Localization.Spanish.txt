@@ -451,3 +451,4 @@ TV_CODE_BROWSER,Este navegador no puede conectarse con un código: no tiene WebR
 TV_PAIR_HINT,En el aparato con el que juegas, abre «Enviar a la tele» y escribe este código:
 TV_PAIR_WAIT,Pidiendo un código…
 REMEMBER_GAME,Empezar en el último juego que elegí
+HIGH_CONTRAST,Alto contraste

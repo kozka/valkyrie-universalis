@@ -452,3 +452,4 @@ TV_CODE_BROWSER,Ta przeglądarka nie może połączyć się za pomocą kodu: nie
 TV_PAIR_HINT,Na urządzeniu, na którym grasz, otwórz „Wyślij na telewizor” i wpisz ten kod:
 TV_PAIR_WAIT,Pobieranie kodu…
 REMEMBER_GAME,Zaczynaj od ostatnio wybranej gry
+HIGH_CONTRAST,Wysoki kontrast

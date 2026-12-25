@@ -192,6 +192,7 @@ export function OptionsScreen() {
               {uni('TV_FIND')}
             </button>
           </section>
+          <OnOff id="high-contrast" title={uni('HIGH_CONTRAST')} on={switchOn('highContrast')} choose={(on) => setSwitch('highContrast', on)} />
 
           <Volumes menus />
         </div>
