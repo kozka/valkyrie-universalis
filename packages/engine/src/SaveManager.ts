@@ -26,6 +26,21 @@ function parseSaveTime(s: string): Date {
   return new Date(Number(m[3]), Number(m[1]) - 1, Number(m[2]), Number(m[4]), Number(m[5]), Number(m[6]));
 }
 
+/** Normalizes Windows/desktop paths inside save.ini onto the local VFS quest path. */
+function resolveSaveQuestPath(rawPath: string, originalPath: string, targetRoot: string): string {
+  const normalizedOriginal = originalPath.replace(/\\/g, '/');
+  let questLoadPath = Path.getDirectoryName(rawPath.replace(/\\/g, '/'))!;
+  if (normalizedOriginal !== '' && questLoadPath.includes(normalizedOriginal)) {
+    questLoadPath = replace(questLoadPath, normalizedOriginal, ContentData.valkyrieLoadQuestPath);
+  } else if (!questLoadPath.startsWith(ContentData.valkyrieLoadPath)) {
+    const desktopMatch = /\/(?:pre)?load(\/quest(?:\/.*)?)?$/i.exec(questLoadPath);
+    if (desktopMatch !== null) {
+      questLoadPath = ContentData.valkyrieLoadPath + (desktopMatch[1] ?? '');
+    }
+  }
+  return targetRoot === ContentData.valkyrieLoadPath ? questLoadPath : replace(questLoadPath, ContentData.valkyrieLoadPath, targetRoot);
+}
+
 // Valkyrie: SaveManager.cs SaveManager.SaveData
 export class SaveData {
   valid = false;
@@ -61,16 +76,7 @@ export class SaveData {
 
       // when loading a quest, path should always be $TMP/load/quest/$subquest/quest.ini
       // Make sure it is when loading a quest saved for the first time, as in that case it is the original load path
-      let questLoadPath = Path.getDirectoryName(saveData.get('Quest', 'path'))!;
-      const questOriginalPath = saveData.get('Quest', 'originalpath');
-
-      // loading a quest saved for the first time
-      if (questLoadPath.includes(questOriginalPath)) {
-        questLoadPath = replace(questLoadPath, questOriginalPath, ContentData.valkyrieLoadQuestPath);
-      }
-
-      // use preload path rather than load
-      questLoadPath = replace(questLoadPath, ContentData.valkyrieLoadPath, ContentData.valkyriePreloadPath);
+      const questLoadPath = resolveSaveQuestPath(saveData.get('Quest', 'path'), saveData.get('Quest', 'originalpath'), ContentData.valkyriePreloadPath);
       const q = new QuestData.Quest(questLoadPath);
       if (!q.valid) {
         ValkyrieDebug.log('Warning: Save ' + num + ' contains unsupported quest version.' + NewLine);
@@ -234,13 +240,7 @@ export const SaveManager = {
 
         // when loading a quest, path should always be $TMP/load/quest/$subquest/quest.ini
         // Make sure it is when loading a quest saved for the first time, as in that case it is the original load path
-        let questLoadPath = Path.getDirectoryName(saveData.get('Quest', 'path'))!;
-        const questOriginalPath = saveData.get('Quest', 'originalpath');
-
-        // loading a quest saved for the first time
-        if (questLoadPath.includes(questOriginalPath)) {
-          questLoadPath = replace(questLoadPath, questOriginalPath, ContentData.valkyrieLoadQuestPath);
-        }
+        const questLoadPath = resolveSaveQuestPath(saveData.get('Quest', 'path'), saveData.get('Quest', 'originalpath'), ContentData.valkyrieLoadPath);
 
         // Check that quest in save is valid
         const q = new QuestData.Quest(questLoadPath);
