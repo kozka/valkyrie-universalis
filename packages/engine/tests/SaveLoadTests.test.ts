@@ -285,4 +285,78 @@ describe('SaveLoadTests', () => {
     // Act & Assert
     expect(VersionManager.versionNewerOrEqual(minVersion, saveVersion), 'Exact minimum version should be accepted').toBe(true);
   });
+
+  it('SaveData_NormalizesDesktopWindowsPaths', async () => {
+    const {
+      Application,
+      ContentData,
+      Directory,
+      File,
+      Game,
+      HeadlessUI,
+      Path,
+      QuestsManager,
+      SaveData,
+      ValkyrieDebug,
+      VirtualFileSystem,
+      ZipManager,
+      setFileSystem,
+    } = await import('../src/index.ts');
+    const logs: string[] = [];
+    const off = ValkyrieDebug.onLog((m) => logs.push(m));
+    ValkyrieDebug.enabled = true;
+
+    const prevGame = Game.game;
+    try {
+      setFileSystem(new VirtualFileSystem());
+      Application.applicationDataPath = '/AppData';
+      Application.temporaryCachePath = '/Temp';
+      Application.streamingAssetsPath = '/StreamingAssets';
+      Directory.createDirectory('/AppData/Valkyrie/Save/D2E');
+      Directory.createDirectory('/AppData/Valkyrie/Content');
+      Directory.createDirectory('/StreamingAssets/content');
+      Directory.createDirectory('/Temp/Valkyrie/preload/quest');
+
+      const game = new Game();
+      game.version = '3.28.0';
+      game.gameType.typeName = () => 'D2E';
+      game.cd = new ContentData('/AppData/Valkyrie/Content');
+      game.ui = new HeadlessUI();
+      Game.game = game;
+      game.questsList = new QuestsManager();
+
+      const saveDir = '/Temp/win-save';
+      Directory.createDirectory(saveDir);
+      const staging = '/Temp/win-save-staging';
+      Directory.createDirectory(staging);
+      File.writeAllBytes(
+        saveDir + '/image.png',
+        new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 13, 0x49, 0x48, 0x44, 0x52, 0, 0, 0, 1, 0, 0, 0, 1, 8, 2, 0, 0, 0]),
+      );
+      File.writeAllText(
+        saveDir + '/save.ini',
+        [
+          '[Quest]',
+          'valkyrie=3.28.0',
+          'path=C:\\Users\\alice\\AppData\\Local\\Temp\\Valkyrie\\load\\quest\\quest.ini',
+          'originalpath=C:\\Users\\alice\\AppData\\Roaming\\Valkyrie\\D2E\\MyQuest',
+          'questname=Desktop Save',
+          'time=12/24/2026 12:00:00',
+        ].join('\n'),
+      );
+      File.writeAllText(
+        staging + '/quest.ini',
+        '[Quest]\nformat=21\ntype=D2E\ndefaultlanguage=English\nminhero=1\nmaxhero=4\n\n[QuestText]\nLocalization.English.txt\n',
+      );
+      File.writeAllText(staging + '/Localization.English.txt', '.,English\nquest.name,Desktop Save\n');
+      ZipManager.writeZipAsync(saveDir, staging, SaveManager.getSaveFilePath(9), false);
+      expect(Path.combine(ContentData.valkyriePreloadPath, 'quest', 'quest.ini')).toBe('/Temp/Valkyrie/Preload/quest/quest.ini');
+      const save = new SaveData(9);
+      off();
+      expect(save.valid, logs.join(' | ')).toBe(true);
+      expect(save.quest_name).toBe('Desktop Save');
+    } finally {
+      Game.game = prevGame;
+    }
+  });
 });
