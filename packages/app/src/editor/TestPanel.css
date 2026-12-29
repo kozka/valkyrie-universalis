@@ -16,6 +16,12 @@
   font-size: var(--step-small);
 }
 
+/* Left of the monsters down the right edge, when there are any, which it would cover (Options can put them along the bottom) */
+:root:not([data-monster-place='bottom']) .quest-screen:has(.monster-list) .test-panel {
+  right: calc(var(--gutter) + var(--monster-size, 5rem) + 0.75rem);
+  width: min(22rem, calc(100vw - 2 * var(--gutter) - var(--monster-size, 5rem) - 0.75rem));
+}
+
 .test-panel-head {
   display: flex;
   flex-wrap: wrap;

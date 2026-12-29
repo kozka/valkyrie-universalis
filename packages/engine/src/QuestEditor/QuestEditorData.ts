@@ -7,6 +7,7 @@ import { QuestData } from '../Content/QuestData.ts';
 import { StringKey } from '../Content/StringKey.ts';
 import { Destroyer } from '../Destroyer.ts';
 import { Game } from '../Game.ts';
+import { IniRead } from '../ValkyrieTools/IniRead.ts';
 import { Mathf } from '../platform/Mathf.ts';
 import { netAdd, netRemove } from '../platform/NetDictionary.ts';
 
@@ -255,6 +256,47 @@ export class QuestEditorData {
   // Valkyrie: QuestEditorData.cs QuestEditorData.NewActivation
   newActivation(): string {
     return QuestEditorData.addNew(new QuestData.Activation(QuestEditorData.nextName('Activation')));
+  }
+
+  /**
+   * Not in Valkyrie: another tile, door, token or monster place as this one, as Save would write it, with its texts in
+   * every language, under the next free name, so many squares to the right, selected. What names itself (a token its
+   * own button removes) names the copy; no event shows or removes it yet.
+   */
+  duplicate(name: string, right: number): string | null {
+    const game = Game.get();
+    const quest = game.currentQuest!;
+    const component = quest.qd.components.get(name);
+    if (component === undefined) return null;
+    const data = IniRead.readFromString(component.toString()).get(name);
+    if (data === null) return null;
+    const qst = LocalizationRead.dicts.get('qst')!;
+    let index = 0;
+    while (quest.qd.components.has(component.typeDynamic + index) || qst.hasKeyWithPrefix(component.typeDynamic + index + '.')) index++;
+    const copied = component.typeDynamic + index;
+
+    let copy: QuestData.QuestComponent;
+    if (component instanceof QuestData.Tile) copy = new QuestData.Tile(copied, data, component.source);
+    else if (component instanceof QuestData.Door) copy = new QuestData.Door(copied, data, game, component.source);
+    else if (component instanceof QuestData.Token) copy = new QuestData.Token(copied, data, game, component.source);
+    else if (component instanceof QuestData.MPlace) copy = new QuestData.MPlace(copied, data, component.source);
+    else return null;
+    changeReference(copy, name, copied);
+    copy.location.x = Math.fround(component.location.x + right);
+    copy.location.y = component.location.y;
+
+    for (const [language, entries] of qst.allEntries()) {
+      for (const [key, value] of entries) {
+        if (!key.startsWith(name + '.')) continue;
+        const own = value.split('{c:' + name + '}').join('{c:' + copied + '}').split('{qst:' + name + '.').join('{qst:' + copied + '.');
+        qst.addEntry(copied + key.substring(name.length), own, language);
+      }
+    }
+
+    netAdd(quest.qd.components, copied, copy);
+    quest.add(copied);
+    QuestEditorData.selectComponent(copied);
+    return copied;
   }
 
   /** components.Add(name, component), then SelectComponent(name), for the components that are not drawn when made. */

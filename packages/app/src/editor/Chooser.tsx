@@ -2,7 +2,7 @@
 // window over the editor: a search box, the sources and traits to pick or leave out, and the items, with their
 // pictures when the import has them. Which items it shows is the engine's (QuestEditor/SelectionTraits.ts). Not
 // ported from Valkyrie, whose windows are drawn with Unity.
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type RefObject } from 'react';
 import {
   CommonStringKeys,
   Game,
@@ -16,6 +16,8 @@ import {
   type SelectionItem,
 } from '@universalis/engine';
 import { Picture } from '../ui/Picture.tsx';
+import { Icon } from './Icon.tsx';
+import { PICTURE_SIZES, setLayout, useLayout } from './layout.ts';
 import { edi } from './text.ts';
 
 /** The picture of a choice, looked for as Valkyrie's image window looks for it: content first, then the scenario's files. */
@@ -62,6 +64,28 @@ function LazyPicture({ file, name }: { file: string; name: string }) {
   );
 }
 
+/** Smaller and larger pictures, a step at a time; the size is kept for the next window. Not in Valkyrie. */
+function PictureSize({ list }: { list: RefObject<HTMLUListElement | null> }) {
+  const size = useLayout((s) => s.pictureSize);
+  const resize = (pictureSize: number) => {
+    const box = list.current!;
+    // The first item in sight stays at the top
+    const first = box.scrollTop === 0 ? undefined : [...box.children].find((c) => c.getBoundingClientRect().bottom > box.getBoundingClientRect().top + 1);
+    setLayout({ pictureSize });
+    if (first !== undefined) requestAnimationFrame(() => (box.scrollTop += first.getBoundingClientRect().top - box.getBoundingClientRect().top));
+  };
+  return (
+    <>
+      <button type="button" className="editor-back" disabled={size === 0} title={edi('EDITOR_PICTURES_SMALLER')} aria-label={edi('EDITOR_PICTURES_SMALLER')} onClick={() => resize(size - 1)}>
+        <Icon name="zoomOut" />
+      </button>
+      <button type="button" className="editor-back" disabled={size === PICTURE_SIZES.length - 1} title={edi('EDITOR_PICTURES_LARGER')} aria-label={edi('EDITOR_PICTURES_LARGER')} onClick={() => resize(size + 1)}>
+        <Icon name="zoomIn" />
+      </button>
+    </>
+  );
+}
+
 export interface ChooserProps {
   title: string;
   items: SelectionItem[];
@@ -88,6 +112,8 @@ export function Chooser({ title, items, current, openOn = null, excludeExpansion
   const redraw = () => setRevision((r) => r + 1);
   const [search, setSearch] = useState('');
   const [byName, setByName] = useState(false);
+  const list = useRef<HTMLUListElement>(null);
+  const pictureSize = useLayout((s) => s.pictureSize);
   const shown = traits.visible(search, byName);
   return (
     <div
@@ -116,6 +142,7 @@ export function Chooser({ title, items, current, openOn = null, excludeExpansion
           <button type="button" className="editor-back" aria-pressed={byName} title={edi('EDITOR_SORT_BY_NAME')} aria-label={edi('EDITOR_SORT_BY_NAME')} onClick={() => setByName(!byName)}>
             A–Z
           </button>
+          {pictures && <PictureSize list={list} />}
           <button type="button" className="editor-back" aria-label={CommonStringKeys.CLOSE.translate()} title={CommonStringKeys.CLOSE.translate()} onClick={onClose}>
             ✕
           </button>
@@ -168,7 +195,7 @@ export function Chooser({ title, items, current, openOn = null, excludeExpansion
               );
             })}
           </div>
-          <ul className="editor-chooser-items" aria-label={title}>
+          <ul ref={list} className="editor-chooser-items" aria-label={title} style={pictures ? ({ '--choice-picture': `${PICTURE_SIZES[pictureSize]}rem` } as CSSProperties) : undefined}>
             {shown.length === 0 && <li className="quiet">{edi('EDITOR_NO_CHOICES')}</li>}
             {shown.map((item) => {
               const file = pictures ? choicePicture(item.key) : null;

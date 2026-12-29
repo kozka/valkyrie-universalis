@@ -19,9 +19,9 @@ import { AnalysisPanel } from './AnalysisPanel.tsx';
 import { BookPanel } from './BookPanel.tsx';
 import { pathFrom, samePath } from './campaign.ts';
 import { Menu, Splitter, Tool, type MenuEntry } from './chrome.tsx';
-import { EditorMap, showAllPieces, turnSelected } from './EditorMap.tsx';
+import { EditorMap, duplicatePiece, showAllPieces, turnSelected } from './EditorMap.tsx';
 import { openQuest } from './EditorScreen.tsx';
-import { go, openInCampaign, say, showTab, useEditor, type BottomTab } from './editorState.ts';
+import { go, leaveField, openInCampaign, say, showTab, useEditor, type BottomTab } from './editorState.ts';
 import { downloadPackage, exportScenario } from './files.ts';
 import { Files } from './Files.tsx';
 import { EventTree } from './EventTree.tsx';
@@ -318,6 +318,7 @@ function keys(): [string, string][] {
     ['Ctrl+Z', val('UNDO')],
     ['Ctrl+Y', edi('EDITOR_REDO')],
     ['Ctrl+K', val('SEARCH_BY_NAME')],
+    ['Ctrl+D', edi('EDITOR_DUPLICATE')],
     ['F2', CommonStringKeys.RENAME.translate()],
     [edi('EDITOR_KEY_DELETE'), CommonStringKeys.DELETE.translate()],
     ['Alt+←', edi('EDITOR_PREVIOUS')],
@@ -426,7 +427,7 @@ export function Workbench({ path }: { path: string }) {
       if (ctrl && lower === 's') {
         e.preventDefault();
         // A field being typed in takes its value when it loses the focus, as when Save is pressed
-        if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
+        leaveField();
         run(save);
       } else if (ctrl && !typing && lower === 'z') {
         e.preventDefault();
@@ -434,15 +435,20 @@ export function Workbench({ path }: { path: string }) {
       } else if (ctrl && !typing && lower === 'y') {
         e.preventDefault();
         run(redo);
+      } else if (ctrl && !typing && lower === 'd') {
+        e.preventDefault();
+        run(() => duplicatePiece(Game.get().qed?.selection ?? ''));
       } else if (ctrl && lower === 'k') {
         e.preventDefault();
         if (!useLayout.getState().right) setLayout({ right: true });
         setTimeout(() => document.querySelector<HTMLInputElement>('[data-editor-search]')?.focus());
       } else if (e.altKey && !ctrl && ['Digit1', 'Digit2', 'Digit3'].includes(e.code)) {
         e.preventDefault();
+        leaveField();
         toggle(e.code === 'Digit1' ? 'left' : e.code === 'Digit2' ? 'right' : 'bottom');
       } else if (e.altKey && !ctrl && e.code === 'KeyT') {
         e.preventDefault();
+        leaveField();
         useEditor.setState((s) => ({ textMode: !s.textMode }));
       } else if (e.altKey && !ctrl && e.key === 'ArrowLeft' && !typing) {
         e.preventDefault();
@@ -472,6 +478,7 @@ export function Workbench({ path }: { path: string }) {
     };
     // Closing the page with changes not saved asks first, as leaving the workbench does
     const unload = (e: BeforeUnloadEvent) => {
+      leaveField();
       if (!currentSession().dirty) return;
       e.preventDefault();
       e.returnValue = '';
@@ -554,7 +561,6 @@ export function Workbench({ path }: { path: string }) {
     <main className="editor-workbench" data-editor-theme={layout.theme} style={style}>
       <header className="editor-bar">
         <div className="editor-bar-group editor-bar-title">
-          <Tool icon="back" label={CommonStringKeys.BACK.translate()} onClick={() => ask('list')} />
           <Menu icon="menu" label={edi('EDITOR_MENU')} entries={menu} />
           <h1 title={edi('EDITOR_FOLDER', adventure ? Path.getFileName(session.root) + '/' + pathFrom(session.root, path) : Path.getFileName(path))}>
             <RichText text={questHeading()} />

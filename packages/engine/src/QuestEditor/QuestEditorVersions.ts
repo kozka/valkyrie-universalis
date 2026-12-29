@@ -4,7 +4,7 @@
 // (<game>/EditorVersions/<scenario>/<time>.zip), so that a save that went wrong can be taken back, also after the
 // browser was closed. The newest KEEP versions stay. Beside them, the draft: what the editor holds and has not saved,
 // kept while it changes (draft-<time>.zip), so that it can be taken up again when the editor closed without saving it;
-// and the problems its author asked not to be told about again (ignored.txt).
+// and the problems its author asked not to be told about again (ignored.txt), and the pieces locked on the map (locked.txt).
 import { unzipSync, zipSync, type Zippable } from 'fflate';
 import { IniRead } from '../ValkyrieTools/IniRead.ts';
 import { Game } from '../Game.ts';
@@ -23,6 +23,7 @@ const encoder = new TextEncoder();
 const decoder = new TextDecoder();
 const DRAFT = /^draft-(\d+)\.zip$/;
 const IGNORED = 'ignored.txt';
+const LOCKED = 'locked.txt';
 
 function same(a: Uint8Array, b: Uint8Array): boolean {
   if (a.length !== b.length) return false;
@@ -149,22 +150,39 @@ export class QuestEditorVersions {
 
   /** The problems of the scenario its author asked not to be told about again (problemSignature), kept beside its versions. */
   static ignored(questFolder: string): string[] {
-    const path = Path.combine(QuestEditorVersions.folderOf(questFolder), IGNORED);
+    return QuestEditorVersions.lines(questFolder, IGNORED);
+  }
+
+  static setIgnored(questFolder: string, signatures: readonly string[]): void {
+    QuestEditorVersions.setLines(questFolder, IGNORED, signatures);
+  }
+
+  /** The pieces its author locked on the map, by name, kept there too: nothing of it goes in the scenario. */
+  static locked(questFolder: string): string[] {
+    return QuestEditorVersions.lines(questFolder, LOCKED);
+  }
+
+  static setLocked(questFolder: string, names: readonly string[]): void {
+    QuestEditorVersions.setLines(questFolder, LOCKED, names);
+  }
+
+  private static lines(questFolder: string, file: string): string[] {
+    const path = Path.combine(QuestEditorVersions.folderOf(questFolder), file);
     if (!File.exists(path)) return [];
     return File.readAllText(path)
       .split('\n')
       .filter((line) => line !== '');
   }
 
-  static setIgnored(questFolder: string, signatures: readonly string[]): void {
+  private static setLines(questFolder: string, file: string, lines: readonly string[]): void {
     const folder = QuestEditorVersions.folderOf(questFolder);
-    const path = Path.combine(folder, IGNORED);
-    if (signatures.length === 0) {
+    const path = Path.combine(folder, file);
+    if (lines.length === 0) {
       if (File.exists(path)) File.delete(path);
       return;
     }
     Directory.createDirectory(folder);
-    File.writeAllText(path, signatures.join('\n') + '\n');
+    File.writeAllText(path, lines.join('\n') + '\n');
   }
 
   /** Forgets the versions of a scenario, as when it is deleted. */

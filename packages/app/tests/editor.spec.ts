@@ -4,13 +4,14 @@
 // editor packages it and exported; one imported from a file; a downloaded one copied; one deleted after asking; and the
 // workbench, where components are made, chosen on the list or the map, moved, turned, renamed and deleted, with undo
 // and redo. Without official content, in the tests' schematic mode (?schematic).
+import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { expect, test, type Page } from '@playwright/test';
 import { strToU8, unzipSync, zipSync } from 'fflate';
 import type { BoardProbe } from '../src/board/probe.ts';
 import { EDITOR_PREVIEW } from '../editorPreview.ts';
-import { pressEditor } from './fixtures/editor.ts';
+import { leaveWorkbench, pickFrom, pressEditor } from './fixtures/editor.ts';
 
 type Probed = { universalisBoard?: BoardProbe };
 
@@ -27,13 +28,16 @@ test.beforeEach(async ({ page }, testInfo) => {
   await page.route('https://raw.githubusercontent.com/**', (route) => route.abort());
 });
 
+const beep = readFileSync(join(dirname(fileURLToPath(import.meta.url)), 'fixtures', 'beep.ogg'));
+
 /** A small Mansions scenario, as a .valkyrie holds it: a start, a hall and an ending. */
-function scenario(name: string): Buffer {
+function scenario(name: string, files: Record<string, Uint8Array> = {}): Buffer {
   return Buffer.from(
     zipSync({
       'quest.ini': strToU8(`[Quest]\r\nformat=21\r\ntype=MoM\r\ndefaultlanguage=English\r\n\r\n[QuestText]\r\nLocalization.English.txt\r\n\r\n[QuestData]\r\nevents.ini\r\n`),
       'events.ini': strToU8('[EventStart]\r\ntrigger=EventStart\r\nbuttons=1\r\noperations=$end,=,1\r\n'),
       'Localization.English.txt': strToU8(`.,English\r\nquest.name,${name}\r\nEventStart.text,The end\r\nEventStart.button1,Close\r\n`),
+      ...files,
     }),
   );
 }
@@ -114,7 +118,7 @@ test('makes, checks, saves, packages and exports a new scenario', async ({ page 
   expect(await zipNames(exported)).toEqual(['Localization.Spanish.txt', 'quest.ini']);
 
   // Kept in the browser: there after a reload
-  await page.getByRole('button', { name: 'Volver', exact: true }).click();
+  await leaveWorkbench(page);
   await openEditor(page);
   await expect(page.getByRole('button', { name: /La casa del reloj/ })).toBeVisible();
 });
@@ -239,6 +243,41 @@ test('makes components on the workbench, chooses them on the map, moves, turns, 
   await expect(title).toHaveText('TileHall');
   await expect(list.getByRole('button', { name: 'TileHall' })).toBeVisible();
 
+  // The name typed is kept when the field loses the focus too: a press on the map's empty table, or on the piece itself
+  const name = page.locator('.editor-props form input');
+  await name.fill('Porch');
+  const away = await onPage(page, -3, 3);
+  await page.mouse.click(away.x, away.y);
+  await expect(title).toHaveText('Mesa');
+  await list.getByRole('button', { name: 'TilePorch' }).click();
+  await name.fill('Hall');
+  const own = await onPage(page, 3.5 + 1.75, 1.75);
+  await page.mouse.click(own.x, own.y, { delay: 100 });
+  await expect(title).toHaveText('TileHall');
+  await expect(page.getByRole('button', { name: 'Deshacer' })).toHaveAttribute('title', 'Renombrar TilePorch');
+  // Emptied, it goes back to its name; Escape takes back what was typed
+  await name.fill('');
+  await name.blur();
+  await expect(name).toHaveValue('Hall');
+  await name.fill('Nope');
+  await name.press('Escape');
+  await name.blur();
+  await expect(title).toHaveText('TileHall');
+  // The list moves under a press as the name changes, and the press still counts; hiding the panel keeps the name too
+  await list.getByRole('button', { name: '{Nuevo Tablero}' }).click();
+  await expect(title).toHaveText('Tile0');
+  await name.fill('Zoo');
+  await list.getByRole('button', { name: 'TileHall' }).click({ delay: 100 });
+  await expect(title).toHaveText('TileHall');
+  await list.getByRole('button', { name: 'TileZoo' }).click();
+  await name.fill('Attic');
+  await page.keyboard.press('Alt+1');
+  await expect(list.getByRole('button', { name: 'TileAttic' })).toBeVisible();
+  await page.keyboard.press('Alt+1');
+  await page.locator('.editor-props').getByRole('button', { name: 'Eliminar' }).click();
+  await page.locator('.editor-props').getByRole('alert').getByRole('button', { name: 'Eliminar' }).click();
+  await expect(title).toHaveText('TileHall');
+
   // A token, then back to what was chosen before it
   await list.getByRole('button', { name: '{Nuevo Marcador}' }).click();
   await expect(title).toHaveText('Token0');
@@ -254,7 +293,7 @@ test('makes components on the workbench, chooses them on the map, moves, turns, 
   await expect(title).toHaveText('TileHall');
 
   // Leaving with changes not saved asks first
-  await page.getByRole('button', { name: 'Volver', exact: true }).click();
+  await leaveWorkbench(page);
   await expect(page.getByRole('alert')).toContainText('Hay cambios sin guardar');
   await page.getByRole('button', { name: 'Cancelar' }).click();
   await page.keyboard.press('Control+s');
@@ -276,7 +315,7 @@ test('makes components on the workbench, chooses them on the map, moves, turns, 
   await expect(page.getByRole('button', { name: 'Deshacer' })).toBeDisabled();
 
   // Saved as it was left: opened again, the tile is where it was put
-  await page.getByRole('button', { name: 'Volver', exact: true }).click();
+  await leaveWorkbench(page);
   await page.getByRole('button', { name: /Mesa/ }).click();
   await list.getByRole('button', { name: 'TileHall' }).click();
   await expect(piece).toHaveAttribute('data-x', '3.5');
@@ -372,7 +411,7 @@ test('takes up the changes the editor closed without saving', async ({ page, con
 
   // Saved, it is not offered again
   await again.getByRole('button', { name: 'Guardar', exact: true }).click();
-  await again.getByRole('button', { name: 'Volver', exact: true }).click();
+  await leaveWorkbench(again);
   await again.getByRole('button', { name: /Borrador/ }).click();
   await expect(list.getByRole('button', { name: 'Tile0' })).toBeVisible();
   await expect(again.locator('.editor-draft')).toHaveCount(0);
@@ -442,6 +481,53 @@ test("fills an event as Valkyrie's event panel does, and writes it as Valkyrie w
   const part = (title: string) => page.locator('.editor-event-part').filter({ has: page.getByRole('heading', { name: title, exact: true }) });
   await list.getByRole('button', { name: '{Nuevo Evento}' }).click();
 
+  // Another component's panel starts at its top; the same one renamed stays where it was
+  const panel = page.locator('.editor-props .editor-side-body');
+  const down = () => panel.evaluate((e) => (e.scrollTop = 150));
+  const top = () => panel.evaluate((e) => e.scrollTop);
+  await list.getByRole('button', { name: '{Nuevo Evento}' }).click();
+  await down();
+  await list.getByRole('button', { name: 'Event0' }).click();
+  await expect(page.locator('#editor-props-title')).toHaveText('Event0');
+  await expect.poll(top).toBe(0);
+  await down();
+  await page.locator('[data-editor-rename]').evaluate((e) => e.focus({ preventScroll: true }));
+  await page.keyboard.type('x');
+  await down();
+  await page.keyboard.press('Enter');
+  await expect(page.locator('#editor-props-title')).toHaveText('Event0x');
+  expect(await top()).toBeGreaterThan(0);
+  await undo.click();
+  await expect(page.locator('#editor-props-title')).toHaveText('Event0');
+  await list.getByRole('button', { name: 'Event1' }).click();
+  await page.locator('.editor-props').getByRole('button', { name: 'Eliminar' }).click();
+  await page.locator('.editor-props').getByRole('alert').getByRole('button', { name: 'Eliminar' }).click();
+  await list.getByRole('button', { name: 'Event0' }).click();
+
+  // The lists to pick from are in alphabetical order under each heading, None first
+  await page.locator('.editor-props').getByRole('button', { name: 'Sonido' }).click();
+  const audio = page.locator('.editor-props').getByRole('combobox', { name: 'Audio', exact: true });
+  await audio.click();
+  const options = page.getByRole('listbox', { name: 'Audio' }).getByRole('option');
+  await expect(options.first()).toHaveAttribute('data-value', '');
+  const names = (await options.allTextContents()).slice(1);
+  expect(names.length).toBeGreaterThan(20);
+  expect(names).toEqual([...names].sort(new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' }).compare));
+  // Typed, only what holds every word is left, and Enter takes it; Escape leaves things as they were
+  await page.keyboard.type('MENU aud');
+  await expect(options).toHaveText(['AudioMenu']);
+  await page.keyboard.press('Enter');
+  await expect(audio).toHaveAttribute('data-value', 'AudioMenu');
+  await expect(audio).toBeFocused();
+  // Typing on the closed list opens it with what is typed, and not the map's keys
+  await page.keyboard.type('g');
+  await page.keyboard.type('zz');
+  await expect(page.getByRole('listbox', { name: 'Audio' })).toHaveText('No se ha encontrado nada.');
+  await page.keyboard.press('Escape');
+  await expect(page.locator('.editor-pick-list')).toHaveCount(0);
+  await expect(audio).toHaveAttribute('data-value', 'AudioMenu');
+  await pickFrom(audio, '');
+
   // EditorComponentEvent.UpdateText: a dialog shows the event, with a button to go on
   const dialog = page.getByRole('textbox', { name: 'Diálogo', exact: true });
   await dialog.fill('Bienvenidos');
@@ -466,12 +552,12 @@ test("fills an event as Valkyrie's event panel does, and writes it as Valkyrie w
   await expect(shown).toHaveCount(0);
 
   // The start of the scenario
-  await page.getByLabel('Activador', { exact: true }).selectOption('EventStart');
+  await pickFrom(page.getByLabel('Activador', { exact: true }), 'EventStart');
   await expect(page.locator('.editor-bottom [data-code="start-none"]')).toHaveCount(0);
 
   // The button goes on to a new event, which its arrow opens
   const button = page.locator('.editor-button').first();
-  await button.locator('select.editor-add').selectOption('{NEW:Event}');
+  await pickFrom(button.locator('.editor-add'), '{NEW:Event}');
   await expect(list.getByRole('button', { name: 'Event1' })).toBeVisible();
   await button.getByRole('button', { name: 'Ir a Event1' }).click();
   await expect(page.locator('.editor-props h2')).toHaveText('Event1');
@@ -481,7 +567,7 @@ test("fills an event as Valkyrie's event panel does, and writes it as Valkyrie w
   // A condition on the button, hidden when it fails, in a window of its own (EditorWindowQuestButtonEdit)
   await button.getByRole('button', { name: 'Condición' }).click();
   const condition = page.getByRole('dialog', { name: 'Condición del botón 1 de Event0' });
-  await condition.locator('select.editor-add').selectOption('#round');
+  await pickFrom(condition.locator('.editor-add'), '#round');
   await condition.getByRole('radio', { name: 'Ocultar' }).click();
   await expect(condition.getByRole('radio', { name: 'Ocultar' })).toHaveAttribute('aria-checked', 'true');
   await condition.getByRole('button', { name: 'Ok' }).click();
@@ -490,21 +576,21 @@ test("fills an event as Valkyrie's event panel does, and writes it as Valkyrie w
 
   // A test of the event: how many heroes, at least a number typed
   const tests = part('Pruebas');
-  await tests.locator('select.editor-add').selectOption('#heroes');
+  await pickFrom(tests.locator('.editor-add'), '#heroes');
   await tests.locator('select.editor-op').selectOption('>=');
-  await tests.locator('select.editor-value').selectOption('{NUMBER}');
+  await pickFrom(tests.locator('.editor-value'), '{NUMBER}');
   await tests.getByLabel('Número').fill('2');
   await tests.getByLabel('Número').press('Enter');
-  await expect(tests.locator('select.editor-value')).toHaveValue('2');
+  await expect(tests.locator('.editor-value')).toHaveAttribute('data-value', '2');
 
   // An assignment to a new variable, its name as Valkyrie takes it (EditorComponentVarTestsUtil.NewVar)
   const assign = part('Asignar');
-  await assign.locator('select.editor-add').selectOption('{NEW}');
+  await pickFrom(assign.locator('.editor-add'), '{NEW}');
   await assign.getByLabel('Nombre Variable:').fill('pistas encontradas!');
   await assign.getByRole('button', { name: 'Ok' }).click();
   await expect(assign.locator('code')).toHaveText('pistasencontradas');
   await assign.locator('select.editor-op').selectOption('+');
-  await assign.locator('select.editor-value').selectOption('{NUMBER}');
+  await pickFrom(assign.locator('.editor-value'), '{NUMBER}');
   await assign.getByLabel('Número').fill('1');
   await assign.getByLabel('Número').press('Enter');
 
@@ -527,9 +613,9 @@ test("fills an event as Valkyrie's event panel does, and writes it as Valkyrie w
 
   // Each change is one step back
   await undo.click();
-  await expect(part('Asignar').locator('select.editor-value')).toHaveValue('0');
+  await expect(part('Asignar').locator('.editor-value')).toHaveAttribute('data-value', '0');
   await page.getByRole('button', { name: 'Rehacer' }).click();
-  await expect(part('Asignar').locator('select.editor-value')).toHaveValue('1');
+  await expect(part('Asignar').locator('.editor-value')).toHaveAttribute('data-value', '1');
   await page.getByRole('button', { name: 'Guardar', exact: true }).click();
   await expect(page.getByRole('status')).toHaveText('Guardado.');
 });
@@ -646,7 +732,7 @@ test("sets the scenario's fields and those of tiles, tokens and doors as Valkyri
   await props.getByLabel('Nombre', { exact: true }).press('Enter');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('La casa de las fichas');
   await props.getByLabel('Oculto').check();
-  await props.getByLabel('Selección de Paquetes').selectOption('SoA');
+  await pickFrom(props.getByLabel('Selección de Paquetes'), 'SoA');
   await expect(props.getByRole('button', { name: 'Quitar SoA' })).toBeVisible();
   await props.getByLabel('Max Investigadores').fill('4');
   await props.getByLabel('Max Investigadores').blur();
@@ -669,6 +755,18 @@ test("sets the scenario's fields and those of tiles, tokens and doors as Valkyri
   // A pack the scenario does not ask for starts left out; one it asks for does not
   await expect(window.getByRole('button', { name: /^Dejar fuera BtT/ })).toHaveAttribute('aria-pressed', 'true');
   await expect(window.getByRole('button', { name: /^Dejar fuera SoA/ })).toHaveAttribute('aria-pressed', 'false');
+  // The pictures' size, in steps, kept for the next window
+  const picture = window.locator('.editor-choice-picture').first();
+  const height = async () => (await picture.boundingBox())!.height;
+  const before = await height();
+  await window.getByRole('button', { name: 'Imágenes más grandes' }).click();
+  await expect.poll(height).toBeGreaterThan(before);
+  const larger = await height();
+  await page.keyboard.press('Escape');
+  await props.getByRole('button', { name: 'Imagen', exact: true }).click();
+  await expect.poll(height).toBe(larger);
+  await window.getByRole('button', { name: 'Imágenes más pequeñas' }).click();
+  await expect.poll(height).toBe(before);
   await window.getByLabel('Buscar por nombre o ID').fill('alley2');
   await window.getByRole('button', { name: /TileSideAlley2/ }).click();
   await expect(window).toHaveCount(0);
@@ -721,7 +819,7 @@ test("sets UI elements, spawns, quest items, puzzles and custom monsters as Valk
   await expect(props.getByRole('button', { name: 'Arriba · Izquierda' })).toHaveAttribute('aria-pressed', 'true');
   await props.getByLabel('Tamaño', { exact: true }).fill('0.3');
   await props.getByLabel('Tamaño', { exact: true }).blur();
-  await props.getByLabel('Color', { exact: true }).selectOption('red');
+  await pickFrom(props.getByLabel('Color', { exact: true }), 'red');
   await textMode.click();
   await expect(section).toHaveValue(/\nsize=0\.3(\n|$)/);
   await expect(section).toHaveValue(/\ntextcolor=red(\n|$)/);
@@ -738,7 +836,7 @@ test("sets UI elements, spawns, quest items, puzzles and custom monsters as Valk
   await props.getByRole('button', { name: 'Añadir un monstruo' }).click();
   await page.getByRole('dialog').getByLabel('Buscar por nombre o ID').fill('MonsterDeepOne');
   await page.getByRole('dialog').getByRole('button', { name: /MonsterDeepOne$/ }).click();
-  await props.locator('select.editor-add[aria-label="Atributos Req."]').selectOption({ index: 1 });
+  await pickFrom(props.locator('.editor-add[aria-label="Atributos Req."]'));
   await textMode.click();
   await expect(section).toHaveValue(/\nmonster=MonsterCultist MonsterDeepOne(\n|$)/);
   await expect(section).toHaveValue(/\nuniquehealth=5(\n|$)/);
@@ -817,6 +915,13 @@ test("makes Descent's doors, spawns' places, monster places and activations as V
   const props = page.locator('.editor-props');
   const section = page.getByLabel('Su sección del .ini');
   const textMode = page.getByRole('button', { name: 'Modo texto' });
+  // The types by family, in the same order in the list and in the map's menu, which leaves out what has no place there
+  const types = ['Tablero', 'Puerta', 'Marcador', 'Posición', 'Evento', 'Generar', 'Monstruo Personalizado', 'Activación', 'Objeto de Escenario', 'Interfaz'];
+  await expect(page.locator('.editor-components .editor-group-name > span:not(.editor-count)')).toHaveText(types);
+  const corner = await onPage(page, -3, 3);
+  await page.mouse.click(corner.x, corner.y, { button: 'right' });
+  await expect(page.getByRole('menu').getByRole('menuitem')).toHaveText(types.filter((t) => t !== 'Monstruo Personalizado' && t !== 'Activación'));
+  await page.keyboard.press('Escape');
   // Doors and monster places are Descent's (QuestEditorData.TypeSelect)
   await page.locator('.editor-components').getByRole('button', { name: '{Nuevo Puerta}' }).click();
   // The formats of the texts are Mansions' (editor/textStyles.ts): Descent's text tools have none
@@ -874,9 +979,136 @@ test("makes Descent's doors, spawns' places, monster places and activations as V
   await page.getByRole('group', { name: 'Número de Héroes' }).getByRole('button', { name: 'Iniciar' }).click();
   const classes = page.locator('.class-selection');
   await expect(classes.locator('.class-hero')).toHaveCount(2);
+  // Each with a class already, at random
+  await expect(classes.locator('.class-choice[aria-pressed="true"]')).toHaveCount(2);
   await classes.getByRole('button', { name: 'Volver' }).click();
   await expect(page.getByRole('heading', { name: 'Puertas', level: 1 })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Deshacer' })).toBeEnabled();
+});
+
+test("offers on a right click what is done with the piece there, makes another as it, and locks it in its place", async ({ page }) => {
+  await page.goto('/?schematic');
+  await page.getByRole('button', { name: /Descent/ }).click();
+  await pressEditor(page, 'Editar Aventura');
+  await page.getByRole('button', { name: 'Nuevo' }).click();
+  await page.getByLabel('Nombre de carpeta del escenario').fill('Menu');
+  await page.getByRole('button', { name: 'Crear' }).click();
+  await page.getByRole('button', { name: /Menu/ }).click();
+  const title = page.locator('#editor-props-title');
+  const piece = page.locator('.editor-piece');
+  const list = page.locator('.editor-components');
+  const menu = page.locator('.editor-map-menu');
+  const item = (name: string | RegExp) => menu.getByRole('menuitem', { name, exact: typeof name === 'string' });
+  const press = async (x: number, y: number) => {
+    const at = await onPage(page, x, y);
+    await page.mouse.click(at.x, at.y, { button: 'right' });
+    await expect(menu).toBeVisible();
+  };
+  await list.getByRole('button', { name: '{Nuevo Tablero}' }).click();
+  await expect(title).toHaveText('Tile0');
+
+  // On the empty table, whatever is chosen: only what to make there
+  await press(-3, 3);
+  await expect(item('Girar a la derecha')).toHaveCount(0);
+  await item('Marcador').click();
+  await expect(title).toHaveText('Token0');
+  await expect(piece).toHaveAttribute('data-x', '-3');
+
+  // On a piece, which it chooses: turned as many times as pressed, and its size
+  await list.getByRole('button', { name: 'Tile0' }).click();
+  await press(-3, 3);
+  await expect(title).toHaveText('Token0');
+  await item('Girar a la derecha').click();
+  await item('Girar a la derecha').click();
+  await expect(page.locator('.editor-props').getByLabel('Rotación')).toHaveValue('180');
+  await item('Tamaño').click();
+  await menu.getByRole('menuitemcheckbox').nth(2).click();
+  await expect(menu).toHaveCount(0);
+  await expect(page.locator('.editor-props').getByLabel('Tamaño')).toHaveValue('huge');
+
+  // Appears with an event: a new one, which is chosen; then taken away from it, and put again
+  await press(-3, 3);
+  await item('Aparece con…').click();
+  await page.locator('.editor-pick-list [data-value="{NEW:Event}"]').click();
+  await expect(title).toHaveText('Event0');
+  await expect(page.locator('.editor-props [data-value="Token0"]')).toBeVisible();
+  const event = page.locator('.editor-pick-list [data-value="Event0"]');
+  await press(-3, 3);
+  await item('Aparece con…').click();
+  await expect(event).toHaveText('✓ Event0');
+  await event.click();
+  await press(-3, 3);
+  await item('Aparece con…').click();
+  await expect(event).toHaveText('Event0');
+  await event.click();
+  await expect(title).toHaveText('Token0');
+
+  // Another as it, beside it, with its size and its turn; from the keyboard too
+  await press(-3, 3);
+  await item('Duplicar').click();
+  await expect(title).toHaveText('Token1');
+  await expect(piece).toHaveAttribute('data-x', '-2');
+  await expect(page.locator('.editor-props').getByLabel('Tamaño')).toHaveValue('huge');
+  await page.keyboard.press('Control+d');
+  await expect(title).toHaveText('Token2');
+  await expect(piece).toHaveAttribute('data-x', '-1');
+  await page.getByRole('button', { name: 'Deshacer' }).click();
+  await expect(list.getByRole('button', { name: 'Token2' })).toHaveCount(0);
+
+  // What lies under it is one press away, and a piece can be made on a tile
+  await list.getByRole('button', { name: 'Token0' }).click();
+  await press(0, 0);
+  await expect(title).toHaveText('Tile0');
+  await item('Crear aquí').click();
+  await item('Puerta').click();
+  await expect(title).toHaveText('Door0');
+  // A door is drawn on the edge of its square
+  await press(-0.4, 0.3);
+  await expect(menu.locator('.editor-map-menu-title')).toHaveText('Door0');
+  await item('Color').click();
+  await page.locator('.editor-palette').getByRole('button', { name: 'red', exact: true }).click();
+  await expect(page.locator('.editor-props').getByRole('button', { name: /^Color: red/ })).toBeVisible();
+  await press(-0.4, 0.3);
+  await item('Debajo: Tile0').click();
+  await expect(title).toHaveText('Tile0');
+
+  // Locked: neither dragged, turned nor deleted; its lock follows its name, and shows in the list
+  await item('Bloquear en su sitio').click();
+  await list.getByRole('button', { name: 'Door0' }).click();
+  await list.getByRole('button', { name: 'Tile0' }).click();
+  await expect(list.getByRole('button', { name: 'Tile0' }).locator('.editor-item-lock')).toBeVisible();
+  const from = await onPage(page, 1, -1);
+  await page.mouse.move(from.x, from.y);
+  await page.mouse.down();
+  await page.mouse.move(from.x + 90, from.y, { steps: 6 });
+  await page.mouse.up();
+  await expect(piece).toHaveAttribute('data-x', '0');
+  await page.keyboard.press('r');
+  await expect(page.locator('.editor-props').getByLabel('Rotación')).toHaveValue('0');
+  await page.keyboard.press('Delete');
+  await expect(page.locator('.editor-props').getByRole('alert')).toContainText('Tile0 está bloqueado');
+  await page.locator('.editor-props').getByRole('alert').getByRole('button', { name: 'Cancelar' }).click();
+  await page.locator('[data-editor-rename]').fill('Cave');
+  await page.keyboard.press('Enter');
+  await expect(list.getByRole('button', { name: 'TileCave' }).locator('.editor-item-lock')).toBeVisible();
+  // Every tile at once, from the empty table; and kept when the scenario is opened again
+  await press(-4, 4);
+  await item('Desbloquear todos los tableros').click();
+  await expect(page.locator('.editor-item-lock')).toHaveCount(0);
+  await press(-4, 4);
+  await item('Bloquear todos los tableros').click();
+  await page.keyboard.press('Control+s');
+  await expect(page.getByRole('status')).toHaveText('Guardado.');
+  await leaveWorkbench(page);
+  await page.getByRole('button', { name: /Menu/ }).click();
+  await expect(list.getByRole('button', { name: 'TileCave' }).locator('.editor-item-lock')).toBeVisible();
+
+  // Deleted from the menu, after asking there
+  await press(-2, 3);
+  await item('Eliminar').click();
+  await expect(menu).toContainText('¿Borrar Token1?');
+  await item('Eliminar').click();
+  await expect(list.getByRole('button', { name: 'Token1' })).toHaveCount(0);
 });
 
 test("marks on the map where the chosen component is, as Valkyrie's panels do, without hiding the piece under the mark", async ({ page }) => {
@@ -1313,6 +1545,40 @@ function withMonsters(): Buffer {
   );
 }
 
+test('plays the sounds of an event and of the list to choose one, and stops them', async ({ page }) => {
+  await openEditor(page);
+  await page.locator('input[type=file][accept=".valkyrie,.zip"]').setInputFiles({ name: 'Sounds.valkyrie', mimeType: 'application/zip', buffer: scenario('With sounds', { 'sound/beep.ogg': new Uint8Array(beep) }) });
+  await page.getByRole('button', { name: /With sounds/ }).click();
+  await page.locator('.editor-components').getByRole('button', { name: 'EventStart' }).click();
+  const props = page.locator('.editor-props');
+  await props.getByRole('button', { name: 'Sonido' }).click();
+
+  // In the list, one is heard without choosing it, and the button goes back when it ends
+  const audio = props.getByRole('combobox', { name: 'Audio', exact: true });
+  const open = page.locator('.editor-pick-list');
+  await audio.click();
+  await page.keyboard.type('beep');
+  await open.getByRole('button', { name: 'Escuchar sound/beep.ogg' }).click();
+  await expect(open.getByRole('button', { name: 'Parar sound/beep.ogg' })).toBeVisible();
+  await expect(open.getByRole('button', { name: 'Escuchar sound/beep.ogg' })).toBeVisible();
+  await expect(audio).toHaveAttribute('data-value', '');
+  // One of the game's, without the import, says why it cannot be heard
+  await open.getByRole('combobox').fill('AudioMenu');
+  await open.getByRole('button', { name: 'Escuchar AudioMenu' }).click();
+  await expect(open.getByRole('button', { name: 'Escuchar AudioMenu' })).toHaveAttribute('title', /no se puede oír/);
+  await open.getByRole('combobox').fill('beep');
+  await page.keyboard.press('Enter');
+
+  // Chosen, it is heard from the panel, and pressed again it stops
+  await expect(audio).toHaveAttribute('data-value', 'sound/beep.ogg');
+  await props.getByRole('button', { name: 'Escuchar sound/beep.ogg' }).click();
+  await props.getByRole('button', { name: 'Parar sound/beep.ogg' }).click();
+  await expect(props.getByRole('button', { name: 'Escuchar sound/beep.ogg' })).toBeVisible();
+  // Music, the same way
+  await pickFrom(props.getByRole('combobox', { name: 'Música' }), 'sound/beep.ogg');
+  await expect(props.getByRole('button', { name: 'Escuchar sound/beep.ogg' })).toHaveCount(2);
+});
+
 test("puts the heroes' and the monsters' minis on the board in a test, moves them and takes them away", async ({ page }) => {
   await openEditor(page);
   await page.locator('input[type=file][accept=".valkyrie,.zip"]').setInputFiles({ name: 'Crowded.valkyrie', mimeType: 'application/zip', buffer: withMonsters() });
@@ -1328,6 +1594,10 @@ test("puts the heroes' and the monsters' minis on the board in a test, moves the
   };
   await play();
   const panel = page.getByRole('complementary', { name: 'Prueba' });
+  // The panel leaves the monsters down the right edge in sight, beside it
+  const beside = (await panel.boundingBox())!;
+  const monsters = (await page.locator('.monster-list').boundingBox())!;
+  expect(beside.x + beside.width).toBeLessThanOrEqual(monsters.x);
   await panel.getByRole('tab', { name: 'Minis' }).click();
   const choices = panel.locator('.test-mini-choice');
   await expect(choices).toHaveCount(5);

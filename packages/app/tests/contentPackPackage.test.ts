@@ -66,8 +66,10 @@ describe('a content pack added from a file', () => {
     // A data file that is not there: Valkyrie stops loading the pack at it
     const { 'tiles.ini': _, ...noTiles } = good;
     expect(problems(check(noTiles)).errors).toEqual(['PACK_MISSING_DATA|tiles.ini']);
-    // A line of only spaces stops IniRead
-    expect(problems(check({ ...good, 'tiles.ini': strToU8('[TileSideMiSala]\n  \nimage=img/sala\n') })).errors).toEqual(['CHECK_BLANK_LINE|tiles.ini|2']);
+    // A line of only spaces is read here, but not by Valkyrie up to 3.28
+    const spaces = problems(check({ ...good, 'tiles.ini': strToU8('[TileSideMiSala]\n  \nimage=img/sala\n') }));
+    expect(spaces.errors).toEqual([]);
+    expect(spaces.warnings).toContain('CHECK_BLANK_LINE|tiles.ini|2');
   });
 
   it('warns of what loads but shows badly, or not on every device', () => {

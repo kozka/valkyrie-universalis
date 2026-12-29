@@ -77,6 +77,11 @@ export function say(message: string | null): void {
   useEditor.setState((s) => ({ message, revision: s.revision + 1 }));
 }
 
+/** The field being typed in loses the focus, and so keeps what was typed, before something else is done. */
+export function leaveField(): void {
+  if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
+}
+
 export function setFilter(which: 'editFilter' | 'copyFilter', value: string): void {
   useEditor.setState({ [which]: value });
 }

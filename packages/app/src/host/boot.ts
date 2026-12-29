@@ -31,7 +31,7 @@ import { PersistentFolder } from './storage.ts';
 /** The app's own texts, next to Valkyrie's (StreamingAssets/text), for the 'uni' dictionary: one file per language. */
 const UNIVERSALIS_TEXT = Application.streamingAssetsPath + '/universalis';
 const UNIVERSALIS_TEXTS = import.meta.glob<string>('../i18n/Localization.*.txt', { query: '?raw', import: 'default', eager: true });
-/** Valkyrie's own texts that its files leave out or empty in some languages and the app shows (src/i18n/valkyrie). */
+/** Valkyrie's own texts that its files leave out, empty or wrong in some languages and the app shows (src/i18n/valkyrie). */
 const VALKYRIE_GAPS = import.meta.glob<string>('../i18n/valkyrie/Localization.*.txt', { query: '?raw', import: 'default', eager: true });
 
 export interface Host {
@@ -109,7 +109,7 @@ export async function boot(ui: GameUI): Promise<Host> {
   }
 
   const valDict = new DictionaryI18n();
-  // Not in Valkyrie: first what its own files leave empty, so that their empty lines do not hide it
+  // Not in Valkyrie: first what its own files leave empty or wrong, so that their lines do not hide it
   for (const text of Object.values(VALKYRIE_GAPS)) valDict.addData(text.split('\n'));
   for (const file of Directory.getFiles(ContentData.contentPath() + '../text', 'Localization*.txt')) {
     valDict.addDataFromFile(file);

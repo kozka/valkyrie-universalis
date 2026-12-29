@@ -5,6 +5,7 @@
 import { useEffect, useState } from 'react';
 import { EditorComponentPuzzle, type QuestData, type SelectionItem } from '@universalis/engine';
 import { val } from '../ui/text.ts';
+import { alphabetical } from './alphabetical.ts';
 import { Chooser } from './Chooser.tsx';
 import { Field, TypedText } from './fields.tsx';
 import { edit } from './PiecePanel.tsx';
@@ -21,8 +22,8 @@ export function PuzzlePanel({ puzzle }: { puzzle: QuestData.Puzzle }) {
   const [wrong, setWrong] = useState(false);
   useEffect(() => setWrong(false), [puzzle]);
   const kind = puzzle.puzzleClass;
-  const classes = EditorComponentPuzzle.classChoices();
-  const skills = EditorComponentPuzzle.skillChoices();
+  const classes = alphabetical(EditorComponentPuzzle.classChoices(), (c) => c, val);
+  const skills = alphabetical(EditorComponentPuzzle.skillChoices(), (skill) => skill);
   return (
     <div className="editor-piece">
       <div className="editor-pair">

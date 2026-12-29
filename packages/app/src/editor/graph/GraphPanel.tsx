@@ -6,7 +6,7 @@
 // event or, dragged onto another, links it; an event's + port puts a new piece on the board or, dragged, adds one;
 // a link is chosen to take it away or to put a new event in the middle. Every change goes through the session, so
 // Undo takes it back. Not in Valkyrie, whose editor has no graph.
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react';
+import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react';
 import { ColorUtil, CommonStringKeys, EditorComponentEvent, Game, QUEST_SELECTION, QuestData, StringKey } from '@universalis/engine';
 import { RichText } from '../../ui/RichText.tsx';
 import { Picture } from '../../ui/Picture.tsx';
@@ -14,6 +14,7 @@ import { run } from '../../ui/run.ts';
 import { val } from '../../ui/text.ts';
 import { Tool } from '../chrome.tsx';
 import { choicePicture } from '../Chooser.tsx';
+import { inOrder, makes } from '../ComponentList.tsx';
 import { useEditor } from '../editorState.ts';
 import { Icon, typeIcon, type IconName } from '../Icon.tsx';
 import { change, currentSession, select, worstAt } from '../session.ts';
@@ -314,7 +315,7 @@ interface LinkDrag {
 interface Menu {
   x: number;
   y: number;
-  items: { label: string; icon: IconName; act: () => void; danger?: boolean }[];
+  items: { label: string; icon: IconName; act: () => void; danger?: boolean; apart?: boolean }[];
 }
 
 /** Makes a change Undo takes back, then selects what it made. */
@@ -674,11 +675,11 @@ export function GraphPanel() {
 
   const openAddMenu = (node: GraphNode, clientX: number, clientY: number) => {
     const rect = box.current!.getBoundingClientRect();
-    const types = ['Token', 'Tile', 'UI', 'QItem', ...(game.gameType.typeName() === 'D2E' ? ['Door'] : [])];
+    const types = inOrder(['Token', 'Tile', 'UI', 'QItem', 'Door'].filter(makes));
     setMenu({
       x: clientX - rect.left,
       y: clientY - rect.top,
-      items: types.map((type) => ({ label: edi('EDITOR_GRAPH_ADD_NEW', typeLabel(type)), icon: typeIcon(type), act: () => addNew(node.name, type) })),
+      items: types.map(({ type, apart }) => ({ apart, label: edi('EDITOR_GRAPH_ADD_NEW', typeLabel(type)), icon: typeIcon(type), act: () => addNew(node.name, type) })),
     });
   };
   const openNodeMenu = (e: React.MouseEvent, node: GraphNode | null) => {
@@ -687,8 +688,8 @@ export function GraphPanel() {
     const x = e.clientX - rect.left;
     const y = e.clientY - rect.top;
     if (node === null) {
-      const types = ['Event', 'Token', 'Tile', 'UI', 'Spawn', 'QItem', ...(game.gameType.typeName() === 'D2E' ? ['Door', 'MPlace'] : ['Puzzle'])];
-      setMenu({ x, y, items: types.map((type) => ({ label: val('NEW_X', new StringKey('val', type.toUpperCase())), icon: typeIcon(type), act: () => makeLoose(type) })) });
+      const types = inOrder(['Event', 'Token', 'Tile', 'UI', 'Spawn', 'QItem', 'Door', 'MPlace', 'Puzzle'].filter(makes));
+      setMenu({ x, y, items: types.map(({ type, apart }) => ({ apart, label: val('NEW_X', new StringKey('val', type.toUpperCase())), icon: typeIcon(type), act: () => makeLoose(type) })) });
       return;
     }
     run(() => select(node.name));
@@ -950,19 +951,21 @@ export function GraphPanel() {
         {menu !== null && (
           <div className="editor-menu-list graph-menu" role="menu" style={{ left: menu.x, top: menu.y }} onPointerDown={(e) => e.stopPropagation()}>
             {menu.items.map((item) => (
-              <button
-                key={item.label}
-                type="button"
-                role="menuitem"
-                className={item.danger === true ? 'editor-menu-danger' : undefined}
-                onClick={() => {
-                  setMenu(null);
-                  item.act();
-                }}
-              >
-                <Icon name={item.icon} />
-                <span>{item.label}</span>
-              </button>
+              <Fragment key={item.label}>
+                {item.apart === true && <hr />}
+                <button
+                  type="button"
+                  role="menuitem"
+                  className={item.danger === true ? 'editor-menu-danger' : undefined}
+                  onClick={() => {
+                    setMenu(null);
+                    item.act();
+                  }}
+                >
+                  <Icon name={item.icon} />
+                  <span>{item.label}</span>
+                </button>
+              </Fragment>
             ))}
           </div>
         )}

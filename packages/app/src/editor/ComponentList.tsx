@@ -3,7 +3,7 @@
 // its heading. Valkyrie's editor lists them in one window (QuestEditorData.TypeSelect), with the same types to make in
 // each game; here the list stays beside the map, on the right, as the selected component's panel is on the left in
 // Valkyrie. Not ported from Valkyrie.
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Game, PerilData, QUEST_SELECTION, StringKey, ValkyrieConstants, type QuestData } from '@universalis/engine';
 import { run } from '../ui/run.ts';
 import { val } from '../ui/text.ts';
@@ -11,11 +11,22 @@ import { Tool } from './chrome.tsx';
 import { useEditor } from './editorState.ts';
 import { Icon, typeIcon } from './Icon.tsx';
 import { setGroupOpen, useLayout } from './layout.ts';
-import { change, select, worstAt } from './session.ts';
+import { change, isLocked, select, worstAt } from './session.ts';
 import { edi } from './text.ts';
 
-/** The types listed, in this order; a component goes under the first whose name starts its own (QuestData.AddData). */
-export const TYPES = ['Tile', 'Door', 'Token', 'UI', 'Event', 'Spawn', 'MPlace', 'QItem', 'Puzzle', 'CustomMonster', 'Activation'];
+/** The types, by family: what lies on the board, what happens and its monsters, and what the players are given or shown. */
+const FAMILIES = [
+  ['Tile', 'Door', 'Token', 'MPlace'],
+  ['Event', 'Spawn', 'CustomMonster', 'Activation'],
+  ['QItem', 'Puzzle', 'UI'],
+];
+
+/** These types in the order of every list and menu of the editor; the first of each family after another is set apart. */
+export function inOrder(types: string[]): { type: string; apart: boolean }[] {
+  return FAMILIES.map((family) => family.filter((t) => types.includes(t)))
+    .filter((family) => family.length > 0)
+    .flatMap((family, f) => family.map((type, i) => ({ type, apart: f > 0 && i === 0 })));
+}
 
 /** The types each game's editor makes (QuestEditorData.TypeSelect). */
 export function makes(type: string): boolean {
@@ -58,7 +69,7 @@ export function ComponentList() {
   const quest = game.currentQuest!;
   const selection = game.qed?.selection ?? QUEST_SELECTION;
   const lower = filter.trim().toLowerCase();
-  const byType = new Map<string, string[]>(TYPES.map((t) => [t, []]));
+  const byType = new Map<string, string[]>(FAMILIES.flat().map((t) => [t, []]));
   for (const c of quest.qd.components.values()) {
     if (c instanceof PerilData) continue;
     if (lower !== '' && !c.sectionName.toLowerCase().includes(lower)) continue;
@@ -66,8 +77,15 @@ export function ComponentList() {
     const list = byType.get(typeOf(c));
     if (list !== undefined) list.push(c.sectionName);
   }
+  // Chosen elsewhere (the map, a link, the graph), it is brought into sight in the list
+  const body = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    body.current?.querySelector('[aria-current="true"]')?.scrollIntoView({ block: 'nearest' });
+  }, [selection]);
   const pick = (name: string) => run(() => select(name));
   const narrowed = lower !== '' || onlyProblems;
+  // Narrowed, a type with nothing found is not listed
+  const listed = [...byType].filter(([type, names]) => names.length > 0 || (makes(type) && !narrowed)).map(([type]) => type);
   return (
     <nav className="editor-components" aria-label={edi('EDITOR_COMPONENTS_LIST')}>
       <div className="editor-search-row">
@@ -86,7 +104,7 @@ export function ComponentList() {
       </label>
       <Tool icon="alert" label={edi('EDITOR_ONLY_PROBLEMS')} pressed={onlyProblems} onClick={() => setOnlyProblems(!onlyProblems)} />
       </div>
-      <div className="editor-side-body">
+      <div ref={body} className="editor-side-body">
         <button
           type="button"
           className={`editor-item editor-item-quest${selection === QUEST_SELECTION ? ' selected' : ''}`}
@@ -96,14 +114,11 @@ export function ComponentList() {
           <Icon name="quest" />
           <span className="editor-item-name">{val('QUEST')}</span>
         </button>
-        {TYPES.map((type) => {
+        {inOrder(listed).map(({ type, apart }) => {
           const names = byType.get(type)!;
-          if (!makes(type) && names.length === 0) return null;
-          // Narrowed, a type with nothing found is not listed
-          if (narrowed && names.length === 0) return null;
           const open = narrowed || names.includes(selection) || (folded[type] === undefined ? names.length <= 40 : !folded[type]);
           return (
-            <section key={type} className="editor-group">
+            <section key={type} className={`editor-group${apart ? ' editor-group-apart' : ''}`}>
               <div className="editor-group-head">
                 <button type="button" className="editor-group-name" aria-expanded={open} onClick={() => setGroupOpen(type, !open)}>
                   <Icon name="chevron" className="editor-chevron" />
@@ -128,6 +143,7 @@ export function ComponentList() {
                             name
                           )}
                         </span>
+                        {isLocked(name) && <Icon name="lock" className="editor-item-lock" />}
                         <Dot name={name} />
                       </button>
                     </li>

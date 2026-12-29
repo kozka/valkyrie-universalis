@@ -8,6 +8,7 @@ import { Destroyer } from '../../Destroyer.ts';
 import { Game } from '../../Game.ts';
 import { GameStateManager } from '../../GameStateManager.ts';
 import { listGet } from '../../platform/CSharp.ts';
+import { Random } from '../../platform/Random.ts';
 import { MoraleDisplay } from '../../Quest/MoraleDisplay.ts';
 
 /** A class DrawHero lists for a hero: available ones can be picked; picked is the hero's own class. */
@@ -111,6 +112,17 @@ export class ClassSelectionScreen {
     } else {
       h.className = className;
     }
+    this.draw();
+  }
+
+  /** Not in Valkyrie: each hero without a class takes a free one at random, not a hybrid, which asks for another besides. */
+  chooseAtRandom(): void {
+    const game = Game.get();
+    game.currentQuest!.heroes.forEach((h, i) => {
+      if (h.heroData === null || h.className.length > 0) return;
+      const free = this.classOptions(i).options.filter((o) => o.available && game.cd.get(ClassData, o.className).hybridArchetype.length === 0);
+      if (free.length > 0) h.className = free[Random.range(0, free.length)]!.className;
+    });
     this.draw();
   }
 

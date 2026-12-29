@@ -8,3 +8,6 @@ PUZZLE_SOLUTION,Solución
 tower,Torre
 ELEMENT,Elemento
 INVESTIGATOR_ATTACKS,Ataques contra los investigadores
+// Texts that Valkyrie 3.28 has wrong, as 3.29 corrects them (its pull request 1927)
+D2E_NAME,Descent: Viaje a las Tinieblas Segunda Edición
+RECOVER,Recuperar

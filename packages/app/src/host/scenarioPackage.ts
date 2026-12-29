@@ -84,13 +84,12 @@ export function checkScenarioPackage(given: Uint8Array): PackageCheck {
   const errors: Problem[] = [];
   const warnings: Problem[] = [];
   const blankLine = (file: string, text: string) => {
-    // IniRead reads l.Trim()[0]: a line of only spaces or tabs stops the whole file
+    // Read here as in Valkyrie 3.29; up to 3.28 a line of only spaces or tabs stops the whole file, so its author is told
     const lines = text.split(/\r\n|\r|\n/);
     const at = lines.findIndex((line) => line.length > 0 && line.trim().length === 0);
-    if (at >= 0) errors.push({ key: 'CHECK_BLANK_LINE', params: [file, String(at + 1)] });
-    return at < 0;
+    if (at >= 0) warnings.push({ key: 'CHECK_BLANK_LINE', params: [file, String(at + 1)] });
   };
-  if (!blankLine('quest.ini', questText)) return { kind: 'scenario', bytes, quest: new Map(), fixedFrom: folder, errors, warnings };
+  blankLine('quest.ini', questText);
 
   const parse = (file: string, text: string) => {
     try {
@@ -129,7 +128,7 @@ export function checkScenarioPackage(given: Uint8Array): PackageCheck {
       warnings.push({ key: 'CHECK_MISSING_FILE', params: [file] });
       continue;
     }
-    if (!blankLine(file, text)) continue;
+    blankLine(file, text);
     for (const [name, data] of parse(file, text)?.data ?? []) if (!sections.has(name)) sections.set(name, data);
   }
   let missingEvents = 0;

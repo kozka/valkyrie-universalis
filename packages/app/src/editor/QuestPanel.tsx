@@ -10,6 +10,7 @@ import { Fold } from './chrome.tsx';
 import { Field, Toggle, TypedText } from './fields.tsx';
 import { change } from './session.ts';
 import { edi } from './text.ts';
+import { AddPick, Pick } from './Pick.tsx';
 
 /** A change to the scenario that Undo takes back. */
 function edit(action: () => void): void {
@@ -38,9 +39,8 @@ export function QuestPanel() {
   const quest = game.currentQuest!;
   const q = quest.qd.quest;
   const heroes = game.gameType.heroesName();
-  const images = EditorComponentQuest.imageChoices();
   const folder = Path.getDirectoryName(quest.qd.questPath)!;
-  const packs = EditorComponentQuest.packChoices();
+  const packName = (pack: string) => new StringKey('val', pack).translate() + ' (' + pack + ')';
   return (
     <div className="editor-quest">
       <Fold id="quest-cover" title={edi('EDITOR_QUEST_COVER')} part>
@@ -49,14 +49,7 @@ export function QuestPanel() {
         </Field>
         <Toggle label={val('HIDDEN')} on={q.hidden} onToggle={() => edit(EditorComponentQuest.toggleHidden)} />
         <Field label={val('IMAGE')}>
-          <select aria-label={val('IMAGE')} value={q.image} onChange={(e) => edit(() => EditorComponentQuest.selectImage(e.target.value))}>
-            {!images.includes(q.image) && <option value={q.image}>{q.image}</option>}
-            {images.map((image) => (
-              <option key={image} value={image}>
-                {image === '' ? val('NONE') : image}
-              </option>
-            ))}
-          </select>
+          <Pick label={val('IMAGE')} value={q.image} choices={EditorComponentQuest.imageChoices().map((image) => ({ value: image, group: '' }))} onPick={(image) => edit(() => EditorComponentQuest.selectImage(image))} />
           {q.image.length > 0 && <Picture file={folder + '/' + q.image} name={q.image} className="editor-cover" decorative />}
         </Field>
         <Toggle label={val('DEFAULTMUSICON')} on={q.defaultMusicOn} onToggle={() => edit(EditorComponentQuest.toggleDefaultMusicOn)} />
@@ -86,14 +79,7 @@ export function QuestPanel() {
               </li>
             ))}
             <li>
-              <select className="editor-add" aria-label={val('SELECT_PACK')} value="" onChange={(e) => e.target.value !== '' && edit(() => EditorComponentQuest.selectQuestAddPack(e.target.value))}>
-                <option value="">{'+ ' + val('SELECT_PACK')}</option>
-                {packs.map((pack) => (
-                  <option key={pack} value={pack}>
-                    {new StringKey('val', pack).translate() + ' (' + pack + ')'}
-                  </option>
-                ))}
-              </select>
+              <AddPick label={val('SELECT_PACK')} choices={EditorComponentQuest.packChoices().map((pack) => ({ value: pack, group: '' }))} labelOf={packName} onPick={(pack) => edit(() => EditorComponentQuest.selectQuestAddPack(pack))} />
             </li>
           </ul>
         </Field>

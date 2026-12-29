@@ -1,0 +1,9 @@
+.,English
+// Valkyrie's own texts that its 3.28 has wrong and the app shows, as 3.29 corrects them (its pull request 1954), loaded
+// before Valkyrie's so that they win (host/boot.ts; tests/texts.test.ts)
+FILTER_SELECT_LANG,Select the language(s) you speak:
+IMPORT_SUCCESS,Import completed successfully.
+NUMBER_HEROS,{0} Heroes:
+OK,OK
+SYNOPSYS,Synopsis (max 100 characters)
+UPDATE_OLDER_THAN_TWO_YEAR,Last updated more than two years ago

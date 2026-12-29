@@ -11,6 +11,7 @@ import { questUIBorder, questUIFontSize, questUIRect, type ScreenSize } from '..
 import { RichText } from '../ui/RichText.tsx';
 import { run } from '../ui/run.ts';
 import { val } from '../ui/text.ts';
+import { alphabetical } from './alphabetical.ts';
 import { Tool } from './chrome.tsx';
 import { choicePicture } from './Chooser.tsx';
 import { useEditor } from './editorState.ts';
@@ -246,7 +247,7 @@ export function UIStage() {
           <span>{edi('EDITOR_STAGE_SCREEN')}</span>
           <select value={shown} onChange={(e) => setPicked(e.target.value)}>
             {shown === '' && <option value="">{chosenUI ?? edi('EDITOR_STAGE_NONE')}</option>}
-            {all.map((s) => (
+            {alphabetical(all, (s) => s.event).map((s) => (
               <option key={s.event} value={s.event}>
                 {edi('EDITOR_STAGE_OF', s.event, s.uis.length)}
               </option>

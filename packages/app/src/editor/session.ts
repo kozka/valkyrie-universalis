@@ -46,9 +46,11 @@ interface Session {
   draft: QuestVersion | null;
   /** The problems its author asked not to be told about again (problemSignature), kept beside its versions. */
   ignored: Set<string>;
+  /** The pieces the map does not move, turn or delete, by name, kept there too. */
+  locked: Set<string>;
 }
 
-let session: Session = { folder: '', root: '', campaign: { name: '', adventures: [], questChanges: [] }, history: new QuestEditorHistory(), dirty: false, problems: [], graph: null, draft: null, ignored: new Set() };
+let session: Session = { folder: '', root: '', campaign: { name: '', adventures: [], questChanges: [] }, history: new QuestEditorHistory(), dirty: false, problems: [], graph: null, draft: null, ignored: new Set(), locked: new Set() };
 let recheckTimer: ReturnType<typeof setTimeout> | null = null;
 let draftTimer: ReturnType<typeof setTimeout> | null = null;
 /** How long after the last change the draft is kept. */
@@ -68,7 +70,7 @@ export function beginSession(folder: string, history = new QuestEditorHistory())
   draftTimer = null;
   const root = campaignOf(folder);
   const campaign = { name: questTitle(new QuestData.Quest(root)) ?? Path.getFileName(root)!, adventures: adventuresOf(root), questChanges: questChanges(root, folder) };
-  session = { folder, root, campaign, history, dirty: false, problems: [], graph: null, draft: null, ignored: new Set(QuestEditorVersions.ignored(folder)) };
+  session = { folder, root, campaign, history, dirty: false, problems: [], graph: null, draft: null, ignored: new Set(QuestEditorVersions.ignored(folder)), locked: new Set(QuestEditorVersions.locked(folder)) };
   const draft = QuestEditorVersions.draft(folder);
   if (draft !== null) {
     // One that holds what the files hold has nothing to take up
@@ -147,6 +149,7 @@ export function change(label: string, action: () => void): void {
 
 /** After a change made some other way (Reload forgets the history instead). */
 export function changed(): void {
+  forgetLocks();
   session.dirty = true;
   recheckSoon();
   keepDraftSoon();
@@ -210,6 +213,7 @@ export function saved(): void {
 export function reloaded(): void {
   session.history.clear();
   session.dirty = false;
+  forgetLocks();
   dropDraft();
   recheck();
   redraw();
@@ -257,6 +261,29 @@ export function ignore(p: Problem, on: boolean): void {
   else session.ignored.delete(signature);
   QuestEditorVersions.setIgnored(session.folder, [...session.ignored]);
   redraw();
+}
+
+export function isLocked(name: string): boolean {
+  return session.locked.has(name);
+}
+
+/** Not in Valkyrie: pieces the map leaves where they are, or lets move again; nothing of it goes in the scenario. */
+export function lock(names: readonly string[], on: boolean): void {
+  for (const name of names) {
+    if (on) session.locked.add(name);
+    else session.locked.delete(name);
+  }
+  QuestEditorVersions.setLocked(session.folder, [...session.locked]);
+  redraw();
+}
+
+/** A piece that is gone takes its lock with it, or the next one of its name would have it. */
+function forgetLocks(): void {
+  const components = Game.get().currentQuest?.qd.components;
+  const gone = [...session.locked].filter((name) => components?.has(name) !== true);
+  if (components === undefined || gone.length === 0) return;
+  for (const name of gone) session.locked.delete(name);
+  QuestEditorVersions.setLocked(session.folder, [...session.locked]);
 }
 
 let texts: { revision: number; texts: TextsByLanguage } | null = null;

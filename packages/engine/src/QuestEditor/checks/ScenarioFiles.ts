@@ -184,16 +184,12 @@ export class ScenarioFiles {
     const bytes = read(file);
     if (bytes === null) return null;
     const lines = decodeText(bytes).split(/\r\n|\r|\n/);
+    // Up to Valkyrie 3.28 a line of only spaces stops the whole file; 3.29 and IniRead here skip it
+    const spaces = lines.findIndex((l) => l.length > 0 && l.trim().length === 0);
+    if (spaces >= 0) this.problems.breaks('ini-space-line', file, { line: spaces + 1 });
     let data: IniData | null = null;
     const logged = ScenarioFiles.logged(() => {
-      try {
-        data = IniRead.readFromStringArray(lines, file);
-      } catch {
-        // IniRead reads a line of only spaces with s.Trim()[0], which throws: Valkyrie stops; the checks read on without it
-        const line = lines.findIndex((l) => l.length > 0 && l.trim().length === 0);
-        this.problems.breaks('ini-space-line', file, { line: line + 1 });
-        data = IniRead.readFromStringArray(lines.filter((l) => !(l.length > 0 && l.trim().length === 0)), file);
-      }
+      data = IniRead.readFromStringArray(lines, file);
     });
     for (const message of logged) {
       const section = /^Warning: duplicate section "(.*)" in /s.exec(message);

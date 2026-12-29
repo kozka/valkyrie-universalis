@@ -90,6 +90,17 @@ EDITOR_TEXT_MODE,Text mode
 EDITOR_FLAT,Without headings: all the parts one after another
 EDITOR_FULLSCREEN,Full screen
 EDITOR_MAP_CREATE,Create here
+EDITOR_MENU_UNDER,Under it: {0}
+EDITOR_MENU_CHANGE,Change for another…
+EDITOR_DUPLICATE,Duplicate
+EDITOR_DUPLICATE_STEP,Duplicate {0}
+EDITOR_APPEARS_WITH,Appears with…
+EDITOR_GROUP_APPEARS,Appears with (press to take it away)
+EDITOR_LOCK,Lock where it is
+EDITOR_UNLOCK,Unlock
+EDITOR_LOCK_TILES,Lock every tile
+EDITOR_UNLOCK_TILES,Unlock every tile
+EDITOR_LOCKED_DELETE,{0} is locked: unlock it to delete it.
 EDITOR_TEXT_HINT,Its lines as Valkyrie's files have them. What is written here is read as Valkyrie reads its files: keys it does not know are not kept.
 EDITOR_TEXT_SECTION_LABEL,Its .ini section
 EDITOR_TEXT_TEXTS_LABEL,Its texts in
@@ -118,6 +129,8 @@ EDITOR_REMOVE_BUTTON,Remove button {0}
 EDITOR_CHOOSE,Choose…
 EDITOR_SEARCH_CHOICES,Search by name or id
 EDITOR_SORT_BY_NAME,Sort by name
+EDITOR_PICTURES_SMALLER,Smaller pictures
+EDITOR_PICTURES_LARGER,Larger pictures
 EDITOR_LEAVE_OUT,Leave out {0}
 EDITOR_NO_CHOICES,Nothing here with these filters.
 EDITOR_TAKEN,already on the board
@@ -400,7 +413,7 @@ PROBLEM_MONSTER_NO_CATEGORY,It has neither a base nor a kind among its traits (h
 PROBLEM_MONSTER_NO_NAME,It has neither a base nor a name of its own.
 PROBLEM_MONSTER_NO_TRAITS,It has neither a base nor traits: it is placed as one square and never drawn by traits.
 PROBLEM_MORALE_NO_DEFEAT,No event has the NoMorale trigger: when the morale runs out, nothing happens.
-PROBLEM_MORALE_REPEATS,It neither ends the game nor gives morale back: while the morale is below 0, it runs again after every event.
+PROBLEM_MORALE_REPEATS,It neither ends the game nor gives morale back: in Valkyrie, while the morale is below 0, it runs again after every event, without end.
 PROBLEM_MPLACE_BOOL,{key}={value} is neither true nor false.
 PROBLEM_MPLACE_UNUSED,No spawn places its monsters here.
 PROBLEM_MUSIC_SPACES,Its music has a file name with spaces: the list splits it, and the music does not play.
@@ -593,6 +606,11 @@ EDITOR_WHEN,When and where
 EDITOR_NO_BUTTONS,No buttons: the dialog closes by itself. Add one with +.
 EDITOR_SHOWS_HIDES,What it shows and hides
 EDITOR_SOUND,Sound
+EDITOR_LISTEN,Listen to {0}
+EDITOR_STOP_SOUND,Stop {0}
+EDITOR_SOUND_FAILED,{0} cannot be heard: it is not in what you have imported or it cannot be read
+EDITOR_PICK_SEARCH,Search in {0}
+EDITOR_PICK_TYPE,Type to search
 EDITOR_ALL_CLEAR,No problems
 EDITOR_QUEST_COVER,Name and cover
 EDITOR_QUEST_TEXTS,Description and authors

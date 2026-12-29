@@ -30,92 +30,14 @@ import { Fold, Tool } from './chrome.tsx';
 import { openInCampaign, useEditor } from './editorState.ts';
 import { Swatch } from './Colours.tsx';
 import { TypedText } from './fields.tsx';
+import { AddPick, Pick } from './Pick.tsx';
 import { change, currentSession, select, undoSteps } from './session.ts';
+import { ListenButton } from './sounds.tsx';
 import { edi } from './text.ts';
 
 /** Makes a change to the event that Undo takes back, named after it. */
 function edit(name: string, action: () => void): void {
   run(() => change(edi('EDITOR_EDIT_STEP', name), action));
-}
-
-/** How a choice reads: {NEW:Type} as Valkyrie's {New Type}, '' as {None}, the rest as it is. */
-function choiceLabel(value: string): string {
-  if (value === '') return val('NONE');
-  const made = /^\{NEW:(\w+)\}$/.exec(value);
-  if (made !== null) return val('NEW_X', new StringKey('val', made[1]!.toUpperCase()));
-  if (value === '{NEW}') return '{' + CommonStringKeys.NEW.translate() + '}';
-  if (value === '{NUMBER}') return '{' + val('NUMBER') + '}';
-  return value;
-}
-
-/** The heading of a group of choices: Valkyrie's word for it when it has one. */
-function groupLabel(group: string): string {
-  if (['GENERAL', 'Special', 'NEW', 'FFG', 'ADVENTURES'].includes(group)) return edi('EDITOR_GROUP_' + group.toUpperCase());
-  return new StringKey('val', group.toUpperCase()).translate();
-}
-
-/** A selection window as a list to pick from, its choices under their groups; the current value first if it is not one of them. */
-export function Pick({
-  label,
-  value,
-  choices,
-  onPick,
-  className,
-  labelOf = choiceLabel,
-}: {
-  label: string;
-  value: string;
-  choices: EditorChoice[];
-  onPick: (value: string) => void;
-  className?: string;
-  labelOf?: (value: string) => string;
-}) {
-  const groups = new Map<string, EditorChoice[]>();
-  for (const c of choices) {
-    const list = groups.get(c.group) ?? [];
-    list.push(c);
-    groups.set(c.group, list);
-  }
-  const known = choices.some((c) => c.value === value);
-  return (
-    <select className={className} aria-label={label} value={value} onChange={(e) => onPick(e.target.value)}>
-      {!known && <option value={value}>{labelOf(value)}</option>}
-      {[...groups].map(([group, list]) => (
-        <optgroup key={group} label={groupLabel(group)}>
-          {list.map((c) => (
-            <option key={c.value} value={c.value} className={c.greyed === true ? 'editor-greyed' : undefined}>
-              {labelOf(c.value) + (c.greyed === true ? ' ·' : '')}
-            </option>
-          ))}
-        </optgroup>
-      ))}
-    </select>
-  );
-}
-
-/** A list to pick a new one from: it shows what it adds, and goes back to that after each pick. */
-export function AddPick({ label, choices, onPick, labelOf = choiceLabel }: { label: string; choices: EditorChoice[]; onPick: (value: string) => void; labelOf?: (value: string) => string }) {
-  const groups = new Map<string, EditorChoice[]>();
-  for (const c of choices) {
-    if (c.value === '') continue;
-    const list = groups.get(c.group) ?? [];
-    list.push(c);
-    groups.set(c.group, list);
-  }
-  return (
-    <select className="editor-add" aria-label={label} value="" onChange={(e) => e.target.value !== '' && onPick(e.target.value)}>
-      <option value="">{'+ ' + label}</option>
-      {[...groups].map(([group, list]) => (
-        <optgroup key={group} label={groupLabel(group)}>
-          {list.map((c) => (
-            <option key={c.value} value={c.value}>
-              {labelOf(c.value)}
-            </option>
-          ))}
-        </optgroup>
-      ))}
-    </select>
-  );
 }
 
 /** A part of the panel, which folds (chrome.tsx Fold), remembered by its key for every event. */
@@ -350,6 +272,7 @@ function Names({
   onReplace,
   onRemove,
   onAdd,
+  heard,
 }: {
   label: string;
   names: readonly string[];
@@ -357,18 +280,20 @@ function Names({
   onReplace: (index: number, value: string) => void;
   onRemove: (index: number) => void;
   onAdd: (value: string) => void;
+  /** The button to hear each one, in a list of sounds; else each has ⇨ to its component. */
+  heard?: (name: string) => ReactNode;
 }) {
   return (
     <ul className="editor-names">
       {names.map((n, i) => (
         <li key={i} className="editor-inline">
-          <Pick label={label} value={n} choices={choices} onPick={(v) => onReplace(i, v)} />
-          <Go name={n} />
+          <Pick label={label} value={n} choices={choices} extra={heard} onPick={(v) => onReplace(i, v)} />
+          {heard === undefined ? <Go name={n} /> : heard(n)}
           <Minus label={CommonStringKeys.DELETE.translate()} onClick={() => onRemove(i)} />
         </li>
       ))}
       <li>
-        <AddPick label={label} choices={choices} onPick={onAdd} />
+        <AddPick label={label} choices={choices} extra={heard} onPick={onAdd} />
       </li>
     </ul>
   );
@@ -482,6 +407,37 @@ function Button({ event, number, button }: { event: QuestData.Event; number: num
   );
 }
 
+/** The event's sound and music, each to be heard, and so is every sound of their lists before it is chosen. */
+function Sounds({ event }: { event: QuestData.Event }) {
+  const name = event.sectionName;
+  const choices = EditorComponentEvent.audioChoices();
+  return (
+    <>
+      <Row label={val('AUDIO')}>
+        <Pick label={val('AUDIO')} value={event.audio} choices={choices} extra={(v) => <ListenButton name={v} />} onPick={(v) => edit(name, () => EditorComponentEvent.selectEventAudio(event, v))} />
+        {event.audio !== '' && <ListenButton name={event.audio} />}
+      </Row>
+      <div className="editor-list-field">
+        <span>{val('MUSIC')}</span>
+        <Names
+          label={val('MUSIC')}
+          names={event.music}
+          choices={choices.filter((c) => c.value !== '')}
+          heard={(v) => <ListenButton name={v} music />}
+          onReplace={(i, v) =>
+            edit(name, () => {
+              EditorComponentEvent.removeMusic(event, i);
+              EditorComponentEvent.selectMusic(event, i, v);
+            })
+          }
+          onRemove={(i) => edit(name, () => EditorComponentEvent.removeMusic(event, i))}
+          onAdd={(v) => edit(name, () => EditorComponentEvent.selectMusic(event, event.music.length, v))}
+        />
+      </div>
+    </>
+  );
+}
+
 /** Which of the event's parts a component shows, as Valkyrie's panels override them. */
 function parts(event: QuestData.Event) {
   const token = event instanceof QuestData.Token;
@@ -526,25 +482,7 @@ export function EventPanel({ event }: { event: QuestData.Event }) {
         </Section>
       )}
       <Section id="sound" title={edi('EDITOR_SOUND')} count={sounds} open={sounds > 0}>
-        <Row label={val('AUDIO')}>
-          <Pick label={val('AUDIO')} value={event.audio} choices={EditorComponentEvent.audioChoices()} onPick={(v) => edit(name, () => EditorComponentEvent.selectEventAudio(event, v))} />
-        </Row>
-        <div className="editor-list-field">
-          <span>{val('MUSIC')}</span>
-          <Names
-            label={val('MUSIC')}
-            names={event.music}
-            choices={EditorComponentEvent.audioChoices().filter((c) => c.value !== '')}
-            onReplace={(i, v) =>
-              edit(name, () => {
-                EditorComponentEvent.removeMusic(event, i);
-                EditorComponentEvent.selectMusic(event, i, v);
-              })
-            }
-            onRemove={(i) => edit(name, () => EditorComponentEvent.removeMusic(event, i))}
-            onAdd={(v) => edit(name, () => EditorComponentEvent.selectMusic(event, event.music.length, v))}
-          />
-        </div>
+        <Sounds event={event} />
       </Section>
       <Section id="when" title={edi('EDITOR_WHEN')}>
         {show.trigger && (

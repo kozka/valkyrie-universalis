@@ -110,7 +110,8 @@ export const ToolsButton = {
     // Draw morale if required
     // Valkyrie: game.gameType is D2EGameType
     if (game.gameType.typeName() === ValkyrieConstants.typeDescent) {
-      new ClassSelectionScreen();
+      // Not in Valkyrie: with their classes chosen at random, as the heroes are, to change or go on
+      new ClassSelectionScreen().chooseAtRandom();
     } else {
       new InvestigatorItems();
     }

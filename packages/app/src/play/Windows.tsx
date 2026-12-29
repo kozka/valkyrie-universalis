@@ -1,7 +1,7 @@
 // The windows over the board while a quest is played, drawn from the engine's window objects (store.ts holds them in
 // the order they opened). Rewritten from Valkyrie's Unity drawing; each window names the code it draws, and its
 // buttons call the engine's rules.
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import {
   CameraController,
   ChangePhaseWindow,
@@ -771,23 +771,34 @@ function TextWindow({ label, text, greyed }: { label: string; text: string; grey
   );
 }
 
+/** How long a new activation window ignores presses, in milliseconds: Windows' own time for a double click. */
+const DOUBLE_PRESS_MS = 500;
+
 // Valkyrie: ActivateDialogMoM.cs ActivateDialogMoM.CreateWindow, CreateAttackWindow and CreateMoveWindow
 function ActivationWindow({ window }: { window: ActivateDialogMoM }) {
   const activation = window.monster.currentActivation!;
+  // Not in Valkyrie (28 December 2026): each step opens where the last one was, and a double click closed it, or the next monster's, unread
+  const shown = useRef(0);
+  useLayoutEffect(() => {
+    shown.current = performance.now();
+  }, [window, window.step]);
+  const press = (action: () => void) => () => {
+    if (performance.now() - shown.current >= DOUBLE_PRESS_MS) action();
+  };
   const name = nameOf(window.monster.monsterData.name);
   if (window.step === 'attack' || window.step === 'move') {
     const text = window.step === 'attack' ? activation.masterActions : activation.move!;
     return (
       <Card label={name} text={<RichText text={text.split('\\n').join('\n')} />} speech={text.split('\\n').join('\n')}>
-        <Button onClick={() => window.activated()}>{CommonStringKeys.FINISHED.translate()}</Button>
+        <Button onClick={press(() => window.activated())}>{CommonStringKeys.FINISHED.translate()}</Button>
       </Card>
     );
   }
   const effect = activation.effect.split('\\n').join('\n');
   return (
     <Card label={name} text={effect.length > 0 ? <RichText text={effect} /> : undefined} speech={effect.length > 0 ? effect : undefined}>
-      <Button onClick={() => window.createAttackWindow()}>{val('MONSTER_ATTACKS')}</Button>
-      <Button onClick={() => window.createMoveWindow()}>
+      <Button onClick={press(() => window.createAttackWindow())}>{val('MONSTER_ATTACKS')}</Button>
+      <Button onClick={press(() => window.createMoveWindow())}>
         <RichText text={activation.ad.moveButton.translate()} />
       </Button>
     </Card>

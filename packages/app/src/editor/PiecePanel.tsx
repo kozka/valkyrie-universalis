@@ -43,7 +43,7 @@ export function edit(component: QuestData.QuestComponent, action: () => void): v
 }
 
 /** A window that is open: what it lists is taken when it opens, as Valkyrie's windows take it. */
-interface Open {
+export interface Open {
   title: string;
   items: SelectionItem[];
   current: string;
@@ -130,23 +130,57 @@ function CustomImage({ component, onOpen, onReset }: { component: QuestData.Tile
   );
 }
 
+/** The window to choose a tile's side. */
+export function tileWindow(tile: QuestData.Tile): Open {
+  const side = contentOf(tile.tileSideName);
+  return {
+    title: val('SELECT', CommonStringKeys.TILE),
+    items: EditorComponentTile.tileSideChoices(),
+    current: tile.tileSideName,
+    openOn: side === null ? null : SelectionTraits.sourceOf(side),
+    onPick: (key) => edit(tile, () => EditorComponentTile.selectTileSide(tile, key)),
+  };
+}
+
+/** The window to choose a token's type. */
+export function tokenWindow(token: QuestData.Token): Open {
+  const type = contentOf(token.tokenName);
+  return {
+    title: val('SELECT', CommonStringKeys.TOKEN),
+    items: EditorComponentToken.typeChoices(),
+    current: token.tokenName,
+    openOn: type === null ? null : SelectionTraits.sourceOf(type),
+    onPick: (key) => edit(token, () => EditorComponentToken.selectType(token, key)),
+  };
+}
+
+/** The window open, with the pictures of what it lists. */
+export function PieceChooser({ opened, onClose }: { opened: Open; onClose: () => void }) {
+  return (
+    <Chooser
+      title={opened.title}
+      items={opened.items}
+      current={opened.current}
+      openOn={opened.openOn}
+      excludeExpansions
+      pictures
+      onPick={(key) => {
+        onClose();
+        opened.onPick(key);
+      }}
+      onClose={onClose}
+    />
+  );
+}
+
 function TileFields({ tile, open }: { tile: QuestData.Tile; open: (o: Open) => void }) {
-  const side = Game.get().cd.containsKey(TileSideData, tile.tileSideName) ? Game.get().cd.get(TileSideData, tile.tileSideName) : null;
   return (
     <>
       <Head picture={tile.customImage.length > 0 ? tile.customImage : tile.tileSideName} name={tile.tileSideName}>
         <Picked
           label={val('IMAGE')}
           value={tile.tileSideName}
-          onOpen={() =>
-            open({
-              title: val('SELECT', CommonStringKeys.TILE),
-              items: EditorComponentTile.tileSideChoices(),
-              current: tile.tileSideName,
-              openOn: side === null ? null : SelectionTraits.sourceOf(side),
-              onPick: (key) => edit(tile, () => EditorComponentTile.selectTileSide(tile, key)),
-            })
-          }
+          onOpen={() => open(tileWindow(tile))}
         />
         <Turn component={tile} />
       </Head>
@@ -179,15 +213,13 @@ function TileFields({ tile, open }: { tile: QuestData.Tile; open: (o: Open) => v
 
 /** How Valkyrie's token panel names a size: Original when it has none, a number as it is, the rest by its key. */
 // Valkyrie: EditorComponentToken.cs EditorComponentToken.AddSubEventComponents (sizeKey)
-function sizeLabel(size: string): string {
+export function sizeLabel(size: string): string {
   if (size === '') return val('ORIGINAL');
   if (size.trim() !== '' && Number.isFinite(Number(size))) return size;
   return val(size.toUpperCase());
 }
 
 function TokenFields({ token, open }: { token: QuestData.Token; open: (o: Open) => void }) {
-  const cd = Game.get().cd;
-  const type = cd.containsKey(TokenData, token.tokenName) ? cd.get(TokenData, token.tokenName) : cd.containsKey(MonsterData, token.tokenName) ? cd.get(MonsterData, token.tokenName) : null;
   const sizes = EditorComponentToken.sizeChoices();
   return (
     <>
@@ -196,15 +228,7 @@ function TokenFields({ token, open }: { token: QuestData.Token; open: (o: Open) 
           label={CommonStringKeys.TYPE.translate()}
           value={token.customImage.length > 0 ? '' : token.tokenName}
           disabled={token.customImage.length > 0}
-          onOpen={() =>
-            open({
-              title: val('SELECT', CommonStringKeys.TOKEN),
-              items: EditorComponentToken.typeChoices(),
-              current: token.tokenName,
-              openOn: type === null ? null : SelectionTraits.sourceOf(type),
-              onPick: (key) => edit(token, () => EditorComponentToken.selectType(token, key)),
-            })
-          }
+          onOpen={() => open(tokenWindow(token))}
         />
         <div className="editor-pair">
           <Turn component={token} />
@@ -295,21 +319,7 @@ export function PiecePanel({ component }: { component: QuestData.QuestComponent 
     // Its place, which the map sets, for the tests (the panel shows no numbers for it)
     <div className="editor-piece" data-x={floatToString(component.location.x)} data-y={floatToString(component.location.y)}>
       {fields}
-      {opened !== null && (
-        <Chooser
-          title={opened.title}
-          items={opened.items}
-          current={opened.current}
-          openOn={opened.openOn}
-          excludeExpansions
-          pictures
-          onPick={(key) => {
-            setOpened(null);
-            opened.onPick(key);
-          }}
-          onClose={() => setOpened(null)}
-        />
-      )}
+      {opened !== null && <PieceChooser opened={opened} onClose={() => setOpened(null)} />}
     </div>
   );
 }

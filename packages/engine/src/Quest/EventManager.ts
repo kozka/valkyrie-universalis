@@ -456,12 +456,38 @@ export class EventManager {
         if (this.game.currentQuest!.eManager !== this) break;
         if (this.events.get(key) !== value) continue;
         if (value.qEvent !== null && value.qEvent.trigger === type) {
+          if (type === 'NoMorale' && this.moraleAnswered.has(value) && this.moraleLeft() >= this.moraleAnswered.get(value)!) continue;
           queued = this.queueEvent(key, trigger) || queued;
         }
       }
 
       return queued;
     });
+  }
+
+  /** Not in Valkyrie: the NoMorale events that started since the morale fell below 0, and how low it was then. */
+  private readonly moraleAnswered = new Map<Event, number>();
+
+  private moraleLeft(): number {
+    return this.game.currentQuest!.vars.getValue('$%morale');
+  }
+
+  /**
+   * Not in Valkyrie (29 December 2026), where a NoMorale event queues itself again as it starts, and every event after
+   * it does too: one that neither ended the game nor gave morale back came back for ever, under a dialog that keeps
+   * the menu out of reach. It starts once for each loss: again when the morale falls further, or below 0 anew.
+   */
+  private answersMorale(e: Event): void {
+    if (e.qEvent.trigger !== 'NoMorale' || this.moraleLeft() >= 0) return;
+    this.moraleAnswered.set(e, this.moraleLeft());
+    const waiting = this.eventStack.toArray().reverse().filter((other) => other !== e);
+    this.eventStack.clear();
+    for (const other of waiting) this.eventStack.push(other);
+  }
+
+  /** The morale is 0 or more again. */
+  moraleBack(): void {
+    this.moraleAnswered.clear();
   }
 
   /** Not in Valkyrie: queues events for this cause, which the editor's test panel shows. */
@@ -579,6 +605,7 @@ export class EventManager {
     quest.vars.perform(e.qEvent.operations);
     // Update morale change
     if (game.gameType.typeName() === ValkyrieConstants.typeDescent) {
+      this.answersMorale(e);
       quest.adjustMorale(0);
     }
     if (quest.vars.getValue('$restock') === 1) {

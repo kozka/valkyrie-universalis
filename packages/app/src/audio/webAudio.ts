@@ -85,6 +85,8 @@ async function webClip(file: string, bytes: Uint8Array, type: string, imported =
 // Valkyrie: Audio.cs audioSource
 class WebMusic implements MusicSource<WebClip> {
   isPlaying = false;
+  /** Told once when it stops, at its end or before; for the editor's previews. */
+  onStop: (() => void) | null = null;
   private level = 1;
   private gain: GainNode | null = null;
   private element: HTMLAudioElement | null = null;
@@ -158,6 +160,9 @@ class WebMusic implements MusicSource<WebClip> {
     this.source = null;
     this.url = null;
     this.isPlaying = false;
+    const stopped = this.onStop;
+    this.onStop = null;
+    stopped?.();
   }
 }
 
@@ -232,6 +237,32 @@ export function audioPlayer(): AudioPlayer<WebClip> {
     setInterval(() => created.fixedUpdate(), 20);
   }
   return player;
+}
+
+const preview = new WebMusic();
+/** The preview asked for last: one that loads after another was asked for does not play. */
+let previewTurn = 0;
+
+/**
+ * Not in Valkyrie: plays one of the scenario editor's sounds by itself, at the volume of its kind, and says when it
+ * stops. Returns why it could not be played, or null.
+ */
+export async function previewSound(file: string, music: boolean, onStop: () => void): Promise<string | null> {
+  stopPreview();
+  const turn = previewTurn;
+  const clip = await output.getAudioClip(file);
+  if (turn !== previewTurn) return null;
+  if (typeof clip === 'string') return clip;
+  const { effectVolume, musicVolume, customMusicVolume } = audioPlayer();
+  preview.volume = !music ? effectVolume : clip.imported === true ? musicVolume : customMusicVolume;
+  preview.play(clip);
+  preview.onStop = onStop;
+  return null;
+}
+
+export function stopPreview(): void {
+  previewTurn++;
+  preview.stop();
 }
 
 /** StopAudioEffect, which needs no player when nothing has played yet. */

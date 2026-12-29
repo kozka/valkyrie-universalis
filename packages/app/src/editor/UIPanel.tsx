@@ -12,6 +12,7 @@ import { useEditor } from './editorState.ts';
 import { Icon } from './Icon.tsx';
 import { edit } from './PiecePanel.tsx';
 import { edi } from './text.ts';
+import { Pick } from './Pick.tsx';
 
 /** Where an alignment puts the element: each way -1, 0 or 1, drawn as Valkyrie's buttons are. */
 const ALIGNS: [number, number, string][] = [
@@ -35,17 +36,9 @@ function alignLabel(x: number, y: number): string {
 
 /** A colour by its name in the window, or as it is when it is not one of them. */
 function ColourField({ label, value, onPick }: { label: string; value: string; onPick: (colour: string) => void }) {
-  const colours = EditorComponentUI.colourChoices();
   return (
     <Field label={label}>
-      <select aria-label={label} value={value} onChange={(e) => onPick(e.target.value)}>
-        {!colours.includes(value) && <option value={value}>{new StringKey('val', value).translate()}</option>}
-        {colours.map((colour) => (
-          <option key={colour} value={colour}>
-            {new StringKey('val', colour).translate()}
-          </option>
-        ))}
-      </select>
+      <Pick label={label} value={value} choices={EditorComponentUI.colourChoices().map((colour) => ({ value: colour, group: '' }))} labelOf={(colour) => new StringKey('val', colour).translate()} onPick={onPick} />
     </Field>
   );
 }

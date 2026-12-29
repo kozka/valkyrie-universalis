@@ -1842,6 +1842,8 @@ export class Quest {
       }
 
       this.eManager.eventTriggerType('NoMorale');
+    } else {
+      this.eManager.moraleBack();
     }
 
     game.moraleDisplay!.update();

@@ -117,4 +117,14 @@ describe('IniReadTests', () => {
     // Second section is ignored, so key2 should not exist
     expect(result.get('Section1', 'key2')).toBe('');
   });
+
+  // Valkyrie 3.29 (pull request 1910)
+  it('skips the lines of only spaces or tabs', () => {
+    const lines = ['   ', '[Section1]', 'key1=value1', ' \t ', 'key2=value2', '\t'];
+    const result = IniRead.readFromString(lines.join('\n'));
+    expect(result.get('Section1', 'key1')).toBe('value1');
+    expect(result.get('Section1', 'key2')).toBe('value2');
+    expect(result.get('Section1')!.size).toBe(2);
+    expect([...IniRead.readFromStringArraySection(lines, '', 'Section1')]).toEqual([['key1', 'value1'], ['key2', 'value2']]);
+  });
 });

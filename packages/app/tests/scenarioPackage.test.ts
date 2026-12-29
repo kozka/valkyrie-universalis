@@ -47,7 +47,9 @@ describe('a scenario the player adds', () => {
 
   it('tells what stops Valkyrie from opening it', () => {
     const blank = scenario(checkScenarioPackage(zip({ 'quest.ini': QUEST, 'Localization.English.txt': TEXT, 'events.ini': '[EventStart]\n  \nbuttons=1\n' })));
-    expect(blank.errors).toEqual([{ key: 'CHECK_BLANK_LINE', params: ['events.ini', '2'] }]);
+    // Up to 3.28; it opens here, as in 3.29
+    expect(blank.errors).toEqual([]);
+    expect(blank.warnings).toContainEqual({ key: 'CHECK_BLANK_LINE', params: ['events.ini', '2'] });
     const header = scenario(checkScenarioPackage(zip({ 'quest.ini': QUEST, 'Localization.English.txt': '\nquest.name,x\n', 'events.ini': EVENTS })));
     expect(header.errors).toEqual([{ key: 'CHECK_LOCALIZATION_HEADER', params: ['Localization.English.txt'] }]);
     const format = scenario(checkScenarioPackage(zip({ 'quest.ini': QUEST.replace('format=21', 'format=99'), 'Localization.English.txt': TEXT, 'events.ini': EVENTS })));

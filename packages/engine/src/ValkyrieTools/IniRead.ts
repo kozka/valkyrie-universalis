@@ -3,11 +3,12 @@ import { File } from '../platform/SystemIO.ts';
 import { dictAdd, split, trim } from '../platform/CSharp.ts';
 import { ValkyrieDebug } from './ValkyrieDebug.ts';
 
-/** `s.Trim()[0]`, which throws in C# when the line holds only white space. */
+/**
+ * The first character of `s.Trim()`, or '' for a line with nothing but white space, which is skipped like an empty one.
+ * As in Valkyrie 3.29 (its pull request 1910): up to 3.28, `s.Trim()[0]` threw and the whole file was lost.
+ */
 function firstTrimmedChar(line: string): string {
-  const trimmed = trim(line);
-  if (trimmed.length === 0) throw new RangeError('IndexOutOfRangeException: Index was outside the bounds of the array.');
-  return trimmed[0]!;
+  return trim(line).charAt(0);
 }
 
 // Helper class to read an ini file into a nested dictionary
@@ -60,11 +61,12 @@ export class IniRead {
 
     // Parse all lines
     for (const l of lines) {
-      // ignore comments
-      if (l.length > 0 && firstTrimmedChar(l) === '#') continue;
+      const first = firstTrimmedChar(l);
+      // ignore blank lines and comments
+      if (first === '' || first === '#') continue;
 
       // Start of new section
-      if (l.length > 0 && firstTrimmedChar(l) === '[') {
+      if (first === '[') {
         // If not first section, add the last section of data
         if (entryName !== '') {
           if (!output.add(entryName, entryData)) {
@@ -81,7 +83,7 @@ export class IniRead {
         }
       }
       // If the line is not a comment (starts with ;)
-      else if (l.length > 0 && firstTrimmedChar(l) !== ';') {
+      else if (first !== ';') {
         const equalsLocation = l.indexOf('=');
         // Add data as entry with no value
         if (equalsLocation === -1) {
@@ -134,8 +136,9 @@ export class IniRead {
         if (line.indexOf('[') === 0) {
           end = true;
         } else {
-          // If the line is not a comment (starts with ;)
-          if (line.length > 0 && firstTrimmedChar(line) !== ';') {
+          // If the line is not empty or a comment (starts with ;)
+          const first = firstTrimmedChar(line);
+          if (first !== '' && first !== ';') {
             const equalsLocation = line.indexOf('=');
             // Add data as entry with no value
             if (equalsLocation === -1) {

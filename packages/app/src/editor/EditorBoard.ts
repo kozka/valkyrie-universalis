@@ -13,6 +13,8 @@ import { TABLE_SIZE } from '../board/table.ts';
 export interface GridSteps {
   major: number;
   minor: number;
+  /** How far the lines are from 0: half a square where a piece's place is the middle of its square (Descent). */
+  offset: number;
 }
 
 /** One square of the major step, split by fainter lines into squares of the minor one; each line straddles its edge. */
@@ -87,9 +89,9 @@ export class EditorBoard extends Board {
     // Destroyed before it started: no app
     if (this.app === null) return;
     const grid = createQuad(gridTexture(this.colour, this.steps));
-    // An even number of squares, so that a line falls on 0
+    // An even number of squares, so that a line falls on the offset (0 in Mansions)
     const squares = 2 * Math.ceil(TABLE_SIZE / (2 * this.steps.major));
-    placeQuad(grid, 0, 0, 0, squares * this.steps.major, squares * this.steps.major);
+    placeQuad(grid, this.steps.offset, this.steps.offset, 0, squares * this.steps.major, squares * this.steps.major);
     grid.geometry.uvs.set([0, 0, squares, 0, squares, squares, 0, squares]);
     grid.geometry.getBuffer('aUV').update();
     this.app.stage.addChildAt(grid, this.app.stage.getChildIndex(this.tileLayer) + 1);

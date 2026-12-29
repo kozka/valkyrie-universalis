@@ -17,7 +17,8 @@ import {
 } from '@universalis/engine';
 import { val } from '../ui/text.ts';
 import { Chooser } from './Chooser.tsx';
-import { AddPick, Go, Minus, Pick } from './EventPanel.tsx';
+import { Go, Minus } from './EventPanel.tsx';
+import { AddPick, Pick } from './Pick.tsx';
 import { Field, Toggle, TypedText } from './fields.tsx';
 import { edit } from './PiecePanel.tsx';
 import { edi } from './text.ts';

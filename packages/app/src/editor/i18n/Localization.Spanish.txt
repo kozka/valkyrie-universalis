@@ -89,6 +89,17 @@ EDITOR_TEXT_MODE,Modo texto
 EDITOR_FLAT,Sin grupos: todas las partes seguidas
 EDITOR_FULLSCREEN,Pantalla completa
 EDITOR_MAP_CREATE,Crear aquí
+EDITOR_MENU_UNDER,Debajo: {0}
+EDITOR_MENU_CHANGE,Cambiar por otro…
+EDITOR_DUPLICATE,Duplicar
+EDITOR_DUPLICATE_STEP,Duplicar {0}
+EDITOR_APPEARS_WITH,Aparece con…
+EDITOR_GROUP_APPEARS,Aparece con (pulsa para quitarlo)
+EDITOR_LOCK,Bloquear en su sitio
+EDITOR_UNLOCK,Desbloquear
+EDITOR_LOCK_TILES,Bloquear todos los tableros
+EDITOR_UNLOCK_TILES,Desbloquear todos los tableros
+EDITOR_LOCKED_DELETE,{0} está bloqueado: desbloquéalo para borrarlo.
 EDITOR_TEXT_HINT,Sus líneas como las tienen los ficheros de Valkyrie. Lo que escribas aquí se lee como lee Valkyrie sus ficheros: las claves que no conoce no se guardan.
 EDITOR_TEXT_SECTION_LABEL,Su sección del .ini
 EDITOR_TEXT_TEXTS_LABEL,Sus textos en
@@ -117,6 +128,8 @@ EDITOR_REMOVE_BUTTON,Quitar el botón {0}
 EDITOR_CHOOSE,Elegir…
 EDITOR_SEARCH_CHOICES,Buscar por nombre o ID
 EDITOR_SORT_BY_NAME,Ordenar por nombre
+EDITOR_PICTURES_SMALLER,Imágenes más pequeñas
+EDITOR_PICTURES_LARGER,Imágenes más grandes
 EDITOR_LEAVE_OUT,Dejar fuera {0}
 EDITOR_NO_CHOICES,Con estos filtros no queda nada.
 EDITOR_TAKEN,ya está en el tablero
@@ -399,7 +412,7 @@ PROBLEM_MONSTER_NO_CATEGORY,No tiene base ni un tipo entre sus atributos (humano
 PROBLEM_MONSTER_NO_NAME,No tiene base ni nombre propio.
 PROBLEM_MONSTER_NO_TRAITS,No tiene base ni atributos: se coloca como una casilla y nunca sale en un sorteo por atributos.
 PROBLEM_MORALE_NO_DEFEAT,Ningún evento tiene el activador NoMorale: si se acaba la moral, no pasa nada.
-PROBLEM_MORALE_REPEATS,No termina la partida ni devuelve moral: mientras la moral siga por debajo de 0, vuelve a saltar tras cada evento.
+PROBLEM_MORALE_REPEATS,No termina la partida ni devuelve moral: en Valkyrie, mientras la moral siga por debajo de 0, vuelve a saltar tras cada evento, sin fin.
 PROBLEM_MPLACE_BOOL,{key}={value} no es ni true ni false.
 PROBLEM_MPLACE_UNUSED,Ningún generador coloca aquí sus monstruos.
 PROBLEM_MUSIC_SPACES,Su música tiene un nombre de fichero con espacios: la lista lo parte, y la música no suena.
@@ -592,6 +605,11 @@ EDITOR_WHEN,Cuándo y dónde
 EDITOR_NO_BUTTONS,Sin botones: el diálogo se cierra solo. Añade uno con +.
 EDITOR_SHOWS_HIDES,Qué muestra y qué quita
 EDITOR_SOUND,Sonido
+EDITOR_LISTEN,Escuchar {0}
+EDITOR_STOP_SOUND,Parar {0}
+EDITOR_SOUND_FAILED,{0} no se puede oír: no está en lo que has importado o no se puede leer
+EDITOR_PICK_SEARCH,Buscar en {0}
+EDITOR_PICK_TYPE,Escribe para buscar
 EDITOR_ALL_CLEAR,Sin problemas
 EDITOR_QUEST_COVER,Nombre y portada
 EDITOR_QUEST_TEXTS,Descripción y autores

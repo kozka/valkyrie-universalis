@@ -78,7 +78,7 @@ Esa búsqueda no encuentra otra veintena de sitios que usan el nombre del juego 
   - Las líneas que empiezan por `#` o `;` son comentarios; una sección es una línea que empieza por `[`.
   - Si una sección se repite dentro de un fichero, gana la primera; si una clave se repite dentro de una sección, también.
   - Clave y valor se separan en el primer `=`. Al valor se le quitan los espacios y las comillas de los extremos. Una línea sin `=` es una clave con valor vacío.
-  - Una línea solo de espacios lanzaría una excepción (`l.Trim()[0]`). No aparece ninguna en el corpus.
+  - Una línea solo de espacios lanzaba una excepción hasta la 3.28 (`l.Trim()[0]`); desde la 3.29 (#1910) se salta, y Universalis también. Al añadir un escenario o un pack, y en el editor, se avisa al autor. No aparece ninguna en el corpus.
 - **Lector de textos** (`Content/DictionaryI18n.cs`):
   - Si el fichero contiene algún `\r`, parte solo por `\r`; si no, por `\n`. Un fichero con finales mezclados junta las líneas que solo tienen LF con la clave anterior.
   - La primera línea da el idioma (segundo campo tras la coma). Las líneas que empiezan por `//` son comentarios, y gana la primera aparición de cada clave.

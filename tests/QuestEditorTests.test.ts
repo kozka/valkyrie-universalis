@@ -1332,6 +1332,52 @@ describe('QuestEditorTests', () => {
     expect(Game.get().qed!.selection).toBe(QUEST_SELECTION);
   });
 
+  it('Duplicate_CopiesThePieceItsTextsAndWhatNamesItself', () => {
+    const qd = edit();
+    const token = qd.components.get('TokenLook') as QuestData.Token;
+    token.rotation = 90;
+    token.tokenSize = 'huge';
+    token.audio = 'AudioButton1';
+    token.comment = 'by the door';
+    token.removeComponents = ['TokenLook', 'TileHall'];
+    LocalizationRead.dicts.get('qst')!.addEntry('TokenLook.text', 'Look, {c:TokenLook}', 'English');
+    LocalizationRead.dicts.get('qst')!.addEntry('TokenLook.text', 'Mira', 'Spanish');
+    const before = token.toString();
+    expect(Game.get().qed!.duplicate('TokenLook', 1.75)).toBe('Token0');
+    const copy = qd.components.get('Token0') as QuestData.Token;
+    expect(Game.get().qed!.selection).toBe('Token0');
+    expect([copy.location.x, copy.location.y]).toEqual([3.75, 1]);
+    // The same section, but for its name, its place and what named itself
+    const expected = before.replace('[TokenLook]', '[Token0]').replace('xposition=2', 'xposition=3.75').replace('remove=TokenLook', 'remove=Token0');
+    expect(copy.toString()).toBe(expected);
+    expect(token.toString()).toBe(before);
+    expect(copy.source).toBe(token.source);
+    expect(texts('English').get('Token0.text')).toBe('Look, {c:Token0}');
+    expect(texts('Spanish').get('Token0.text')).toBe('Mira');
+    expect(texts('English').get('TokenLook.text')).toBe('Look, {c:TokenLook}');
+    // No event shows it yet, and it is on the map
+    expect((qd.components.get('EventStart') as QuestData.Event).addComponents).toEqual(['TileHall', 'TokenLook']);
+    expect(Game.get().currentQuest!.boardItems.has('Token0')).toBe(true);
+    expect(Game.get().qed!.duplicate('TileHall', 7)).toBe('Tile0');
+    expect((qd.components.get('Tile0') as QuestData.Tile).tileSideName).toBe('TileSideAlley1');
+    // An event is not a piece
+    expect(Game.get().qed!.duplicate('EventA', 1)).toBeNull();
+  });
+
+  it('LockedPieces_AreKeptBesideTheVersions', () => {
+    QuestEditorVersions.forget(QUEST);
+    edit();
+    QuestEditorVersions.setLocked(QUEST, ['TileHall', 'TokenLook']);
+    QuestEditorVersions.setIgnored(QUEST, ['a']);
+    expect(QuestEditorVersions.locked(QUEST)).toEqual(['TileHall', 'TokenLook']);
+    QuestEditor.save();
+    expect(File.readAllText(QUEST + '/tiles.ini')).not.toContain('lock');
+    QuestEditorVersions.setLocked(QUEST, []);
+    expect(QuestEditorVersions.locked(QUEST)).toEqual([]);
+    expect(QuestEditorVersions.ignored(QUEST)).toEqual(['a']);
+    QuestEditorVersions.forget(QUEST);
+  });
+
   it('Rename_KeepsThePlaceAndChangesEveryReferenceAndText', () => {
     const qd = edit();
     const eventA = qd.components.get('EventA')!;

@@ -17,6 +17,8 @@ export interface Layout {
   /** The map's grid, and whether a dragged piece snaps to it (Shift does the other). */
   grid: boolean;
   snap: boolean;
+  /** The size of the pictures in the selection windows, a place in PICTURE_SIZES. */
+  pictureSize: number;
   /** The panel's parts shown one after another, without their headings and never folded. */
   flat: boolean;
   /** The parts of the panels folded or unfolded by hand, by their key; the rest keep their default. */
@@ -38,6 +40,9 @@ const KEY = 'universalis.editor.layout';
 
 export const LIMITS = { leftWidth: [260, 720], rightWidth: [260, 520], bottomHeight: [96, 900] } as const;
 
+/** The heights of the pictures in the selection windows (Chooser.tsx), in rem. */
+export const PICTURE_SIZES = [4, 5.5, 8, 11, 15, 20] as const;
+
 const DEFAULTS: Layout = {
   left: true,
   right: true,
@@ -48,6 +53,7 @@ const DEFAULTS: Layout = {
   tall: false,
   grid: true,
   snap: true,
+  pictureSize: 1,
   flat: false,
   folded: {},
   groups: {},
@@ -71,6 +77,7 @@ function read(): Layout {
       tall: flag('tall'),
       grid: flag('grid'),
       snap: flag('snap'),
+      pictureSize: Math.round(clamp(kept.pictureSize, [0, PICTURE_SIZES.length - 1], DEFAULTS.pictureSize)),
       flat: flag('flat'),
       leftWidth: clamp(kept.leftWidth, LIMITS.leftWidth, DEFAULTS.leftWidth),
       rightWidth: clamp(kept.rightWidth, LIMITS.rightWidth, DEFAULTS.rightWidth),

@@ -295,7 +295,7 @@ test('chooses the classes, starts Affairs of Wizards with its morale and plays a
   await expect(ashrian).toHaveClass(/defeated/);
   await expect(page.locator('.morale')).toHaveText('1');
   await ashrian.click();
-  await page.getByRole('button', { name: 'Recupear' }).click();
+  await page.getByRole('button', { name: 'Recuperar' }).click();
   await expect(ashrian).not.toHaveClass(/defeated/);
 
   // Its turn ends, and a monster group activates (RoundController.HeroActivated)

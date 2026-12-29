@@ -289,6 +289,44 @@ describe('DescentPlayTests', () => {
     expect(dialog().eventData.qEvent.sectionName).toBe('EventNoMorale');
   });
 
+  // Not in Valkyrie, where it comes back for ever, or stops the app when it shows no dialog
+  it('NoMorale_ThatLeadsNowhereStartsOnceForEachLoss', () => {
+    const quest = startQuest();
+    const lose = (hero: number) => {
+      quest.heroes[hero]!.defeated = false;
+      new HeroDialog(quest.heroes[hero]!).defeated();
+    };
+    quest.vars.setValue('$%morale', 0);
+    lose(0);
+    expect(quest.eManager.currentEvent!.qEvent.sectionName).toBe('EventNoMorale');
+    dialog().onButton(0);
+    expect(quest.eManager.currentEvent).toBeNull();
+    expect(quest.eManager.eventStack.count).toBe(0);
+    // Another event does not bring it back
+    quest.eManager.queueEvent('SpawnGoblin');
+    dialog().onButton(0);
+    expect(quest.eManager.currentEvent).toBeNull();
+    // A new loss does, and so does falling below 0 again once there was morale
+    lose(1);
+    expect(quest.eManager.currentEvent!.qEvent.sectionName).toBe('EventNoMorale');
+    dialog().onButton(0);
+    quest.vars.setValue('$%morale', 0);
+    quest.adjustMorale(0);
+    lose(0);
+    expect(quest.eManager.currentEvent!.qEvent.sectionName).toBe('EventNoMorale');
+    dialog().onButton(0);
+    expect(quest.eManager.currentEvent).toBeNull();
+  });
+
+  it('NoMorale_WithoutADialogThatLeadsNowhereDoesNotStopTheGame', () => {
+    const quest = startQuest();
+    (quest.eManager.events.get('EventNoMorale')!.qEvent as QuestData.Event).display = false;
+    quest.vars.setValue('$%morale', 0);
+    new HeroDialog(quest.heroes[0]!).defeated();
+    expect(quest.eManager.currentEvent).toBeNull();
+    expect(quest.eManager.eventStack.count).toBe(0);
+  });
+
   it('Activated_EndsTheHerosTurnAndAMonsterGroupActivates', () => {
     const quest = startQuest();
     const hero = quest.heroes[0]!;

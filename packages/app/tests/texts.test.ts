@@ -1,6 +1,6 @@
 // The app's own texts (src/i18n), as the engine reads them (DictionaryI18n): one file for each of Valkyrie's
 // languages, each with every key of the English one and the same {0}, {1}… in it; what they fill of Valkyrie's own texts
-// (src/i18n/valkyrie), only where Valkyrie's are missing or empty; and the languages' names in the Options, in the
+// (src/i18n/valkyrie), only where Valkyrie's are missing or empty, or 3.29 corrects them; and the languages' names in the Options, in the
 // language being read. Not ported from Valkyrie.
 import { readFileSync, readdirSync } from 'node:fs';
 import path from 'node:path';
@@ -12,6 +12,11 @@ const folder = path.join(import.meta.dirname, '..', 'src', 'i18n');
 const gapsFolder = path.join(folder, 'valkyrie');
 const valkyrieFolder = path.join(import.meta.dirname, '..', '..', 'engine', 'data', 'text');
 const languages = Object.keys(LANGUAGE_CODES);
+/** Valkyrie's texts that are wrong in the pinned 3.28 and that 3.29 corrects: they go when the pinned version moves on. */
+const CORRECTED: Record<string, string[]> = {
+  English: ['FILTER_SELECT_LANG', 'IMPORT_SUCCESS', 'NUMBER_HEROS', 'OK', 'SYNOPSYS', 'UPDATE_OLDER_THAN_TWO_YEAR'],
+  Spanish: ['D2E_NAME', 'RECOVER'],
+};
 
 function lines(language: string, from = folder): string[] {
   return readFileSync(path.join(from, `Localization.${language}.txt`), 'utf8').split('\n');
@@ -76,19 +81,21 @@ describe("what the app fills of Valkyrie's texts", () => {
       const own = texts(path.join(valkyrieFolder, file));
       for (const [key, value] of texts(path.join(gapsFolder, file))) {
         expect(english.has(key), `${language} ${key} is one of Valkyrie's keys`).toBe(true);
-        expect(own.get(key)?.trim() ?? '', `${language} ${key} is not translated in Valkyrie`).toBe('');
+        if (CORRECTED[language]?.includes(key)) expect(own.get(key), `${language} ${key} is still wrong in Valkyrie`).not.toBe(value);
+        else expect(own.get(key)?.trim() ?? '', `${language} ${key} is not translated in Valkyrie`).toBe('');
         expect(parameters(value), `${language} ${key}`).toEqual(parameters(english.get(key)!));
       }
     }
   });
 
-  it('comes before what Valkyrie leaves empty', () => {
+  it('comes before what Valkyrie leaves empty or wrong', () => {
     const dictionary = new DictionaryI18n();
     dictionary.addData(lines('Spanish', gapsFolder));
     dictionary.addData(readFileSync(path.join(valkyrieFolder, 'Localization.Spanish.txt'), 'utf8').split('\n'));
     dictionary.addData(readFileSync(path.join(valkyrieFolder, 'Localization.English.txt'), 'utf8').split('\n'));
     dictionary.currentLanguage = 'Spanish';
     expect(dictionary.getValue('DOWNLOAD_PACKAGE')).toBe('Descargando el paquete');
+    expect(dictionary.getValue('RECOVER')).toBe('Recuperar');
     expect(dictionary.getValue('MENU')).toBe(texts(path.join(valkyrieFolder, 'Localization.Spanish.txt')).get('MENU'));
   });
 });

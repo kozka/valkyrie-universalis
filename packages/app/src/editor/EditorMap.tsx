@@ -13,14 +13,13 @@ import '../board/board.css';
 import { probe } from '../board/BoardView.tsx';
 import { run } from '../ui/run.ts';
 import { Tool } from './chrome.tsx';
-import { Icon, typeIcon } from './Icon.tsx';
-import { typeName } from './ComponentList.tsx';
+import { MapMenu, type MapPress } from './MapMenu.tsx';
 import { EditorBoard } from './EditorBoard.ts';
-import { useEditor } from './editorState.ts';
+import { leaveField, useEditor } from './editorState.ts';
 import { toggle, useLayout } from './layout.ts';
 import { UIStage } from './UIStage.tsx';
 import { DialogShow } from './DialogShow.tsx';
-import { change, select } from './session.ts';
+import { change, isLocked, select } from './session.ts';
 import { edi } from './text.ts';
 
 /** A press that moves further than this, in CSS pixels, is a drag (Board's CLICK_DISTANCE). */
@@ -67,6 +66,33 @@ function componentClicked(board: EditorBoard, point: { x: number; y: number }): 
   return at < 0 ? (names[0] ?? null) : names[(at + 1) % names.length]!;
 }
 
+/** What a right click there means, the first thing first: a monster place, which the map draws only when it is chosen, counts too. */
+function pressedAt(board: EditorBoard, point: { x: number; y: number }): string[] {
+  const game = Game.get();
+  const half = game.gameType.selectionRound() / 2;
+  const places = [...(game.currentQuest?.qd.components.values() ?? [])]
+    .filter((c) => c instanceof QuestData.MPlace && Math.abs(c.location.x - point.x) <= half && Math.abs(c.location.y - point.y) <= half)
+    .map((c) => c.sectionName);
+  const chosen = places.filter((name) => name === game.qed?.selection);
+  return [...chosen, ...componentsAt(board, point).filter((name) => movable(game.currentQuest?.qd.components.get(name))), ...places.filter((name) => !chosen.includes(name))];
+}
+
+/** Another piece as this one, beside it: a tile its width away, the rest a square. */
+export function duplicatePiece(name: string): void {
+  const game = Game.get();
+  const component = game.currentQuest?.qd.components.get(name);
+  if (!movable(component) && !(component instanceof QuestData.MPlace)) return;
+  let right = game.gameType.selectionRound();
+  if (component instanceof QuestData.Tile) {
+    const size = (game.currentQuest!.boardItems.get(name) as { image?: { sizeDelta: { x: number; y: number } } } | undefined)?.image?.sizeDelta;
+    const round = game.gameType.tileRound();
+    right = size === undefined ? round : Math.max(1, Math.round((component.rotation % 180 === 0 ? size.x : size.y) / round)) * round;
+  }
+  change(edi('EDITOR_DUPLICATE_STEP', name), () => {
+    game.qed!.duplicate(name, right);
+  });
+}
+
 function movable(component: QuestData.QuestComponent | undefined): component is QuestData.Tile | QuestData.Token | QuestData.Door {
   return component instanceof QuestData.Tile || component instanceof QuestData.Token || component instanceof QuestData.Door;
 }
@@ -80,11 +106,11 @@ export function redrawOnBoard(name: string): void {
   quest.changeAlpha(name, 1);
 }
 
-/** The selected component, when it is a piece the map turns. */
+/** The selected component, when it is a piece the map turns: a locked one is not. */
 function selectedPiece(): QuestData.Tile | QuestData.Token | QuestData.Door | null {
   const game = Game.get();
   const component = game.currentQuest?.qd.components.get(game.qed?.selection ?? QUEST_SELECTION);
-  return movable(component) ? component : null;
+  return movable(component) && !isLocked(component.sectionName) ? component : null;
 }
 
 /** Turns the selected tile, token or door as its panel's button does in Valkyrie (R), or back (Shift+R). */
@@ -147,14 +173,19 @@ export function EditorMap() {
   const stage = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLDivElement>(null);
   const status = useRef<HTMLParagraphElement>(null);
-  const [menu, setMenu] = useState<{ x: number; y: number; at: { x: number; y: number } } | null>(null);
+  const [menu, setMenu] = useState<MapPress | null>(null);
   useEffect(() => {
     const host = stage.current!;
     // Seen from above, the way a scenario is laid out; the player's own lean comes back afterwards
     const tilt = getBoardTilt();
     setBoardTilt(0);
     const gameType = Game.get().gameType;
-    const board = new EditorBoard(host, canvas.current!, { major: gameType.tileRound(), minor: gameType.selectionRound() });
+    const board = new EditorBoard(host, canvas.current!, {
+      major: gameType.tileRound(),
+      minor: gameType.selectionRound(),
+      // Quest.Tile puts the middle of a Descent tile's square at its place, and the corner of a Mansions one
+      offset: gameType.tileOnGrid() ? gameType.tileRound() / 2 : 0,
+    });
     board.showGrid(useLayout.getState().grid);
     shownBoard = board;
     // Not in Valkyrie: the scenario opens with all its pieces in view
@@ -181,10 +212,15 @@ export function EditorMap() {
       if (e.pointerType === 'mouse' && e.button !== 0) return;
       const point = board.pointAt(e.clientX, e.clientY);
       press = { x: e.clientX, y: e.clientY, pointer: e.pointerId };
-      const name = componentAt(board, point);
       const game = Game.get();
+      const pressed = componentAt(board, point);
+      const selection = game.qed?.selection;
+      // The field being typed in keeps its value first; it may be the selected piece's name
+      leaveField();
+      const name = pressed !== null && pressed === selection ? (game.qed?.selection ?? null) : pressed;
       const component = name === null ? undefined : game.currentQuest?.qd.components.get(name);
-      if (name === null || name !== game.qed?.selection || !movable(component)) return;
+      // A drag on a locked piece moves the map
+      if (name === null || name !== game.qed?.selection || !movable(component) || isLocked(name)) return;
       e.stopPropagation();
       host.setPointerCapture(e.pointerId);
       const object = game.currentQuest!.boardItems.get(name)?.unityObject ?? null;
@@ -212,7 +248,7 @@ export function EditorMap() {
       if (drag !== null) return;
       const point = board.pointAt(e.clientX, e.clientY);
       const names = componentsAt(board, point);
-      show(e, point, names.length === 0 ? null : names.join(' / '));
+      show(e, point, names.length === 0 ? null : names.map((name) => name + (isLocked(name) ? ' 🔒' : '')).join(' / '));
     };
     const leave = () => {
       if (drag === null && status.current !== null) status.current.textContent = '';
@@ -284,11 +320,15 @@ export function EditorMap() {
       turning = 0;
       run(() => turnSelected(back));
     };
-    // Not in Valkyrie: a right click offers to make a piece there, as the graph's does
+    // Not in Valkyrie: a right click offers what can be done with the piece there, which it selects, or to make one
     const context = (e: MouseEvent) => {
       e.preventDefault();
+      leaveField();
       const rect = host.getBoundingClientRect();
-      setMenu({ x: e.clientX - rect.left, y: e.clientY - rect.top, at: board.pointAt(e.clientX, e.clientY) });
+      const at = board.pointAt(e.clientX, e.clientY);
+      const names = pressedAt(board, at);
+      if (names.length > 0) run(() => select(names[0]!, true));
+      setMenu({ x: e.clientX - rect.left, y: e.clientY - rect.top, at, names });
     };
     host.addEventListener('contextmenu', context);
     host.addEventListener('wheel', wheel, { capture: true, passive: false });
@@ -319,59 +359,10 @@ export function EditorMap() {
         <div className="board-canvas" ref={canvas} />
         <p className="editor-map-status" ref={status} aria-hidden="true" />
       </div>
-      {menu !== null && <MapMenu menu={menu} onClose={() => setMenu(null)} />}
+      {menu !== null && <MapMenu key={`${menu.x},${menu.y}`} press={menu} onClose={() => setMenu(null)} />}
       <MapTools />
       {staged && <UIStage />}
       {showing && <DialogShow />}
-    </div>
-  );
-}
-
-/** What a right click on the map makes: a piece there, or a component the map does not place. */
-function MapMenu({ menu, onClose }: { menu: { x: number; y: number; at: { x: number; y: number } }; onClose: () => void }) {
-  const box = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    const away = (e: PointerEvent) => {
-      if (!box.current?.contains(e.target as Node)) onClose();
-    };
-    const key = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
-    };
-    window.addEventListener('pointerdown', away, true);
-    window.addEventListener('keydown', key);
-    box.current?.querySelector<HTMLElement>('[role="menuitem"]')?.focus();
-    return () => {
-      window.removeEventListener('pointerdown', away, true);
-      window.removeEventListener('keydown', key);
-    };
-  }, [onClose]);
-  const game = Game.get();
-  const d2e = game.gameType.typeName() === 'D2E';
-  const placed = ['Tile', 'Token', ...(d2e ? ['Door', 'MPlace'] : [])];
-  const types = [...placed, 'Event', 'Spawn', 'UI', 'QItem', ...(d2e ? [] : ['Puzzle'])];
-  const make = (type: string) => {
-    onClose();
-    run(() =>
-      change(edi('EDITOR_NEW_COMPONENT', typeName(type)), () => {
-        game.qed!.newComponent(type);
-        const name = game.qed!.selection;
-        const component = name === null ? undefined : game.currentQuest!.qd.components.get(name);
-        if (component === undefined || !placed.includes(type)) return;
-        const round = type === 'Tile' ? game.gameType.tileRound() : game.gameType.selectionRound();
-        component.location.x = Math.fround(round * Mathf.round(menu.at.x / round));
-        component.location.y = Math.fround(round * Mathf.round(menu.at.y / round));
-        redrawOnBoard(name!);
-      }),
-    );
-  };
-  return (
-    <div className="editor-menu-list editor-map-menu" role="menu" aria-label={edi('EDITOR_MAP_CREATE')} ref={box} style={{ left: menu.x, top: menu.y }}>
-      {types.map((type) => (
-        <button key={type} type="button" role="menuitem" onClick={() => make(type)}>
-          <Icon name={typeIcon(type)} />
-          <span>{typeName(type)}</span>
-        </button>
-      ))}
     </div>
   );
 }

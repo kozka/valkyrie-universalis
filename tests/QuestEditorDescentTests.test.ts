@@ -91,6 +91,31 @@ describe.skipIf(!existsSync(DOOM))('QuestEditorDescentTests', () => {
     expect(game.currentQuest!.originalPath).toBe(CAMPAIGN);
   });
 
+  it('StartTest_EachHeroComesWithAFreeClass', () => {
+    // Not in Valkyrie, whose test asks for every class
+    QuestEditor.begin(CAMPAIGN);
+    ToolsButton.startTest(4);
+    const heroes = Game.get().currentQuest!.heroes;
+    const chosen = heroes.map((h) => h.className);
+    expect(chosen.every((name) => name.length > 0)).toBe(true);
+    expect(new Set(chosen).size).toBe(4);
+    const screen = ui.lastClassSelection!;
+    chosen.forEach((name, i) => expect(screen.classOptions(i).options.find((o) => o.picked)?.className).toBe(name));
+    screen.finished();
+    expect(ui.lastDialog).not.toBeNull();
+  });
+
+  it('StartTest_TheClassAtRandomIsChangedAsAnyOther', () => {
+    QuestEditor.begin(CAMPAIGN);
+    ToolsButton.startTest(1);
+    const hero = Game.get().currentQuest!.heroes[0]!;
+    const screen = ui.lastClassSelection!;
+    const other = screen.classOptions(0).options.find((o) => o.available)!.className;
+    expect(other).not.toBe(hero.className);
+    screen.select(0, other);
+    expect(hero.className).toBe(other);
+  });
+
   /** The test's one hero takes its first class, and the classes are done: the quest starts. */
   function chooseClass(): void {
     const screen = ui.lastClassSelection!;

@@ -14,7 +14,7 @@ import { fileURLToPath } from 'node:url';
 import { expect, test, type Page } from '@playwright/test';
 import { zipSync } from 'fflate';
 import { EDITOR_PREVIEW } from '../editorPreview.ts';
-import { pressEditor } from './fixtures/editor.ts';
+import { leaveWorkbench, pressEditor } from './fixtures/editor.ts';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
 const valkyrie = join(root, 'referencias/valkyrie');
@@ -127,12 +127,14 @@ test("edits a campaign's adventures under it, checks them with the whole campaig
   await expect(workbench.getByRole('heading', { name: 'La campana de Vadoscuro', level: 1 })).toBeVisible();
   await page.locator('.editor-components').getByRole('button', { name: /^EventNormal/ }).click();
   const next = page.locator('.editor-props').getByRole('combobox', { name: 'Evento del botón 1' }).first();
-  await expect(next).toHaveValue('Aventura1/quest.ini');
-  await expect(next.locator('optgroup[label="Pasar a otra aventura de la campaña"] option')).toHaveText(['Aventura1/quest.ini', 'Aventura2/quest.ini', 'Interludio/quest.ini']);
+  await expect(next).toHaveAttribute('data-value', 'Aventura1/quest.ini');
+  await next.click();
+  await expect(page.getByRole('group', { name: 'Pasar a otra aventura de la campaña' }).getByRole('option')).toHaveText(['Aventura1/quest.ini', 'Aventura2/quest.ini', 'Interludio/quest.ini']);
+  await page.keyboard.press('Escape');
 
   // Tested from the campaign's quest: through its introduction to its first adventure, which the panel says
   await startTest(page, 2);
-  for (let i = 0; i < 2; i++) await classes.locator('.class-hero').nth(i).locator('.class-choice:enabled').first().click();
+  // Each with a class already
   await page.getByRole('button', { name: 'Terminado' }).click();
   const dialog = page.locator('.dialog-layer');
   await dialog.getByRole('button', { name: 'Continuar' }).click();
@@ -164,7 +166,7 @@ test("marks the shop in a campaign's tree of events, and makes a new adventure o
   await tree.getByRole('radio', { name: 'Adónde lleva EventMercado' }).click();
   await expect(tree.locator('.editor-tree-roots > li > .editor-tree-node')).toContainText('Abre la tienda (5 objetos)');
   await expect(tree.locator('.editor-tree-list .editor-tree-list .editor-tree-node').first()).toContainText('Cierra la tienda');
-  await page.getByRole('button', { name: 'Volver', exact: true }).click();
+  await leaveWorkbench(page);
 
   // A new adventure, in the campaign's folder
   await row.getByRole('button', { name: 'Nueva aventura' }).click();
@@ -210,7 +212,7 @@ test("edits DooM's missions under DooM's button: a new one asks for its pack, an
   await page.getByRole('button', { name: 'Modo texto' }).click();
   await expect(page.locator('.editor-text-mode textarea').first()).toHaveValue(/\npacks=DooM(\n|$)/);
   await page.getByRole('button', { name: 'Modo texto' }).click();
-  await page.getByRole('button', { name: 'Volver', exact: true }).click();
+  await leaveWorkbench(page);
 
   // A mission for one marine: its spawns' places for one, which Valkyrie's panel leaves out
   await page.locator('.editor-row', { hasText: 'Fuga en Hesperia' }).locator('.editor-open').click();

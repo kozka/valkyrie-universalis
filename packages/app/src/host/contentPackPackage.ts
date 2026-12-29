@@ -159,13 +159,10 @@ export function checkContentPack(given: Uint8Array, context: ContentPackContext)
     }
   };
   const parse = (file: string, text: string): IniData | null => {
-    // IniRead reads l.Trim()[0]: a line of only spaces or tabs stops the whole file
+    // Read here as in Valkyrie 3.29; up to 3.28 a line of only spaces or tabs stops the whole file, so its author is told
     const lines = text.split(/\r\n|\r|\n/);
     const blank = lines.findIndex((line) => line.length > 0 && line.trim().length === 0);
-    if (blank >= 0) {
-      errors.add('CHECK_BLANK_LINE', file, String(blank + 1));
-      return null;
-    }
+    if (blank >= 0) warnings.add('CHECK_BLANK_LINE', file, String(blank + 1));
     try {
       return IniRead.readFromString(text);
     } catch (e) {
