@@ -220,6 +220,14 @@ test("edits DooM's missions under DooM's button: a new one asks for its pack, an
   await spawn.click();
   await expect(page.locator('.editor-props').getByRole('button', { name: 'Añadir una casilla para 1 héroe' })).toBeVisible();
 
+  // Its analysis, played by marines
+  await page.getByRole('tab', { name: 'Análisis' }).click();
+  const analysis = page.locator('.editor-analysis');
+  await analysis.getByRole('button', { name: 'Analizar' }).click();
+  await expect(analysis.locator('.editor-analysis-table:not(.editor-analysis-pace) tbody tr')).toHaveCount(4, { timeout: 60_000 });
+  await expect(analysis).toContainText('Partidas por número de marines');
+  await expect(analysis).not.toContainText(/héroe|investigador|ANALYSIS_|%h/i);
+
   // Tested with DooM's marines, who take DooM's classes
   await startTest(page, 1);
   const classes = page.locator('.class-selection');
@@ -227,4 +235,24 @@ test("edits DooM's missions under DooM's button: a new one asks for its pack, an
   await expect(classes.locator('.class-choice')).toHaveText(['Especialista en escopeta', 'Especialista en fusil', 'Especialista en apoyo', 'Especialista en asalto pesado']);
   await classes.getByRole('button', { name: 'Volver' }).click();
   await expect(page.getByRole('heading', { name: 'Fuga en Hesperia', level: 1 })).toBeVisible();
+});
+
+test('analyses an adventure with made-up heroes', async ({ page }) => {
+  test.setTimeout(180_000);
+  await descentEditor(page);
+  await importFolder(page, CAMPAIGN);
+  await page.getByRole('list', { name: 'Las aventuras de La campana de Vadoscuro' }).getByRole('button', { name: 'Aventura2' }).click();
+  await page.getByRole('tab', { name: 'Análisis' }).click();
+  const panel = page.locator('.editor-analysis');
+  await expect(panel).toContainText('Partidas por número de héroes');
+  await panel.getByRole('button', { name: 'Analizar' }).click();
+  const table = panel.locator('.editor-analysis-table:not(.editor-analysis-pace)');
+  // Two to four heroes, their knockouts, and the pacing sheet with the perils
+  await expect(table.locator('tbody tr')).toHaveCount(3, { timeout: 60_000 });
+  await expect(table.locator('thead')).toContainText('Caídas');
+  await table.locator('tbody tr').first().click();
+  await expect(panel.getByRole('heading', { name: 'Hoja de ritmo, 2 héroes' })).toBeVisible();
+  await expect(panel.locator('.editor-analysis-pace thead')).toContainText('Peligros');
+  await expect(panel).not.toContainText(/investigador|Mitos|ANALYSIS_|%h/i);
+  await leaveWorkbench(page);
 });

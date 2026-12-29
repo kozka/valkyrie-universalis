@@ -194,8 +194,13 @@ function afterSave(): boolean {
 
 // Valkyrie: EditorMenu.cs EditorMenu.Create (Save)
 function save(): void {
+  if (saveScenario()) say(edi('EDITOR_SAVED'));
+}
+
+/** Saves, and says whether it went through (if not, why is said already). */
+export function saveScenario(): boolean {
   QuestEditor.save();
-  if (afterSave()) say(edi('EDITOR_SAVED'));
+  return afterSave();
 }
 
 // Valkyrie: EditorTools.cs EditorTools.CreatePackage, which saves first

@@ -1,5 +1,7 @@
 # Calibración del análisis de escenarios
 
+Primero Mansiones; Descent y DooM, al final.
+
 A 8 de noviembre de 2026. El análisis del editor (`packages/app/src/editor/analysis/`) juega un escenario de Mansiones con investigadores inventados. Para saber cuánto se parece a una mesa de verdad, se compara con las cifras que la lista de la tienda de Valkyrie trae de cada escenario: partidas jugadas (`play_count`), minutos de media (`duration`) y parte de victorias (`win_ratio`).
 
 ## Cómo se repite
@@ -34,3 +36,29 @@ La estimación es `ln(minutos) = 0,26 ln(1 + palabras) + 0,19 ln(1 + minutos sim
 
 - La mesa simulada juega más rondas que una de verdad (unas 20–30 donde una mesa juega 10–15): sus rondas no predicen nada.
 - Escenarios que aún no acaba: contadores que se suben con varios intentos (forzar una puerta), llaves que no consigue, límites de tiempo del propio escenario, historias por capítulos.
+
+## Descent y DooM (29 de diciembre de 2026)
+
+El análisis juega también Descent y DooM, con una mesa propia (`simulateDescent.ts`, sobre las casillas de `squares.ts`): héroes con los dados de la caja básica (o marines), grupos de monstruos que se juntan como en Valkyrie, moral, `NoMorale`, peligros y refuerzos. La Vida y el ataque de los monstruos van por su tamaño. Lo que no se juega (habilidades, cartas, tienda, línea de visión, lo que los textos hacen sufrir) son tres números: `POWER` (corazones de más en cada golpe de un héroe), `GUARD` y `MARINE_GUARD` (los que pierde cada golpe a un héroe o a un marine).
+
+Para repetirlo: `node tools/analysis-calibration-data.mjs <carpeta> --games 1 --game D2E` (deja fuera las campañas, porque el análisis juega una aventura cada vez) y `CALIB=<carpeta> CALIB_GAME=D2E npx vitest run analysis-calibration`.
+
+Las nueve aventuras con 20 partidas o más, con 30 partidas simuladas por número de héroes:
+
+| Aventura | Partidas | Minutos de verdad | Estimados | Victorias de verdad | Simuladas |
+| --- | --- | --- | --- | --- | --- |
+| *IlGranodiTorlomeke* | 111 | 81 | 100 | 95 % | 96 % |
+| *affairsofwizards* | 70 | 94 | 123 | 67 % | 90 % |
+| *LaFortalezadelaMuerte* | 69 | 90 | 92 | 77 % | 90 % |
+| *Goblin_Raid* | 54 | 112 | 138 | 81 % | 54 % |
+| *BowBeforeTheKing* | 40 | 86 | 73 | 80 % | 77 % |
+| *GuardiansofDeephall* | 26 | 121 | 132 | 88 % | 87 % |
+| *xghonol-beta* | 24 | 151 | 108 | 92 % | 100 % |
+| *CityOfTheDead* | 23 | 245 | 200 | 83 % | 0 % |
+| *RegresoFortalezadelaMuerte* | 20 | 153 | 126 | 90 % | 100 % |
+
+En las 41 aventuras y misiones sueltas de la tienda acaban sin derrota el 68 % de las partidas de Descent y el 79 % de las de DooM; se atasca el 1 % y el 3 %.
+
+La duración se predice peor que en Mansiones: `ln(minutos) = 0,65 ln(1 + minutos simulados) + 1,44`, ajustada con esas nueve; dos de cada tres de las 26 con cinco partidas o más caen dentro de ×1,63. Las palabras del texto no ayudan.
+
+Lo que falta: los objetivos que solo están en el texto (llevar algo a un sitio, proteger a alguien) no se entienden, y ahí la mesa simulada no acaba (*City of the Dead*, *Oath of the Outcast*); los monstruos grandes ocupan una casilla.

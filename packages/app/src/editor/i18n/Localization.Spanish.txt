@@ -299,6 +299,8 @@ EDITOR_FIX_SLASHES,Escribirlo con /
 EDITOR_FIX_ADD_PACK,Pedir {0}
 EDITOR_FIX_UNHIDE,Que salga en la lista
 EDITOR_FIX_RAISE,Subirla a yposition={0}
+EDITOR_FIX_FOLDER,Llamarla {0}
+EDITOR_FOLDER_RENAMED,La carpeta se llama ahora {0}.
 EDITOR_IGNORE,No avisar más
 EDITOR_UNIGNORE,Volver a avisar
 EDITOR_IGNORED,Sin avisar ({0})
@@ -454,7 +456,7 @@ PROBLEM_EVENT_NOT_EVENT,Sigue con {target}, que es un {type} y no un evento: Val
 PROBLEM_EXPLORE_NO_MOVE,Fichas de Exploración que no dicen al final que quien explora puede moverse a la zona nueva, como hace la app oficial ({count}: {tokens}). Lo escribe Estilos › Entrar en la zona explorada.
 PROBLEM_FILE_LETTER_CASE,Nombra {file}, pero el fichero es {actual}: solo lo encuentra Windows.
 PROBLEM_FOLDER_DEFAULT_NAME,La carpeta se llama {folder}: ponle un nombre propio, o puede chocar con otros escenarios.
-PROBLEM_FOLDER_SPACES,El nombre de la carpeta, {folder}, tiene espacios: el paquete de Valkyrie no funcionará.
+PROBLEM_FOLDER_SPACES,La carpeta del escenario en el editor, {folder}, tiene espacios: el paquete de Valkyrie no funcionará.
 PROBLEM_FORMAT_MISSING,Falta format=: Valkyrie no enseña el escenario en la lista.
 PROBLEM_FORMAT_NOT_NUMBER,format={value} no es un número: Valkyrie no enseña el escenario en la lista.
 PROBLEM_FORMAT_OUT_OF_RANGE,format={value} está fuera de lo que lee Valkyrie (de {min} a {max}): no enseña el escenario en la lista.
@@ -766,7 +768,6 @@ EDITOR_STAGE_ALL,Todas las interfaces
 EDITOR_STAGE_GUIDES,Guías
 EDITOR_STAGE_EMPTY,Aquí no hay interfaces: elige una, o una pantalla arriba.
 EDITOR_ANALYSIS,Análisis
-ANALYSIS_MOM_ONLY,Por ahora, el análisis juega escenarios de Las Mansiones de la Locura.
 ANALYSIS_RUN,Analizar
 ANALYSIS_AGAIN,Volver a analizar
 ANALYSIS_PROFILE,Mesa
@@ -838,3 +839,41 @@ ANALYSIS_WORN,Una frase gastada, «{0}»: enseña lo que hay (un ruido, un olor,
 ANALYSIS_ROOMS_UNSAID,{0} eventos colocan una sala con cosas que mirar y apenas dicen qué hay: describe lo que llama la atención y que cada ficha salga de esa descripción, para que la mesa elija qué mirar en vez de pulsarlo todo.
 ANALYSIS_DULL_TOKENS,{0} de {1} fichas para mirar no cambian nada (ni variable, ni objeto, ni pieza, ni tirada): unas pocas son ambiente o un despiste; tantas obligan a pulsarlo todo. Dales algo que cuente después, o quítalas.
 ANALYSIS_UNREAD,{0} variables se ponen y nada las lee ({1}): lo encontrado no cambia lo que se puede hacer. Usa cada pista después: un botón que aparece, una frase que la nombra, otro final.
+ANALYSIS_HERO_D2E,héroe
+ANALYSIS_HEROES_D2E,héroes
+ANALYSIS_HERO_DOOM,marine
+ANALYSIS_HEROES_DOOM,marines
+ANALYSIS_RUNS_D2E,Partidas por número de %H
+ANALYSIS_NOTE_D2E,Unos %H inventados la juegan muchas veces: es una guía, no un veredicto; una mesa de verdad juega distinto.
+ANALYSIS_EMPTY_D2E,Pulsa Analizar para jugar la aventura muchas veces con cada número de %H que admite y ver cuánto dura, si se gana, quién los tumba, en qué se van las acciones y dónde se atasca.
+ANALYSIS_COL_HEROES_D2E,Número de %H
+ANALYSIS_COL_KNOCKOUTS,Caídas
+ANALYSIS_ENDING_ELIMINATED_D2E,derrota
+ANALYSIS_ESTIMATE_NOTE_D2E,Los minutos son una estimación a partir de las partidas simuladas, ajustada con las 9 aventuras de la tienda que tienen 20 partidas o más; es menos fiable que en Mansiones: dos de cada tres aventuras cayeron dentro del margen que se muestra. La cuenta propia de las partidas inventadas: {0} minutos.
+ANALYSIS_LIMITS_D2E,No se juegan las habilidades, las cartas ni los objetos de la tienda, ni lo que los textos hacen sufrir: van a ojo en la fuerza de los golpes. La Vida y el ataque de los monstruos son aproximados, por su tamaño (en DooM, por demonio).
+ANALYSIS_CURVE_D2E,Novedades ronda a ronda, {0} %H
+ANALYSIS_CURVE_NOTE_D2E,Una pieza del mapa, una ficha o puerta, un objeto, un grupo de monstruos o un texto que no se había leído. En rojo, las rondas en que la mayoría de las partidas no encontró nada nuevo y la mitad de los %H o más tampoco luchó.
+ANALYSIS_PACE_D2E,Hoja de ritmo, {0} %H
+ANALYSIS_PACE_NOTE_D2E,Lo que encontraron de media en cada ronda las partidas que seguían. «Nada» cuenta los %H que no lucharon ni sacaron nada de sus acciones; «En juego», las figuras de monstruos al acabar la ronda.
+ANALYSIS_KIND_MYTHOS_D2E,Peligros
+ANALYSIS_BEATS_D2E,Cada %h lucha o encuentra algo cada {0} acciones de media; en una partida típica, el tramo más largo sin nada es de {1} acciones. Un buen ritmo: cada 3 o 4.
+ANALYSIS_KNOCKED_BY,Quién los tumba, con {0} %H ({1} caídas por partida):
+ANALYSIS_KNOCKED_PERIL,los peligros
+ANALYSIS_BEAT_SLOW_D2E,Con {0} %H, cada uno lucha o encuentra algo solo cada {1} acciones de media: un buen ritmo es una cada 3 o 4 (un grupo al alcance, una búsqueda, un objetivo, una puerta).
+ANALYSIS_BEAT_LONG_D2E,Con {0} %H, en la mitad de las partidas alguno pasa {1} acciones (unas {2} rondas) sin luchar ni encontrar nada: dale algo que hacer a esa parte del mapa o a ese momento.
+ANALYSIS_NO_END_D2E,Ninguna partida llegó a un final: los %H inventados nunca pusieron $end ni pasaron a otra aventura. Comprueba que el camino al final se puede seguir.
+ANALYSIS_ONLY_DEFEATS_D2E,Ninguna partida se ganó: las que acabaron fue en derrota ({0}). Mira abajo dónde se paró el camino a la victoria.
+ANALYSIS_IDLE_D2E,El {0} % de las acciones no encuentra nada que hacer: algún %h se queda esperando; abre más frentes a la vez (el objetivo, un grupo, una búsqueda).
+ANALYSIS_DEAD_D2E,En las rondas {0} la mayoría de las partidas no encuentra nada nuevo ni lucha: dale algo a la mesa entonces (un grupo, un peligro, una puerta que se abre).
+ANALYSIS_HARD_FEW_D2E,Con {0} %H, el {1} % de las partidas acaba en derrota: coloca menos figuras con ese número de %H o da más margen.
+ANALYSIS_ONE_ENDING_D2E,Con {0} %H, el {1} % de las partidas acaba en derrota, en {2}: puede ser demasiado difícil.
+ANALYSIS_UNREACHED_D2E,{0} fichas o puertas están en el tablero pero casi nadie las usa:
+ANALYSIS_NEVER_SHOWN_D2E,{0} fichas o puertas no llegaron a ponerse en el tablero en ninguna partida:
+ANALYSIS_NO_DEFEAT,En el {0} % de las partidas la moral baja de 0 y no pasa nada: falta un evento con el disparador NoMorale que acabe la aventura.
+ANALYSIS_STUCK_WITH,Con {0} %H casi todas las partidas se atascan y con los demás números no: busca una condición con #heroes que se deje fuera ese número.
+ANALYSIS_JOINED,En el {0} % de las partidas, el grupo de {1} se junta con el de {2}, que trae el mismo monstruo: al derrotarlo no salta lo que espera la derrota de {1}. Usa un monstruo propio (CustomMonster) para uno de los dos.
+ANALYSIS_UNEVEN,La dificultad cambia mucho con el número de %H: con {0} se pierde el {1} % de las partidas y con {2}, el {3} %. Revisa los lugares de cada grupo para cada número y la Vida añadida de los jefes.
+ANALYSIS_KILLER,El {0} % de las caídas las causa {1}: aparece en muchas figuras o con mucha frecuencia; mira si es lo que quieres.
+ANALYSIS_NO_DANGER,Casi nadie cae ({0} caídas por partida): puede ser fácil. Más figuras, refuerzos o peligros darían tensión.
+ANALYSIS_BOSS_LONG,Con {0} %H, {1} aguanta {2} rondas de media en el tablero: si es un combate, puede hacerse largo; bájale la Vida añadida por héroe o da otra forma de vencerlo.
+ANALYSIS_MARCHING,En el {0} % de los turnos solo se anda: acerca las fichas y los grupos o acorta el mapa.

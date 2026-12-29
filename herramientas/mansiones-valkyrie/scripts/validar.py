@@ -815,7 +815,13 @@ def main():
                 r.warn(where, f"falta '{n}.monstername'")
             for ik in ("image", "imageplace"):
                 if kv.get(ik):
-                    check_media(r, where, folder, kv[ik], audio=False)
+                    # QuestMonster la lee de la carpeta del escenario, sin nombres de los packs ni carpetas de idioma
+                    ruta = kv[ik].replace("\\", "/")
+                    if os.path.exists(os.path.join(folder, ruta)) or find_case_insensitive(folder, ruta):
+                        check_media(r, where, folder, kv[ik], audio=False)
+                    else:
+                        r.error(where, f"{ik}='{kv[ik]}' no existe: al colocar o mostrar el monstruo Valkyrie falla y "
+                                       f"la partida se queda parada")
         elif t in ("QItem", "StartingItem"):
             if t == "StartingItem":
                 r.info(where, "StartingItem es el nombre antiguo: Valkyrie lo convierte en QItem")

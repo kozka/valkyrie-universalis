@@ -6,6 +6,7 @@ import { Game, ProblemFixes, QuestData, type Problem, type ProblemFix } from '@u
 import { run } from '../ui/run.ts';
 import { redrawOnBoard } from './EditorMap.tsx';
 import { useEditor } from './editorState.ts';
+import { FolderFix } from './folderName.tsx';
 import { ProblemLine } from './ProblemLine.tsx';
 import { change, currentSession, ignore, isIgnored } from './session.ts';
 import { edi } from './text.ts';
@@ -36,7 +37,7 @@ function mend(problem: Problem): void {
 
 function Actions({ problem }: { problem: Problem }) {
   const fix = ProblemFixes.fixOf(problem);
-  if (fix === null && problem.level === 'breaks') return null;
+  if (fix === null && problem.level === 'breaks') return <FolderFix problem={problem} />;
   return (
     <span className="editor-problem-actions">
       {fix !== null && (

@@ -5,8 +5,9 @@
 // stands in a space and has 2 actions a round, a move being up to 2 spaces; an item and the flags set with it travel
 // with whoever took it, so a door that wants the key needs that investigator there; a test's pass or fail by the dice;
 // a puzzle by its size; the monsters by a rough fight. Times are a table's minutes. Pure: no DOM.
-import { QuestButtonAction, QuestData, VarOperation, VarTests, VarTestsLogicalOperator, VarTestsParenthesis, type QuestButtonData } from '@universalis/engine';
+import { QuestButtonAction, QuestData, VarOperation, type QuestButtonData, type VarTests } from '@universalis/engine';
 import { distances, SPACE_UNITS, spaceAt, type MapModel } from './mapModel.ts';
+import { applied, createChoices, interesting, operandOf, passes, translated, words } from './table.ts';
 
 export type Profile = 'curious' | 'normal' | 'direct';
 
@@ -77,16 +78,6 @@ const FAIL_WORDS = ['falla', 'fallo', 'fracas', 'fail', 'no lo', 'no consigu'];
 const PASS_CHANCE = [0.6, 0.82, 0.48, 0.15, 0.05];
 
 const SIGHT = /sight|look|vistazo/i;
-/** A button that asks for a test of a skill ({will}, {strength}…): trying it is what a table does. */
-const SKILL = /\{(will|strength|agility|observation|lore|influence|horror|success)\}/i;
-
-function label(b: QuestButtonData): string {
-  try {
-    return b.label.translate();
-  } catch {
-    return '';
-  }
-}
 
 interface Investigator {
   space: number | null;
@@ -100,35 +91,6 @@ interface Monster {
   /** Its kind (MonsterCultist, a custom monster's name), as the spawn chose it. */
   type: string;
   health: number;
-}
-
-function words(text: string): number {
-  const plain = text
-    .replace(/<[^>]*>/g, ' ')
-    .replace(/\{[^}]*\}/g, ' ')
-    .replace(/\\n/g, ' ');
-  return plain.split(/\s+/).filter((w) => w.length > 1).length;
-}
-
-function translated(c: QuestData.QuestComponent, key: 'text' | 'uitext'): string {
-  try {
-    const k = key === 'text' ? (c as QuestData.Event).text : (c as QuestData.UI).uiText;
-    const t = k.translate();
-    return t.startsWith(c.sectionName) ? '' : t;
-  } catch {
-    return '';
-  }
-}
-
-/** A token that does something when pressed: a marker (a wall, the investigators' start, darkness) is not pressed. */
-export function interesting(t: QuestData.Token): boolean {
-  return (
-    translated(t, 'text').length > 0 ||
-    t.buttons.some((b) => b.eventNames.length > 0 || b.operations.length > 0) ||
-    t.addComponents.length > 0 ||
-    t.removeComponents.length > 0 ||
-    (t.operations ?? []).length > 0
-  );
 }
 
 export function simulate(qd: QuestData, map: MapModel, options: SimOptions): RunResult {
@@ -165,11 +127,8 @@ export function simulate(qd: QuestData, map: MapModel, options: SimOptions): Run
   };
   /** When each variable last changed (varsVersion). */
   const changedAt = new Map<string, number>();
-  /** The variables a token's way on reads, eight events deep, cached. */
-  const reads = new Map<string, Set<string>>();
   const skipLook = new Map<string, boolean>();
   const quotaDone = new Map<string, number>();
-  const decided = new Set<string>();
   const result: RunResult = {
     ending: 'rounds',
     endEvent: null,
@@ -227,68 +186,13 @@ export function simulate(qd: QuestData, map: MapModel, options: SimOptions): Run
     if (actor !== null && holders.has(name) && holders.get(name) !== actor) return 0;
     return vars.get(name) ?? 0;
   };
-  const operand = (op: VarOperation, actor: number | null): number => {
-    if (op.value.length === 0) return 0;
-    const c = op.value[0]!;
-    if ((c >= '0' && c <= '9') || c === '-' || c === '.') return Number.parseFloat(op.value) || 0;
-    if (op.value.startsWith('#rand')) return 1 + Math.floor(random() * (Number.parseInt(op.value.substring(5), 10) || 1));
-    return value(op.value, actor);
-  };
-  const testOne = (op: VarOperation, actor: number | null): boolean => {
-    const a = value(op.var, actor);
-    const b = operand(op, actor);
-    switch (op.operation) {
-      case '==':
-        return a === b;
-      case '!=':
-        return a !== b;
-      case '>=':
-        return a >= b;
-      case '<=':
-        return a <= b;
-      case '>':
-        return a > b;
-      case '<':
-        return a < b;
-      default:
-        return false;
-    }
-  };
-  const test = (tests: VarTests | null, actor: number | null): boolean => {
-    if (tests === null || tests.varTestsComponents.length === 0) return true;
-    let ok = true;
-    let operator = 'AND';
-    let skip = 0;
-    const parts = tests.varTestsComponents;
-    for (let i = 0; i < parts.length; i++) {
-      const tc = parts[i]!;
-      if (skip > 0) {
-        if (tc instanceof VarTestsParenthesis) skip += tc.parenthesis === '(' ? 1 : -1;
-        continue;
-      }
-      if (tc instanceof VarOperation) ok = operator === 'AND' ? ok && testOne(tc, actor) : ok || testOne(tc, actor);
-      else if (tc instanceof VarTestsLogicalOperator) operator = tc.op;
-      else if (tc instanceof VarTestsParenthesis) {
-        if (tc.parenthesis === ')') return ok;
-        const inner = test(new VarTests(parts.slice(i + 1)), actor);
-        ok = operator === 'AND' ? ok && inner : ok || inner;
-        skip = 1;
-      }
-    }
-    return ok;
-  };
+  const test = (tests: VarTests | null, actor: number | null): boolean => passes(tests, (name) => value(name, actor), random);
   const perform = (ops: readonly VarOperation[] | null, actor: number | null): void => {
     for (const op of ops ?? []) {
       if (op.var.length === 0 || op.operation.length === 0 || op.value.length === 0 || op.var.startsWith('#')) continue;
-      const v = operand(op, actor);
+      const v = operandOf(op, (name) => value(name, actor), random);
       const before = vars.get(op.var) ?? 0;
-      let after = before;
-      if (op.operation === '+') after = before + v;
-      else if (op.operation === '-') after = before - v;
-      else if (op.operation === '*') after = before * v;
-      else if (op.operation === '/') after = v === 0 ? before : before / v;
-      else if (op.operation === '%') after = v === 0 ? before : before % v;
-      else if (op.operation === '=') after = v;
+      const after = applied(op.operation, before, v);
       vars.set(op.var, after);
       if (after !== before) {
         varsVersion++;
@@ -358,100 +262,23 @@ export function simulate(qd: QuestData, map: MapModel, options: SimOptions): Run
     return MINUTES.puzzle.veryHard;
   };
 
-  /** The button a table presses: a test by the dice; otherwise one that leads somewhere, more often than one that does not. */
-  const choose = (event: QuestData.Event, buttons: QuestButtonData[], actor: number | null): QuestButtonData | null => {
-    if (buttons.length === 0) return null;
-    if (buttons.length === 2) {
-      const labels = buttons.map((b) => label(b).toLowerCase());
-      const pass = labels.findIndex((l) => PASS_WORDS.some((w) => l.includes(w)));
-      const fail = labels.findIndex((l) => FAIL_WORDS.some((w) => l.includes(w)));
-      if (pass >= 0 && fail >= 0 && pass !== fail) {
-        const level = Number(/\((\d)\)/.exec(translated(event, 'text'))?.[1] ?? 1);
-        spend('roll', MINUTES.roll);
-        return buttons[random() < PASS_CHANCE[Math.min(level, 4)]! ? pass : fail]!;
-      }
-    }
-    // A table goes where there is more to find: a dialogue's new branch before one already heard, trying something (a test,
-    // taking a thing) before leaving it be, and closing the window last
-    const promises = buttons.map((b) => {
-      const seen = new Set<string>();
-      return b.eventNames.reduce((sum, n) => sum + promise(n, actor, 0, seen), 0);
-    });
-    let weights: number[] = buttons.map((b, i) => (b.eventNames.length === 0 ? 0.5 : 1 + promises[i]!) * (SKILL.test(label(b)) ? 2 : 1));
-    // Nor does it end the game of its own will (give up, leave the house) while it has anything else to do; an ending earned
-    // on the way (a puzzle, a test) is an attempt, not giving up
-    const final = buttons.map((b) => b.eventNames.some((n) => endsGame(n)) && !SKILL.test(label(b)) && !b.eventNames.some((n) => earned(n)));
-    if (final.some((f) => f) && final.some((f) => !f) && team.some((_, who) => wanted(who).length > 0)) weights = weights.map((w, i) => (final[i] ? 0 : w));
-    let pick = random() * weights.reduce((s, w) => s + w, 0);
-    let chosen = buttons.length - 1;
-    for (let i = 0; i < buttons.length; i++) {
-      pick -= weights[i]!;
-      if (pick <= 0) {
-        chosen = i;
-        break;
-      }
-    }
-    // A branch left for later: the table comes back to hear it
-    if (promises[chosen]! < 1 && promises.some((p, i) => p >= 1 && weights[i]! > 0)) skippedNew = true;
-    // A choice of where the story goes, the first time it is offered
-    if (buttons.filter((b) => b.eventNames.length > 0).length >= 2 && !decided.has(event.sectionName)) {
-      decided.add(event.sectionName);
-      novel('decision');
-    }
-    void actor;
-    trace?.push(`    [${weights.join(' ')}] → ${chosen + 1}`);
-    return buttons[chosen]!;
-  };
-
-  /** Whether an event leads to the end of the game whatever is chosen on the way, a few steps on: it or what it puts on the
-   * board (a UI element to press) sets $end, or its buttons lead to one that does. */
-  const endsCache = new Map<string, boolean>();
-  const endsGame = (name: string, depth = 0): boolean => {
-    const known = endsCache.get(name);
-    if (known !== undefined) return known;
-    const e = components.get(name);
-    if (!(e instanceof QuestData.Event) || depth > 6) return false;
-    endsCache.set(name, false);
-    const sets = (x: QuestData.Event) => [...(x.operations ?? []), ...x.buttons.flatMap((b) => b.operations ?? [])].some((o) => o.var === '$end' && o.value !== '0');
-    const added = e.addComponents.map((a) => components.get(a)).filter((a): a is QuestData.Event => a instanceof QuestData.Event);
-    const ways = e.buttons.filter((b) => b.eventNames.length > 0);
-    const found = sets(e) || added.some(sets) || (ways.length > 0 && ways.every((b) => b.eventNames.every((n) => endsGame(n, depth + 1))));
-    endsCache.set(name, found);
-    return found;
-  };
-
-  /** Whether the way from an event to the end asks for an effort first: a puzzle, a cumulative test, a skill's test. */
-  const earned = (name: string, depth = 0, seen = new Set<string>()): boolean => {
-    const e = components.get(name);
-    if (!(e instanceof QuestData.Event) || depth > 6 || seen.has(name)) return false;
-    seen.add(name);
-    if (e instanceof QuestData.Puzzle || e.quota > 0 || e.buttons.some((b) => SKILL.test(label(b)))) return true;
-    return e.buttons.some((b) => b.eventNames.some((n) => earned(n, depth + 1, seen)));
-  };
-
-  /** How much is still to find behind an event, a few steps on along what its buttons open now: events never run, and more
-   * for an item, a tile, a token or a monster they bring. */
-  const promise = (name: string, actor: number | null, depth: number, seen: Set<string>): number => {
-    if (depth > 6 || seen.has(name)) return 0;
-    seen.add(name);
-    const e = components.get(name);
-    if (!(e instanceof QuestData.Event) || !test(e.tests, actor)) return 0;
-    let found = 0;
-    if (!result.firstRound.has(name)) {
-      // A text only tells; what changes the game (a variable, something put on the board) is what a table is after
-      found += (e.operations ?? []).length > 0 || e.addComponents.length > 0 || e.removeComponents.length > 0 ? 1 : 0.25;
-      for (const a of e.addComponents) {
-        const c = components.get(a);
-        if (c instanceof QuestData.QItem || ((c instanceof QuestData.Tile || c instanceof QuestData.Token) && !result.shown.has(a) && !onBoard.has(a))) found += 2;
-      }
-      if (e instanceof QuestData.Spawn) found += 1;
-    }
-    for (const b of e.buttons) {
-      if (b.conditionFailedAction !== QuestButtonAction.NONE && !test(b.condition, actor)) continue;
-      for (const n of b.eventNames) found += promise(n, actor, depth + 1, seen);
-    }
-    return Math.min(found, 30);
-  };
+  const { choose, readsOf } = createChoices({
+    components,
+    random,
+    passWords: PASS_WORDS,
+    failWords: FAIL_WORDS,
+    passChance: (event) => PASS_CHANCE[Math.min(Number(/\((\d)\)/.exec(translated(event, 'text'))?.[1] ?? 1), 4)]!,
+    test,
+    ran: (name) => result.firstRound.has(name),
+    met: (name) => result.shown.has(name) || onBoard.has(name),
+    busy: () => team.some((_, who) => wanted(who).length > 0),
+    rolled: () => spend('roll', MINUTES.roll),
+    decided: () => novel('decision'),
+    leftForLater: () => {
+      skippedNew = true;
+    },
+    ...(trace !== undefined ? { trace } : {}),
+  });
 
   /** Valkyrie: EventManager.AddCustomTriggers: a variable named @x (or $@x) set above 0 goes back to 0 and starts Varx. */
   const customTriggers = (actor: number | null): void => {
@@ -601,33 +428,6 @@ export function simulate(qd: QuestData, map: MapModel, options: SimOptions): Run
     const c = components.get(name);
     if (!(c instanceof QuestData.Token)) return null;
     return spaceAt(map, [c.location.x, c.location.y], open);
-  };
-
-  const readsOf = (name: string): Set<string> => {
-    let found = reads.get(name);
-    if (found !== undefined) return found;
-    found = new Set<string>();
-    const scan = (tests: VarTests | null) => {
-      for (const tc of tests?.varTestsComponents ?? []) {
-        if (!(tc instanceof VarOperation)) continue;
-        found!.add(tc.var);
-        if (!/^[-.\d#]/.test(tc.value)) found!.add(tc.value);
-      }
-    };
-    const walked = new Set<string>();
-    const walk = (n: string, depth: number) => {
-      const e = components.get(n);
-      if (!(e instanceof QuestData.Event) || depth > 8 || walked.has(n)) return;
-      walked.add(n);
-      scan(e.tests);
-      for (const b of e.buttons) {
-        scan(b.condition);
-        for (const next of b.eventNames) walk(next, depth + 1);
-      }
-    };
-    walk(name, 0);
-    reads.set(name, found);
-    return found;
   };
 
   /** What an investigator would go for: tokens on the board not tried since the variables last changed. */

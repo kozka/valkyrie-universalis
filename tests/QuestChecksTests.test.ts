@@ -366,6 +366,14 @@ describe('QuestChecksTests', () => {
     ]);
   });
 
+  it('CustomMonster_AMissingPictureBreaks', () => {
+    // La Persona Scomparsa's zombie dog left every game stuck
+    const path = write({ 'events.ini': GOOD_EVENTS, 'tiles.ini': TILES, 'monsters.ini': ['[CustomMonsterDog]', 'base=MonsterCultist', 'image=cover.jpg', 'imageplace=missing.png', ''] }, GOOD_TEXTS);
+    expect(problems(path).filter((p) => p.key === 'image' || p.key === 'imageplace')).toEqual([
+      { level: 'breaks', code: 'monster-image-missing', where: 'CustomMonsterDog', key: 'imageplace', params: { key: 'imageplace', name: 'missing.png' } },
+    ]);
+  });
+
   it('Tiles_BothSidesOfOnePiece', () => {
     // TileSideAlley1 is printed on the back of TileSideBedroom1
     const tiles = [...TILES, '[TileBedroom]', 'side=TileSideBedroom1', 'xposition=10', 'yposition=0', ''];

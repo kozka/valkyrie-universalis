@@ -300,6 +300,8 @@ EDITOR_FIX_SLASHES,Write it with /
 EDITOR_FIX_ADD_PACK,Ask for {0}
 EDITOR_FIX_UNHIDE,Show it in the list
 EDITOR_FIX_RAISE,Raise it to yposition={0}
+EDITOR_FIX_FOLDER,Rename it to {0}
+EDITOR_FOLDER_RENAMED,The folder is now called {0}.
 EDITOR_IGNORE,Do not warn again
 EDITOR_UNIGNORE,Warn again
 EDITOR_IGNORED,Not warned about ({0})
@@ -455,7 +457,7 @@ PROBLEM_EVENT_NOT_EVENT,It goes on to {target}, which is a {type} and not an eve
 PROBLEM_EXPLORE_NO_MOVE,Exploration tokens that never say that whoever explored may move into the new area, as the official app does at the end ({count}: {tokens}). Styles › Move into the explored area writes it.
 PROBLEM_FILE_LETTER_CASE,It names {file}, but the file is {actual}: only Windows finds it.
 PROBLEM_FOLDER_DEFAULT_NAME,The folder is called {folder}: give it a name of its own, or it can clash with other scenarios.
-PROBLEM_FOLDER_SPACES,The folder's name, {folder}, has spaces: Valkyrie's package will not work.
+PROBLEM_FOLDER_SPACES,The scenario's folder in the editor, {folder}, has spaces: Valkyrie's package will not work.
 PROBLEM_FORMAT_MISSING,There is no format=: Valkyrie does not list the scenario.
 PROBLEM_FORMAT_NOT_NUMBER,format={value} is not a number: Valkyrie does not list the scenario.
 PROBLEM_FORMAT_OUT_OF_RANGE,format={value} is outside what Valkyrie reads ({min} to {max}): it does not list the scenario.
@@ -767,7 +769,6 @@ EDITOR_STAGE_ALL,Every UI element
 EDITOR_STAGE_GUIDES,Guides
 EDITOR_STAGE_EMPTY,No UI element here: choose one, or a screen above.
 EDITOR_ANALYSIS,Analysis
-ANALYSIS_MOM_ONLY,The analysis plays Mansions of Madness scenarios for now.
 ANALYSIS_RUN,Analyse
 ANALYSIS_AGAIN,Analyse again
 ANALYSIS_PROFILE,Table
@@ -839,3 +840,41 @@ ANALYSIS_WORN,A worn phrase, «{0}»: show what is there (a sound, a smell, some
 ANALYSIS_ROOMS_UNSAID,{0} events place a room with things to look at and hardly say what is there: describe what draws the eye, and let each token come from that description, so the table chooses what to look at instead of pressing everything.
 ANALYSIS_DULL_TOKENS,{0} of {1} tokens to look at change nothing (no variable, item, piece or roll): a few are atmosphere or a red herring; this many make the table press everything. Give them something that counts later, or leave them out.
 ANALYSIS_UNREAD,{0} variables are set and nothing reads them ({1}): what was found does not change what can be done. Use each clue later: a button that appears, a line that names it, a different ending.
+ANALYSIS_HERO_D2E,hero
+ANALYSIS_HEROES_D2E,heroes
+ANALYSIS_HERO_DOOM,marine
+ANALYSIS_HEROES_DOOM,marines
+ANALYSIS_RUNS_D2E,Games per number of %H
+ANALYSIS_NOTE_D2E,Made-up %H play it many times: a guide, not a verdict; a real table plays otherwise.
+ANALYSIS_EMPTY_D2E,Press Analyse to play the adventure many times with each number of %H it allows and see how long it lasts, whether it is won, who knocks them out, where the actions go and where it gets stuck.
+ANALYSIS_COL_HEROES_D2E,Number of %H
+ANALYSIS_COL_KNOCKOUTS,Knockouts
+ANALYSIS_ENDING_ELIMINATED_D2E,defeat
+ANALYSIS_ESTIMATE_NOTE_D2E,The minutes are an estimate from the simulated games, fitted on the 9 adventures of the store with 20 games or more; less reliable than in Mansions: two in three adventures fell within the range shown. The made-up games' own count: {0} minutes.
+ANALYSIS_LIMITS_D2E,Skills, cards and shop items are not played, nor what the texts make them suffer: they are guessed in how hard the blows are. The monsters' life and attack are rough, by their size (in DooM, by demon).
+ANALYSIS_CURVE_D2E,New things round by round, {0} %H
+ANALYSIS_CURVE_NOTE_D2E,A map tile, a token or door, an item, a group of monsters or a text not read before. Red: a round where most games met nothing new and half the %H or more did not fight either.
+ANALYSIS_PACE_D2E,Pacing sheet, {0} %H
+ANALYSIS_PACE_NOTE_D2E,What the games still playing met each round, on average. «Nothing» counts the %H who neither fought nor got anything from their actions; «In play», the monster figures when the round ends.
+ANALYSIS_KIND_MYTHOS_D2E,Perils
+ANALYSIS_BEATS_D2E,Each %h fights or finds something every {0} actions on average; in a typical game, the longest stretch without anything is {1} actions. A good rhythm: every 3 or 4.
+ANALYSIS_KNOCKED_BY,Who knocks them out, with {0} %H ({1} knockouts a game):
+ANALYSIS_KNOCKED_PERIL,the perils
+ANALYSIS_BEAT_SLOW_D2E,With {0} %H, each fights or finds something only every {1} actions on average: a good rhythm is one every 3 or 4 (a group within reach, a search, an objective, a door).
+ANALYSIS_BEAT_LONG_D2E,With {0} %H, in half the games someone goes {1} actions (about {2} rounds) without fighting or finding anything: give that part of the map or that moment something to do.
+ANALYSIS_NO_END_D2E,No game reached an end: the made-up %H never set $end nor went on to another adventure. Check that the way to the end can be followed.
+ANALYSIS_ONLY_DEFEATS_D2E,No game was won: the ones that ended, ended in defeat ({0}). See below where the way to victory stopped.
+ANALYSIS_IDLE_D2E,{0} % of the actions find nothing to do: some %h is left waiting; open more to do at once (the objective, a group, a search).
+ANALYSIS_DEAD_D2E,Rounds {0}: most games meet nothing new and do not fight; give the table something then (a group, a peril, a door that opens).
+ANALYSIS_HARD_FEW_D2E,With {0} %H, {1} % of the games end in defeat: place fewer figures for that number of %H or give more room.
+ANALYSIS_ONE_ENDING_D2E,With {0} %H, {1} % of the games end in defeat, at {2}: it may be too hard.
+ANALYSIS_UNREACHED_D2E,{0} tokens or doors are on the board but almost nobody uses them:
+ANALYSIS_NEVER_SHOWN_D2E,{0} tokens or doors never got onto the board in any game:
+ANALYSIS_NO_DEFEAT,In {0} % of the games the morale falls below 0 and nothing happens: an event with the trigger NoMorale that ends the adventure is missing.
+ANALYSIS_STUCK_WITH,With {0} %H nearly every game gets stuck, and with the other numbers they do not: look for a test of #heroes that leaves that number out.
+ANALYSIS_JOINED,In {0} % of the games, the group of {1} joins that of {2}, which brings the same monster: defeating it does not start what waits for the defeat of {1}. Use a monster of your own (CustomMonster) for one of the two.
+ANALYSIS_UNEVEN,The difficulty changes a lot with the number of %H: with {0}, {1} % of the games are lost, and with {2}, {3} %. Check each group's places for each number and the bosses' extra life.
+ANALYSIS_KILLER,{0} % of the knockouts come from {1}: it appears in many figures or very often; see whether that is what you want.
+ANALYSIS_NO_DANGER,Hardly anyone falls ({0} knockouts a game): it may be easy. More figures, reinforcements or perils would add tension.
+ANALYSIS_BOSS_LONG,With {0} %H, {1} stays {2} rounds on the board on average: if it is a fight, it may drag; lower its extra life for each hero or give another way to beat it.
+ANALYSIS_MARCHING,{0} % of the turns are only walking: bring the tokens and the groups closer or shorten the map.

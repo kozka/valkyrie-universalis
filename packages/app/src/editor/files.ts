@@ -14,9 +14,16 @@ export function scenarioRoot(names: readonly string[]): string | null {
   return roots[0] ?? null;
 }
 
-/** A folder of the Editor that is not taken, after a name: the name itself, then name2, name3… as CreatePackage does. */
+/**
+ * A folder of the Editor that is not taken, after a name: the name itself, then name2, name3… as CreatePackage does; with
+ * no spaces, as the package of a folder that has them does not work in Valkyrie (Trash of a goblin, TrashOfAGoblin).
+ */
 export function freeFolder(name: string): string {
-  const base = name.replace(INVALID_FILE_NAME_CHARS, '').trim() || 'Scenario';
+  const base =
+    name
+      .replace(INVALID_FILE_NAME_CHARS, '')
+      .trim()
+      .replace(/\s+(\S)/g, (_, next: string) => next.toUpperCase()) || 'Scenario';
   const editor = QuestEditSelection.editorLocation();
   let folder = base;
   for (let n = 2; Directory.exists(editor + '/' + folder); n++) folder = base + n;

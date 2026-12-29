@@ -1,7 +1,7 @@
 // Not ported from Valkyrie (9 November 2026): what the editor's analysis can tell, without playing, about whether a table
 // investigates a story or has to press everything (the skill's investigacion.md): rooms placed without saying what is in
 // them, tokens that change nothing, and clues set and never used. Pure: no DOM.
-import { QuestData, QuestGraph } from '@universalis/engine';
+import { Game, QuestData, QuestGraph } from '@universalis/engine';
 import type { Advice } from './analyze.ts';
 import { textOf, words } from './writing.ts';
 
@@ -39,9 +39,23 @@ function changesSomething(qd: QuestData, token: QuestData.Token): boolean {
 
 export function investigationAdvice(qd: QuestData): Advice[] {
   const out: Advice[] = [];
-
-  // Rooms placed with their tokens and hardly a word about what is there
   const graph = new QuestGraph(qd.components);
+  // Descent's searches only tell what is drawn, and its rooms are fought in: there, only what is set and never read
+  if (Game.get().gameType.typeName() === 'MoM') lookingAdvice(qd, graph, out);
+
+  // Clues set and never read: what was found does not change what can be done
+  const shown = new Set<string>();
+  for (const c of qd.components.values()) for (const m of textOf(c).matchAll(/\{var:([^{}]+)\}/g)) shown.add(m[1]!);
+  const unread = [...graph.written.keys()].filter((v) => !/^[#$%]/.test(v) && !graph.read.has(v) && !shown.has(v));
+  if (unread.length > 0) {
+    const writers = [...new Set(unread.flatMap((v) => graph.written.get(v)!.map((u) => u.component)))];
+    out.push({ level: 'hint', key: 'ANALYSIS_UNREAD', params: [unread.length, unread.slice(0, 6).join(', ')], components: writers });
+  }
+  return out;
+}
+
+function lookingAdvice(qd: QuestData, graph: QuestGraph, out: Advice[]): void {
+  // Rooms placed with their tokens and hardly a word about what is there
   const unsaid: string[] = [];
   for (const c of qd.components.values()) {
     if (!(c instanceof QuestData.Event) || c instanceof QuestData.Token) continue;
@@ -56,14 +70,4 @@ export function investigationAdvice(qd: QuestData): Advice[] {
   const looks = [...qd.components.values()].filter((c): c is QuestData.Token => c instanceof QuestData.Token && LOOKS.has(c.tokenName));
   const dull = looks.filter((t) => !changesSomething(qd, t)).map((t) => t.sectionName);
   if (dull.length >= 3 && dull.length >= looks.length * 0.25) out.push({ level: 'hint', key: 'ANALYSIS_DULL_TOKENS', params: [dull.length, looks.length], components: dull });
-
-  // Clues set and never read: what was found does not change what can be done
-  const shown = new Set<string>();
-  for (const c of qd.components.values()) for (const m of textOf(c).matchAll(/\{var:([^{}]+)\}/g)) shown.add(m[1]!);
-  const unread = [...graph.written.keys()].filter((v) => !/^[#$%]/.test(v) && !graph.read.has(v) && !shown.has(v));
-  if (unread.length > 0) {
-    const writers = [...new Set(unread.flatMap((v) => graph.written.get(v)!.map((u) => u.component)))];
-    out.push({ level: 'hint', key: 'ANALYSIS_UNREAD', params: [unread.length, unread.slice(0, 6).join(', ')], components: writers });
-  }
-  return out;
 }

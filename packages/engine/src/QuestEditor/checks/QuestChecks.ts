@@ -1155,7 +1155,10 @@ class QuestCheck {
       if (this.text(c.name + '.monstername') === null && base === '') this.problems.wrong('monster-no-name', c.name, undefined, c.name + '.monstername');
       for (const key of ['image', 'imageplace']) {
         const value = c.data.get(key);
-        if (value) this.media(c.name, key, value, false);
+        if (!value) continue;
+        // As in Descent below: read straight from the quest folder, with no packs' names nor language folders
+        if (File.exists(Path.combine(this.files.folder, value.replace(/\\/g, '/')))) this.media(c.name, key, value, false);
+        else this.crash('monster-image-missing', c.name, { key, name: value }, key);
       }
       return;
     }

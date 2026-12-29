@@ -2,7 +2,7 @@
 // from Valkyrie; its editor's own words are Valkyrie's keys ('val'), which ui/text.ts reads.
 import { DictionaryI18n, LocalizationRead } from '@universalis/engine';
 
-export { edi } from './edi.ts';
+export { edi, hasText } from './edi.ts';
 
 const FILES = import.meta.glob<string>('./i18n/Localization.*.txt', { query: '?raw', import: 'default', eager: true });
 

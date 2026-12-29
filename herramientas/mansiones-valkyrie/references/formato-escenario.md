@@ -749,6 +749,9 @@ Se procesa en este orden: búsquedas de diccionario → `{c:}` → `{rnd:hero}` 
 - Lo usan el `customImage` de losetas y fichas, el `image` de las UI, el `audio` y la `music` de los
   eventos. Los puzles de imagen y el `image`/`imageplace` de los monstruos propios se leen solo de
   la carpeta del escenario, sin carpetas de idioma.
+- Si el fichero no está: un sonido no suena y la partida sigue; una UI no se dibuja (y si es un botón,
+  no se puede pulsar); una ficha sale con el dibujo de Búsqueda; una loseta, un puzle de imagen o un
+  monstruo propio paran la partida.
 - Audios integrados (`AudioX`) en `catalogo.md`: efectos para puertas, búsqueda, monstruos, Mitos,
   y pistas de música (`AudioAtmosphere1`…).
 

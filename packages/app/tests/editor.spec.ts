@@ -2164,3 +2164,60 @@ test('keeps an .ini and its .ini.txt the same where both are seen, and chooses n
   await expect(list.getByRole('button', { name: 'EventDos' })).toBeVisible();
   expect(await events()).toEqual(['[EventX]\r\n', '[EventY]\r\n']);
 });
+
+test('names the scenario\'s folder without spaces, linked or not, with its versions and its link', async ({ page }) => {
+  await page.addInitScript(`window.showDirectoryPicker = async () => (await navigator.storage.getDirectory()).getDirectoryHandle('Otro nombre', { create: true });`);
+  const there = () =>
+    page.evaluate<string>(`(async () => (await (await (await (await navigator.storage.getDirectory()).getDirectoryHandle('Otro nombre')).getFileHandle('events.ini')).getFile()).text())()`);
+  await openEditor(page);
+  // One of before, with spaces: made straight in the Editor folder, as an import makes it no more
+  await page.evaluate(
+    async ([url, files]) => {
+      const { File, Game } = (await import(/* @vite-ignore */ url as string)) as { File: { writeAllText(path: string, text: string): void }; Game: { appData(): string } };
+      for (const [name, text] of Object.entries(files as Record<string, string>)) File.writeAllText(Game.appData() + '/MoM/Editor/Trash of a goblin/' + name, text);
+    },
+    [
+      engineUrl,
+      {
+        'quest.ini': '[Quest]\r\nformat=21\r\ntype=MoM\r\ndefaultlanguage=English\r\n\r\n[QuestText]\r\nLocalization.English.txt\r\n\r\n[QuestData]\r\nevents.ini\r\n',
+        'events.ini': '[EventStart]\r\ntrigger=EventStart\r\nbuttons=1\r\noperations=$end,=,1\r\n',
+        'Localization.English.txt': '.,English\r\nquest.name,Trash of a goblin\r\n',
+      },
+    ] as const,
+  );
+  await page.locator('input[type=file][accept=".valkyrie,.zip"]').setInputFiles({ name: 'Con dos espacios.valkyrie', mimeType: 'application/zip', buffer: scenario('Importado') });
+  // Imported, it has none
+  await expect(page.locator('.editor-row', { hasText: 'Importado' })).toContainText('Carpeta: ConDosEspacios');
+  await page.getByRole('button', { name: /Trash of a goblin/ }).first().click();
+  const status = page.getByRole('status');
+  const list = page.locator('.editor-components');
+  await fileMenu(page);
+  await page.getByRole('menuitem', { name: 'Vincular a una carpeta del PC' }).click();
+  await expect(status).toContainText('Vinculado a «Otro nombre»');
+  await list.getByRole('button', { name: '{Nuevo Evento}' }).click();
+  await page.keyboard.press('Control+s');
+  await expect(status).toHaveText('Guardado, también en tu PC («Otro nombre»).');
+  await list.getByRole('button', { name: '{Nuevo Evento}' }).click();
+  await list.getByRole('button', { name: 'Escenario', exact: true }).click();
+
+  // Mended at a press, with what was not saved
+  await page.locator('.editor-props').getByRole('button', { name: 'Llamarla TrashOfAGoblin' }).click();
+  await expect(status).toHaveText('La carpeta se llama ahora TrashOfAGoblin.');
+  await expect(page.locator('.editor-bar-folder')).toHaveText('Carpeta: TrashOfAGoblin');
+  await expect(page.getByText('tiene espacios')).toHaveCount(0);
+  await expect(page.locator('.editor-link-sign')).toHaveText('En tu PC: Otro nombre');
+  await expect(list.getByRole('button', { name: 'Event1' })).toBeVisible();
+  await expect.poll(there).toContain('[Event1]');
+  await page.getByRole('tab', { name: 'Versiones' }).click();
+  await expect(page.locator('.editor-versions li')).toHaveCount(2);
+  await page.getByRole('button', { name: 'Deshacer' }).click();
+  await expect(list.getByRole('button', { name: 'Event1' })).toHaveCount(0);
+  await page.keyboard.press('Control+s');
+  await expect.poll(there).not.toContain('[Event1]');
+
+  // The old one is gone, also after the page is loaded again
+  await openEditor(page);
+  await expect(page.locator('.editor-row')).toHaveCount(2);
+  await expect(page.locator('.editor-row', { hasText: 'Trash of a goblin' })).toContainText('Carpeta: TrashOfAGoblin');
+  await expect(page.locator('.editor-row', { hasText: 'Trash of a goblin' })).toContainText('En tu PC: Otro nombre');
+});

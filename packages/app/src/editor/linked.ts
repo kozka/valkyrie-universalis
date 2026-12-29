@@ -129,6 +129,23 @@ async function forget(root: string): Promise<void> {
   await store('readwrite', (all) => all.delete(keyOf(root))).catch(() => undefined);
 }
 
+/** Moves a scenario to another folder of the Editor, between one comparison and the next, and its link with it. */
+export function moveLink(root: string, move: () => string | null): Promise<void> {
+  const next = queue.then(async () => {
+    const to = move();
+    const link = links.get(keyOf(root));
+    if (to === null || link === undefined) return;
+    await forget(root);
+    link.root = to;
+    links.set(keyOf(to), link);
+    await keep(link);
+    namesChanged();
+    syncSoon(to);
+  });
+  queue = next.catch(() => undefined);
+  return next;
+}
+
 /** Leaves the scenario and the folder as they are, each on its own. */
 export async function unlink(root: string): Promise<void> {
   const note = noteOf(root);

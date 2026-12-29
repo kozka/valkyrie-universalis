@@ -14,6 +14,7 @@ import { Fold, Tool } from './chrome.tsx';
 import { Icon, typeIcon } from './Icon.tsx';
 import { setLayout, toggle, useLayout } from './layout.ts';
 import { say, useEditor } from './editorState.ts';
+import { FolderFix } from './folderName.tsx';
 import { ProblemLine } from './ProblemLine.tsx';
 import { back, change, currentSession, isIgnored, isLocked, lock, questHeading, select } from './session.ts';
 import { edi } from './text.ts';
@@ -44,6 +45,7 @@ function ProblemsOf({ where }: { where: (p: Problem) => boolean }) {
         {found.map((p, i) => (
           <li key={i} className={`editor-problem-${p.level}`}>
             <ProblemLine problem={p} where={false} texts />
+            <FolderFix problem={p} />
           </li>
         ))}
       </ul>

@@ -3328,6 +3328,10 @@ button.editor-status-item:disabled {
   width: 10rem;
 }
 
+.editor-analysis-knocked {
+  margin: 0;
+}
+
 .editor-analysis-note {
   margin: 0;
   color: var(--quiet);

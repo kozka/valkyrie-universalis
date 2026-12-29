@@ -1,6 +1,7 @@
 // The editor's analysis against real games: for each scenario of a folder (its .ini and .txt files, one folder each)
 // and the store's figures in stats.tsv (name, games, mean minutes, share won, declared minimum and maximum), it plays
-// the analysis and prints both. Not part of the usual run: CALIB=<folder> npx vitest run analysis-calibration.
+// the analysis and prints both. Not part of the usual run: CALIB=<folder> npx vitest run analysis-calibration
+// (CALIB_GAME=D2E for a folder made with --game D2E; DooM's pack is taken from the downloads).
 // Not ported from Valkyrie.
 import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
@@ -11,6 +12,8 @@ import { analyze } from '../src/editor/analysis/analyze.ts';
 
 const folder = process.env.CALIB ?? '';
 const only = process.env.CALIB_ONLY?.split(',') ?? null;
+const game = process.env.CALIB_GAME === 'D2E' ? 'D2E' : 'MoM';
+const packs = game === 'D2E' ? ['DooM', 'D1ED', 'SOTP'].map((p) => join(process.cwd(), `referencias/descargas/D2E/packs/${p}.valkyrieContentPack`)).filter((p) => existsSync(p)) : [];
 const runs = Number(process.env.CALIB_RUNS ?? 20);
 
 function walk(d: string): string[] {
@@ -18,7 +21,7 @@ function walk(d: string): string[] {
 }
 
 it.skipIf(folder.length === 0)("compares the analysis with the store's figures", { timeout: 3_600_000 }, async () => {
-  const env = createEnvironment('MoM', join(process.cwd(), 'packages/engine/data'), []);
+  const env = createEnvironment(game, join(process.cwd(), 'packages/engine/data'), packs);
   const rows: Record<string, unknown>[] = [];
   for (const line of readFileSync(join(folder, 'stats.tsv'), 'utf8').split('\n')) {
     const [name, games, duration, won] = line.split('\t');
@@ -57,6 +60,8 @@ it.skipIf(folder.length === 0)("compares the analysis with the store's figures",
           .join(' | '),
         rounds: Number((a.figures.reduce((s, f) => s + f.meanRounds, 0) / a.figures.length).toFixed(1)),
         spent: Object.fromEntries(Object.keys(a.figures[0]!.spent).map((k) => [k, Math.round(a.figures.reduce((s, f) => s + f.spent[k as keyof typeof f.spent], 0) / a.figures.length)])),
+        ...(a.figures[0]!.descent !== undefined ? { knockouts: Number((a.figures.reduce((s, f) => s + f.descent!.knockouts, 0) / a.figures.length).toFixed(1)) } : {}),
+        advice: a.advice.map((x) => x.key.replace('ANALYSIS_', '')),
         seconds: Math.round((Date.now() - started) / 1000),
       };
       rows.push(row);
