@@ -123,10 +123,10 @@ test('edits the scenario in the graph, and every change is one step back', async
 
   // A button's port, pressed: a new event at the end of that button's list, chosen
   await graph.locator('[data-graph-id="EventWin#0"] .graph-port').click();
-  await expect(title).toHaveText('Event0');
+  await expect(title).toHaveText('EventWin_1');
   await expect(undo).toHaveAttribute('title', 'Evento nuevo desde EventWin');
-  await page.locator('.editor-components').getByRole('button', { name: 'EventWin' }).click();
-  expect(await sectionOf(page)).toContain('event1=Event0');
+  await page.locator('.editor-components').getByRole('button', { name: 'EventWin', exact: true }).click();
+  expect(await sectionOf(page)).toContain('event1=EventWin_1');
 
   // Dragged from a port onto another event: linked
   await page.getByLabel('Filas: qué empieza cada una').selectOption({ index: 1 });

@@ -8,6 +8,7 @@ import { StringKey } from '../Content/StringKey.ts';
 import { Game } from '../Game.ts';
 import { floatTryParse, intTryParse } from '../platform/CSharp.ts';
 import { netAdd } from '../platform/NetDictionary.ts';
+import { ChildNames } from './ChildNames.ts';
 import { componentItem, contentItem, newComponentItem, type SelectionItem } from './SelectionTraits.ts';
 
 const NAME = new StringKey('val', 'NAME');
@@ -18,10 +19,8 @@ function components(): Map<string, QuestData.QuestComponent> {
 }
 
 /** A new component of a type, named as Valkyrie names it: the type and the lowest number not taken. */
-function make(type: 'Event' | 'Activation'): string {
-  let i = 0;
-  while (components().has(type + i)) i++;
-  const name = type + i;
+function make(type: 'Event' | 'Activation', from: QuestData.CustomMonster): string {
+  const name = ChildNames.next(type, from);
   netAdd(components(), name, type === 'Event' ? new QuestData.Event(name) : new QuestData.Activation(name));
   return name;
 }
@@ -90,7 +89,7 @@ export const EditorComponentCustomMonster = {
   /** A Descent activation at the end (-1) or in place of one, written without its Activation prefix; {NEW:Activation} makes it. */
   // Valkyrie: EditorComponentCustomMonster.cs EditorComponentCustomMonster.SelectAddActivation
   selectAddActivation(monster: QuestData.CustomMonster, index: number, key: string): string {
-    const toAdd = key === '{NEW:Activation}' ? make('Activation') : key;
+    const toAdd = key === '{NEW:Activation}' ? make('Activation', monster) : key;
     const short = toAdd.substring('Activation'.length);
     if (index !== -1) monster.activations[index] = short;
     else monster.activations = [...monster.activations, short];
@@ -110,7 +109,7 @@ export const EditorComponentCustomMonster = {
       monster.activations = [];
       return '';
     }
-    const toAdd = key === '{NEW:Event}' ? make('Event') : key;
+    const toAdd = key === '{NEW:Event}' ? make('Event', monster) : key;
     monster.activations = [toAdd];
     return toAdd;
   },
@@ -276,13 +275,13 @@ export const EditorComponentCustomMonster = {
 
   // Valkyrie: EditorComponentCustomMonster.cs EditorComponentCustomMonster.SelectSetEvade
   selectSetEvade(monster: QuestData.CustomMonster, evade: string): string {
-    monster.evadeEvent = evade === '{NEW:Event}' ? make('Event') : evade;
+    monster.evadeEvent = evade === '{NEW:Event}' ? make('Event', monster) : evade;
     return monster.evadeEvent;
   },
 
   // Valkyrie: EditorComponentCustomMonster.cs EditorComponentCustomMonster.SelectSetHorror
   selectSetHorror(monster: QuestData.CustomMonster, horror: string): string {
-    monster.horrorEvent = horror === '{NEW:Event}' ? make('Event') : horror;
+    monster.horrorEvent = horror === '{NEW:Event}' ? make('Event', monster) : horror;
     return monster.horrorEvent;
   },
 };

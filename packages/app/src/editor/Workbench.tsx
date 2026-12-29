@@ -21,9 +21,13 @@ import { pathFrom, samePath } from './campaign.ts';
 import { Menu, Splitter, Tool, type MenuEntry } from './chrome.tsx';
 import { EditorMap, duplicatePiece, showAllPieces, turnSelected } from './EditorMap.tsx';
 import { openQuest } from './EditorScreen.tsx';
-import { go, leaveField, openInCampaign, say, showTab, useEditor, type BottomTab } from './editorState.ts';
+import { go, leaveField, openInCampaign, say, showTab, useEditor, type BottomTab, selectName } from './editorState.ts';
 import { downloadPackage, exportScenario } from './files.ts';
+import { addDropped, bringsFiles, useMedia } from './addMedia.ts';
 import { Files } from './Files.tsx';
+import { LinkAsk, LinkSign } from './LinkBar.tsx';
+import { canLink, linkToFolder, unlink, useLinks } from './linked.ts';
+import { Media } from './Media.tsx';
 import { EventTree } from './EventTree.tsx';
 import { GraphPanel } from './graph/GraphPanel.tsx';
 import { Icon, typeIcon } from './Icon.tsx';
@@ -33,7 +37,7 @@ import { ProblemsPanel } from './ProblemsPanel.tsx';
 import { VariablesPanel } from './VariablesPanel.tsx';
 import { Properties } from './Properties.tsx';
 import { RightPanel } from './RightPanel.tsx';
-import { back, currentSession, dropDraft, isIgnored, questHeading, recoverDraft, redo, reloaded, saved, textsNow, undo } from './session.ts';
+import { back, currentSession, dropDraft, leaveUnsaved, isIgnored, questHeading, recoverDraft, redo, reloaded, saved, textsNow, undo } from './session.ts';
 import { startTest } from './test.ts';
 import { TextsPanel } from './TextsPanel.tsx';
 import { edi, keptAt } from './text.ts';
@@ -123,7 +127,11 @@ function BottomPanel({ folder }: { folder: string }) {
           ) : tab === 'analysis' ? (
             <AnalysisPanel folder={folder} />
           ) : tab === 'files' ? (
-            <Files folder={folder} />
+            <>
+              <Media folder={folder} />
+              <h3 className="editor-files-head">{edi('EDITOR_FILES_OTHER')}</h3>
+              <Files folder={folder} media={false} />
+            </>
           ) : (
             <Versions folder={folder} />
           )}
@@ -192,6 +200,9 @@ function save(): void {
 
 // Valkyrie: EditorTools.cs EditorTools.CreatePackage, which saves first
 function createPackage(name: string): void {
+  // Not in Valkyrie: saved before, so that a file moved does not go in the package under its old name too
+  QuestEditor.save();
+  if (!afterSave()) return;
   const made = downloadPackage();
   if (!afterSave()) return;
   say(made === 'ready' ? edi('EDITOR_PACKAGE_READY', name) : edi('EDITOR_PACKAGE_FAILED'));
@@ -456,7 +467,7 @@ export function Workbench({ path }: { path: string }) {
       } else if (e.key === 'F2') {
         e.preventDefault();
         if (!useLayout.getState().left) setLayout({ left: true });
-        setTimeout(() => document.querySelector<HTMLInputElement>('[data-editor-rename]')?.select());
+        setTimeout(() => selectName());
       } else if (ctrl || e.altKey || typing) {
         return;
       } else if (lower === 'r') {
@@ -485,7 +496,23 @@ export function Workbench({ path }: { path: string }) {
     };
     window.addEventListener('keydown', key);
     window.addEventListener('beforeunload', unload);
+    // Files dropped anywhere else are added too, rather than the browser leaving the editor to show them
+    const over = (e: DragEvent) => {
+      if (bringsFiles(e)) e.preventDefault();
+    };
+    const drop = (e: DragEvent) => {
+      if (e.defaultPrevented || !bringsFiles(e)) return;
+      e.preventDefault();
+      showTab('files');
+      void addDropped(e.dataTransfer!, null);
+    };
+    window.addEventListener('dragover', over);
+    window.addEventListener('drop', drop);
     return () => {
+      window.removeEventListener('dragover', over);
+      window.removeEventListener('drop', drop);
+      useMedia.getState().asking?.answer('cancel');
+      useMedia.setState({ chosen: [], asking: null });
       window.removeEventListener('keydown', key);
       window.removeEventListener('beforeunload', unload);
     };
@@ -503,7 +530,7 @@ export function Workbench({ path }: { path: string }) {
         openInCampaign(null);
         if (target === null) return;
         // Left on purpose: what was not saved goes with it
-        if (currentSession().dirty) dropDraft();
+        leaveUnsaved();
         openQuest(target);
       } else if (what === 'reload') {
         // Valkyrie: EditorMenu.cs EditorMenu.Create (Reload)
@@ -511,8 +538,10 @@ export function Workbench({ path }: { path: string }) {
         reloaded();
       } else {
         // Left on purpose: what was not saved goes with it
-        if (currentSession().dirty) dropDraft();
+        leaveUnsaved();
         if (what === 'menu') {
+          // The editor opens again on its list: this scenario is closed
+          useEditor.setState({ view: { name: 'list' }, message: null });
           GameStateManager.mainMenu();
         } else {
           // The list does not need the scenario: it goes, as GameStateManager.MainMenu would take it
@@ -535,12 +564,18 @@ export function Workbench({ path }: { path: string }) {
   }, [opening]);
   useEffect(() => () => openInCampaign(null), []);
 
+  const linked = useLinks((s) => s.names.get(session.root.toLowerCase()));
   // The rest of Valkyrie's editor menu and of its Tools, and what Universalis adds there
   const menu: MenuEntry[] = [
     { label: val('SAVE'), icon: 'save', keys: 'Ctrl+S', onSelect: () => run(save) },
     { label: val('RELOAD'), icon: 'reload', onSelect: () => ask('reload') },
     { label: edi('EDITOR_VERSIONS'), icon: 'history', onSelect: () => showTab('versions') },
     { label: edi('EDITOR_FILES'), icon: 'file', onSelect: () => showTab('files') },
+    ...(linked !== undefined
+      ? [{ label: edi('EDITOR_UNLINK'), icon: 'folder' as const, onSelect: () => void unlink(session.root).then(() => say(edi('EDITOR_UNLINKED', linked))) }]
+      : canLink()
+        ? [{ label: edi('EDITOR_LINK'), icon: 'folder' as const, onSelect: () => void linkToFolder(session.root).catch((e: unknown) => say(edi('EDITOR_LINK_FAILED', String(e)))) }]
+        : []),
     'separator',
     // An adventure goes in its campaign's package
     ...(adventure
@@ -566,6 +601,7 @@ export function Workbench({ path }: { path: string }) {
             <RichText text={questHeading()} />
           </h1>
           <span className="quiet editor-bar-folder">{edi('EDITOR_FOLDER', adventure ? Path.getFileName(session.root) + '/' + pathFrom(session.root, path) : Path.getFileName(path))}</span>
+          <LinkSign root={session.root} />
           <CampaignQuests folder={path} root={session.root} />
         </div>
         <div className="editor-bar-group" role="group" aria-label={edi('EDITOR_HISTORY')}>
@@ -612,6 +648,7 @@ export function Workbench({ path }: { path: string }) {
         {keysShown && <KeysWindow onClose={() => setKeysShown(false)} />}
       </header>
       <Draft />
+      <LinkAsk root={session.root} />
       <WritingWarning />
       <div className={'editor-panes' + (layout.left ? '' : ' editor-no-left') + (layout.right ? '' : ' editor-no-right')}>
         {layout.left ? (

@@ -6,6 +6,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
+  ChildNames,
   Application,
   ComponentText,
   Directory,
@@ -39,6 +40,7 @@ import {
   QuestEditor,
   QuestEditorData,
   QuestEditorHistory,
+  QuestEditorMedia,
   QuestEditorTexts,
   QuestEditorVersions,
   Random,
@@ -1362,6 +1364,156 @@ describe('QuestEditorTests', () => {
     expect((qd.components.get('Tile0') as QuestData.Tile).tileSideName).toBe('TileSideAlley1');
     // An event is not a piece
     expect(Game.get().qed!.duplicate('EventA', 1)).toBeNull();
+  });
+
+  describe('Media', () => {
+    const bytes = (n: number) => new Uint8Array([n]);
+    const at = (name: string) => (File.exists(QUEST + '/' + name) ? File.readAllBytes(QUEST + '/' + name)[0] : null);
+    const names = () => QuestEditorMedia.files(QUEST).map((f) => f.name);
+    /** The scenario with a picture and a sound in use, and one nobody names. */
+    const open = () => {
+      edit();
+      File.writeAllBytes(QUEST + '/img/map.png', bytes(1));
+      File.writeAllBytes(QUEST + '/Spanish/img/map.png', bytes(2));
+      File.writeAllBytes(QUEST + '/img/loose.png', bytes(3));
+      File.writeAllBytes(QUEST + '/snd/door.ogg', bytes(4));
+      const qd = Game.get().currentQuest!.qd;
+      const token = qd.components.get('TokenLook') as QuestData.Token;
+      token.customImage = 'img\\map.png';
+      token.music = ['snd/door.ogg', 'AudioMenu'];
+      (qd.components.get('EventA') as QuestData.Event).audio = 'snd/door.ogg';
+      QuestEditor.save();
+      return { qd, token };
+    };
+
+    it('Uses_SayWhoNamesEachFileWhateverItsSlashes', () => {
+      open();
+      expect(names()).toEqual(['img/cover.jpg', 'img/loose.png', 'img/map.png', 'snd/door.ogg', 'Spanish/img/map.png']);
+      expect(QuestEditorMedia.usesOf('img/cover.jpg')).toEqual(['Quest']);
+      expect(QuestEditorMedia.usesOf('img/map.png')).toEqual(['TokenLook']);
+      expect(QuestEditorMedia.usesOf('Spanish/img/map.png')).toEqual(['TokenLook']);
+      expect(QuestEditorMedia.usesOf('snd/door.ogg').sort()).toEqual(['EventA', 'TokenLook']);
+      expect(QuestEditorMedia.usesOf('img/loose.png')).toEqual([]);
+    });
+
+    it('Move_ChangesEveryPlaceAndLeavesTheOldNameUntilSaved', () => {
+      const { qd } = open();
+      expect(QuestEditorMedia.move(QUEST, [['img/map.png', 'maps/cave.png'], ['snd/door.ogg', 'snd/gate.ogg']])).toEqual([]);
+      const token = qd.components.get('TokenLook') as QuestData.Token;
+      expect(token.customImage).toBe('maps/cave.png');
+      expect(token.music).toEqual(['snd/gate.ogg', 'AudioMenu']);
+      expect((qd.components.get('EventA') as QuestData.Event).audio).toBe('snd/gate.ogg');
+      // The files on disk still name the old ones, which are not listed
+      expect([at('img/map.png'), at('maps/cave.png'), at('Spanish/maps/cave.png')]).toEqual([1, 1, 2]);
+      expect(names()).toEqual(['img/cover.jpg', 'img/loose.png', 'maps/cave.png', 'snd/gate.ogg', 'Spanish/maps/cave.png']);
+      expect(EditorComponentEvent.audioChoices().filter((c) => c.group === 'FILE').map((c) => c.value)).toEqual(['', 'snd/gate.ogg']);
+      QuestEditor.save();
+      QuestEditorMedia.settle();
+      expect([at('img/map.png'), at('Spanish/img/map.png'), at('snd/door.ogg')]).toEqual([null, null, null]);
+      expect([at('maps/cave.png'), at('snd/gate.ogg')]).toEqual([1, 4]);
+    });
+
+    it('Move_LeftWithoutSavingKeepsTheFilesAsTheyWere', () => {
+      open();
+      QuestEditorMedia.move(QUEST, [['img/map.png', 'a.png']]);
+      QuestEditorMedia.move(QUEST, [['a.png', 'b.png']]);
+      QuestEditorMedia.discard();
+      expect([at('img/map.png'), at('a.png'), at('b.png'), at('Spanish/img/map.png')]).toEqual([1, null, null, 2]);
+    });
+
+    it('Move_TakenBackByUndoGoesBackWhenSaved', () => {
+      open();
+      const history = new QuestEditorHistory();
+      history.record('one');
+      QuestEditorMedia.move(QUEST, [['img/map.png', 'a.png']]);
+      history.record('two');
+      QuestEditorMedia.move(QUEST, [['a.png', 'b.png']]);
+      history.undo();
+      expect((Game.get().currentQuest!.qd.components.get('TokenLook') as QuestData.Token).customImage).toBe('a.png');
+      expect(names()).toContain('a.png');
+      history.undo();
+      expect(names()).toContain('img/map.png');
+      expect(names()).not.toContain('a.png');
+      QuestEditor.save();
+      QuestEditorMedia.settle();
+      expect([at('img/map.png'), at('a.png'), at('b.png')]).toEqual([1, null, null]);
+    });
+
+    it('Move_BackToTheNameItHadLeavesOnlyThatOne', () => {
+      open();
+      QuestEditorMedia.move(QUEST, [['img/map.png', 'a.png']]);
+      expect(QuestEditorMedia.move(QUEST, [['a.png', 'img/map.png']])).toEqual([]);
+      expect([names().includes('img/map.png'), names().includes('a.png')]).toEqual([true, false]);
+      QuestEditorMedia.discard();
+      expect([at('img/map.png'), at('a.png')]).toEqual([1, null]);
+    });
+
+    it('Move_UndoneAfterSavingHasItsFileAgain', () => {
+      open();
+      const history = new QuestEditorHistory();
+      history.record('one');
+      QuestEditorMedia.move(QUEST, [['img/map.png', 'a.png']]);
+      QuestEditor.save();
+      QuestEditorMedia.settle();
+      expect(at('img/map.png')).toBe(null);
+      history.undo();
+      QuestEditorMedia.follow(QUEST);
+      expect([at('img/map.png'), at('Spanish/img/map.png'), names().includes('a.png')]).toEqual([1, 2, false]);
+      history.redo();
+      expect(names()).toContain('a.png');
+      QuestEditor.save();
+      QuestEditorMedia.settle();
+      expect([at('img/map.png'), at('a.png')]).toEqual([null, 1]);
+    });
+
+    it('Move_AFileNobodyNamesMovesAtOnceAndNeverOverAnother', () => {
+      open();
+      expect(QuestEditorMedia.move(QUEST, [['img/loose.png', 'img/cover.jpg']])).toEqual(['img/loose.png']);
+      expect(at('img/cover.jpg')).toBe(0xff);
+      QuestEditorMedia.move(QUEST, [['img/loose.png', 'spare/loose.png']]);
+      expect([at('img/loose.png'), at('spare/loose.png')]).toEqual([null, 3]);
+      // Only its letter case
+      QuestEditorMedia.move(QUEST, [['spare/loose.png', 'spare/Loose.png']]);
+      expect(names()).toContain('spare/Loose.png');
+      expect(at('spare/Loose.png')).toBe(3);
+    });
+
+    it('CleanName_IsOneEveryListCanHold', () => {
+      expect(QuestEditorMedia.cleanName('Mis fotos\\Callejón (2).JPEG')).toBe('Mis_fotos/Callejon_2_.jpg');
+      expect(QuestEditorMedia.freeName(QUEST, 'nothing.png')).toBe('nothing.png');
+      open();
+      expect(QuestEditorMedia.freeName(QUEST, 'img/map.png')).toBe('img/map_2.png');
+    });
+  });
+
+  it('ChildNames_TakeTheNameOfTheOneTheyAreMadeFrom', () => {
+    edit();
+    const qed = Game.get().qed!;
+    const components = Game.get().currentQuest!.qd.components;
+    const event = (name: string) => components.get(name) as QuestData.Event;
+    const token = qed.newComponent('Token')!;
+    EditorComponentEvent.addButton(event(token));
+    const from = (name: string) => EditorComponentEvent.selectAddEvent(event(name), 0, 1, false, '{NEW:Event}');
+    const name = EditorComponent.renameFinished(event(token), '_lever');
+    const plain = from(name);
+    expect(plain).toMatch(/^Event\d+$/);
+    ChildNames.inherit = true;
+    try {
+      expect(from(name)).toBe('Event_lever');
+      expect(from(name)).toBe('Event_lever_1');
+      EditorComponentEvent.addButton(event('Event_lever_1'));
+      expect(from('Event_lever_1')).toBe('Event_lever_2');
+      // Named by hand, it gives that name; one with only a number gives none
+      const ok = EditorComponent.renameFinished(event('Event_lever_2'), '_lever_ok');
+      EditorComponentEvent.addButton(event(ok));
+      expect(from(ok)).toBe('Event_lever_ok_1');
+      EditorComponentEvent.addButton(event(plain));
+      expect(from(plain)).toMatch(/^Event\d+$/);
+      expect(qed.newEvent(event(name))).toBe('Event_lever_2');
+      expect(qed.newComponent('Event')).toMatch(/^Event\d+$/);
+    } finally {
+      ChildNames.inherit = false;
+    }
   });
 
   it('LockedPieces_AreKeptBesideTheVersions', () => {

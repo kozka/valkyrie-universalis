@@ -36,6 +36,8 @@ import { uni, val } from '../ui/text.ts';
 import { byCampaign, type Adventure } from './campaign.ts';
 import { go, say, setFilter, useEditor } from './editorState.ts';
 import { exportScenario, importScenario } from './files.ts';
+import { Icon } from './Icon.tsx';
+import { askForFolder, canLink, linkedTo, loadLinks, openFolder, unlink, useLinks } from './linked.ts';
 import { QuestView } from './QuestView.tsx';
 import { beginSession } from './session.ts';
 import { edi } from './text.ts';
@@ -128,16 +130,22 @@ async function importGiven(files: FileList | null, folder: boolean): Promise<voi
   }
 }
 
+/** Opens a scenario from the list; for one linked to a folder, this press lets the browser ask for it (linked.ts). */
+function openLinked(path: string, root: string): void {
+  if (linkedTo(root) === null) run(() => openQuest(path));
+  else void askForFolder(root).finally(() => run(() => openQuest(path)));
+}
+
 /** More adventures than this are folded (The Lost Expedition's packages have a hundred maps). */
 const FOLDED_ADVENTURES = 12;
 
 /** A campaign's adventures, to open each, under its row. */
-function Adventures({ campaign, adventures }: { campaign: string; adventures: Adventure[] }) {
+function Adventures({ campaign, adventures }: { campaign: { name: string; path: string }; adventures: Adventure[] }) {
   const list = (
-    <ul aria-label={edi('EDITOR_ADVENTURES_OF', campaign)}>
+    <ul aria-label={edi('EDITOR_ADVENTURES_OF', campaign.name)}>
       {adventures.map((a) => (
         <li key={a.path}>
-          <button type="button" className="button" title={edi('EDITOR_FOLDER', a.folder)} onClick={() => run(() => openQuest(a.path))}>
+          <button type="button" className="button" title={edi('EDITOR_FOLDER', a.folder)} onClick={() => openLinked(a.path, campaign.path)}>
             {a.name}
           </button>
         </li>
@@ -164,20 +172,29 @@ function Adventures({ campaign, adventures }: { campaign: string; adventures: Ad
 function QuestRow({ entry, adventures, selection }: { entry: Listed; adventures: Adventure[]; selection: QuestEditSelection }) {
   const [confirming, setConfirming] = useState(false);
   const folder = Path.getFileName(entry.quest.path);
+  const linked = useLinks((s) => s.names.get(entry.quest.path.replace(/\\/g, '/').toLowerCase()));
   return (
     <li className="editor-row">
-      <button type="button" className="editor-open" onClick={() => run(() => openQuest(entry.quest.path))}>
+      <button type="button" className="editor-open" onClick={() => openLinked(entry.quest.path, entry.quest.path)}>
         <span className="editor-name">{entry.name}</span>
         <span className="editor-folder quiet">{edi('EDITOR_FOLDER', folder)}</span>
+        {linked !== undefined && (
+          <span className="editor-linked-to">
+            <Icon name="folder" />
+            {edi('EDITOR_LINKED_TO', linked)}
+          </span>
+        )}
       </button>
       {confirming ? (
         <span className="editor-confirm" role="alert">
-          <span>{edi('EDITOR_DELETE_CONFIRM', entry.name)}</span>
+          <span>{linked === undefined ? edi('EDITOR_DELETE_CONFIRM', entry.name) : edi('EDITOR_DELETE_LINKED', entry.name, linked)}</span>
           <button
             type="button"
             className="button back"
             onClick={() =>
               run(() => {
+                // The folder of the computer stays as it is
+                if (linked !== undefined) void unlink(entry.quest.path);
                 selection.delete(entry.key);
                 say(edi('EDITOR_DELETED', entry.name));
               })
@@ -203,7 +220,7 @@ function QuestRow({ entry, adventures, selection }: { entry: Listed; adventures:
         </span>
       )}
       {/* Not in Valkyrie, which lists them apart, each as a scenario */}
-      {adventures.length > 0 && <Adventures campaign={entry.name} adventures={adventures} />}
+      {adventures.length > 0 && <Adventures campaign={{ name: entry.name, path: entry.quest.path }} adventures={adventures} />}
     </li>
   );
 }
@@ -244,6 +261,18 @@ function QuestList() {
   const { found: rows, apart: away } = matching(selection.questList, filter);
   const fileInput = useRef<HTMLInputElement>(null);
   const folderInput = useRef<HTMLInputElement>(null);
+  useEffect(() => void loadLinks(), []);
+  const openLinkedFolder = () =>
+    void openFolder()
+      .then((opened) => {
+        if (opened === null) return;
+        run(() => {
+          if (opened.made && playingDoom()) askForPack(opened.root, DOOM_PACK);
+          openQuest(opened.root);
+          if (opened.made) say(edi('EDITOR_LINK_NEW', Path.getFileName(opened.root)));
+        });
+      })
+      .catch((e: unknown) => say(edi('EDITOR_LINK_FAILED', e instanceof Error ? e.message : String(e))));
   const game = Game.get();
   return (
     <main className="screen editor">
@@ -268,6 +297,11 @@ function QuestList() {
           {CommonStringKeys.BACK.translate()}
         </button>
         <span className="editor-tools">
+          {canLink() && (
+            <button type="button" className="button" title={edi('EDITOR_OPEN_FOLDER_NOTE')} onClick={openLinkedFolder}>
+              {edi('EDITOR_OPEN_FOLDER')}
+            </button>
+          )}
           <button type="button" className="button" onClick={() => fileInput.current?.click()}>
             {edi('EDITOR_IMPORT_FILE')}
           </button>

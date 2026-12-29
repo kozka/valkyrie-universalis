@@ -14,6 +14,8 @@ import { Directory, Path, SearchOption } from '../platform/SystemIO.ts';
 import { EventManager } from '../Quest/EventManager.ts';
 import { ColorUtil } from '../UI/ColorUtil.ts';
 import { ValkyrieConstants } from '../ValkyrieConstants.ts';
+import { ChildNames } from './ChildNames.ts';
+import { QuestEditorMedia } from './QuestEditorMedia.ts';
 import { EditorComponentVarTestsUtil } from './EditorComponentVarTestsUtil.ts';
 
 const CONTINUE = new StringKey('val', 'CONTINUE');
@@ -39,12 +41,6 @@ function components(): Map<string, QuestData.QuestComponent> {
 }
 
 /** The first free name of a type: the type and the lowest number not taken. */
-function nextName(type: string): string {
-  let i = 0;
-  while (components().has(type + i)) i++;
-  return type + i;
-}
-
 /** A dialog as a game shows it (EditorComponentEvent.preview): its text, and its buttons' labels with their colours. */
 export interface EventPreview {
   text: string;
@@ -159,7 +155,8 @@ export const EditorComponentEvent = {
     const folder = Path.getDirectoryName(game.currentQuest!.qd.questPath)!;
     const choices: EditorChoice[] = [{ value: '', group: 'FILE' }];
     for (const file of Directory.getFiles(folder, '*.ogg', SearchOption.AllDirectories)) {
-      choices.push({ value: file.substring(folder.length + 1), group: 'FILE' });
+      const name = file.substring(folder.length + 1);
+      if (!QuestEditorMedia.isLeft(name)) choices.push({ value: name, group: 'FILE' });
     }
     for (const [name] of game.cd.getAll(AudioData)) choices.push({ value: name, group: 'FFG' });
     return choices;
@@ -216,7 +213,7 @@ export const EditorComponentEvent = {
     let target = component;
     const make = (type: string, created: (name: string) => QuestData.QuestComponent, board: boolean) => {
       if (component !== '{NEW:' + type + '}') return;
-      target = nextName(type);
+      target = ChildNames.next(type, event);
       const made = created(target);
       netAdd(components(), target, made);
       if (board) {
@@ -339,7 +336,7 @@ export const EditorComponentEvent = {
     let toAdd = eventName;
     const make = (type: string, created: (name: string) => QuestData.QuestComponent) => {
       if (eventName !== '{NEW:' + type + '}') return;
-      toAdd = nextName(type);
+      toAdd = ChildNames.next(type, event);
       netAdd(components(), toAdd, created(toAdd));
     };
     make('Event', (name) => new QuestData.Event(name));

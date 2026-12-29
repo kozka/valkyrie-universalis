@@ -6,14 +6,16 @@
 // tools: the grid and the snapping (off, a piece goes where it is dropped, as with Shift), the zoom, everything in
 // view, and the turn of the selected piece, which Ctrl or Alt with the wheel also turns. Not ported from Valkyrie, whose
 // editor places a piece with a Position button and a click.
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { EditorComponentDoor, EditorComponentTile, EditorComponentToken, Game, Mathf, QUEST_SELECTION, QuestData, Vector3, type GameObject } from '@universalis/engine';
 import { getBoardTilt, setBoardTilt } from '../board/Board.ts';
 import '../board/board.css';
 import { probe } from '../board/BoardView.tsx';
 import { run } from '../ui/run.ts';
 import { Tool } from './chrome.tsx';
+import { MEDIA_DRAG, addDropped, bringsFiles, draggedMedia } from './addMedia.ts';
 import { MapMenu, type MapPress } from './MapMenu.tsx';
+import { MediaDropMenu } from './Media.tsx';
 import { EditorBoard } from './EditorBoard.ts';
 import { leaveField, useEditor } from './editorState.ts';
 import { toggle, useLayout } from './layout.ts';
@@ -174,6 +176,7 @@ export function EditorMap() {
   const canvas = useRef<HTMLDivElement>(null);
   const status = useRef<HTMLParagraphElement>(null);
   const [menu, setMenu] = useState<MapPress | null>(null);
+  const [dropped, setDropped] = useState<{ press: MapPress; name: string } | null>(null);
   useEffect(() => {
     const host = stage.current!;
     // Seen from above, the way a scenario is laid out; the player's own lean comes back afterwards
@@ -330,6 +333,30 @@ export function EditorMap() {
       if (names.length > 0) run(() => select(names[0]!, true));
       setMenu({ x: e.clientX - rect.left, y: e.clientY - rect.top, at, names });
     };
+    // Not in Valkyrie: a picture or a sound dropped on the map, from the gallery or from the computer, asks what it is for
+    const dragOver = (e: DragEvent) => {
+      if (!bringsFiles(e) && !e.dataTransfer?.types.includes(MEDIA_DRAG)) return;
+      e.preventDefault();
+      e.dataTransfer!.dropEffect = 'copy';
+      const names = pressedAt(board, board.pointAt(e.clientX, e.clientY));
+      if (status.current !== null) status.current.textContent = names.join(' / ');
+    };
+    const drop = (e: DragEvent) => {
+      const own = e.dataTransfer?.types.includes(MEDIA_DRAG) === true;
+      if (!own && !bringsFiles(e)) return;
+      e.preventDefault();
+      const rect = host.getBoundingClientRect();
+      const at = board.pointAt(e.clientX, e.clientY);
+      const press = { x: e.clientX - rect.left, y: e.clientY - rect.top, at, names: pressedAt(board, at) };
+      const show = (name: string | undefined) => {
+        if (name !== undefined && shownBoard === board) setDropped({ press, name });
+      };
+      if (own) show(draggedMedia()[0]);
+      // Several files at once are only added: each is for its own place
+      else void addDropped(e.dataTransfer!, null).then((names) => names.length === 1 && show(names[0]));
+    };
+    host.addEventListener('dragover', dragOver);
+    host.addEventListener('drop', drop);
     host.addEventListener('contextmenu', context);
     host.addEventListener('wheel', wheel, { capture: true, passive: false });
     host.addEventListener('pointerdown', down, { capture: true });
@@ -341,6 +368,8 @@ export function EditorMap() {
     return () => {
       unwatch();
       if (shownBoard === board) shownBoard = null;
+      host.removeEventListener('dragover', dragOver);
+      host.removeEventListener('drop', drop);
       host.removeEventListener('contextmenu', context);
       host.removeEventListener('wheel', wheel, { capture: true });
       host.removeEventListener('pointerdown', down, { capture: true });
@@ -353,6 +382,7 @@ export function EditorMap() {
       setBoardTilt(tilt);
     };
   }, []);
+  const closeDropped = useCallback(() => setDropped(null), []);
   return (
     <div className="editor-map-box">
       <div className={'board-stage editor-map' + (placing ? ' editor-map-placing' : '')} ref={stage}>
@@ -360,6 +390,7 @@ export function EditorMap() {
         <p className="editor-map-status" ref={status} aria-hidden="true" />
       </div>
       {menu !== null && <MapMenu key={`${menu.x},${menu.y}`} press={menu} onClose={() => setMenu(null)} />}
+      {dropped !== null && <MediaDropMenu press={dropped.press} name={dropped.name} onClose={closeDropped} />}
       <MapTools />
       {staged && <UIStage />}
       {showing && <DialogShow />}

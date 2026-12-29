@@ -27,8 +27,101 @@ EDITOR_PACKAGE_READY,Paquete de {0} listo: el escenario, su manifiesto y su port
 EDITOR_PACKAGE_FAILED,No se pudo hacer el paquete.
 EDITOR_SAVED,Guardado.
 EDITOR_SAVE_REFUSED,No se ha guardado: estos textos no se leerían igual: {0}
+EDITOR_OPEN_FOLDER,Abrir carpeta del PC
+EDITOR_OPEN_FOLDER_NOTE,Lo que guardes se escribe también en la carpeta, y lo que cambie allí entra aquí
+EDITOR_LINK,Vincular a una carpeta del PC
+EDITOR_UNLINK,Desvincular de la carpeta del PC
+EDITOR_UNLINKED,Desvinculado de «{0}»: la carpeta y el escenario se quedan como están.
+EDITOR_LINKED_TO,En tu PC: {0}
+EDITOR_LINK_WORKING,Igualando con la carpeta…
+EDITOR_LINK_ASLEEP,Volver a conectar «{0}»
+EDITOR_LINK_WAITING,«{0}» tiene cambios por decidir
+EDITOR_LINK_BROKEN,La carpeta «{0}» no está al día: reintentar
+EDITOR_LINK_SAVED,Guardado, también en tu PC («{0}»).
+EDITOR_LINK_MADE,Vinculado a «{0}», con los ficheros del escenario dentro.
+EDITOR_LINK_NEW,La carpeta estaba vacía: «{0}» es un escenario nuevo, que se escribe en ella.
+EDITOR_LINK_MADE_TEXT,Vinculado a «{0}». En Windows el navegador no deja escribir ficheros .ini, así que allí se llaman quest.ini.txt, events.ini.txt…; Exportar los saca con su nombre.
+EDITOR_LINK_HIDDEN,No se ve ningún escenario en «{0}». En Windows el navegador no enseña los ficheros .ini: si los tiene, tráelo con «Importar una carpeta» y luego vincúlalo a una carpeta vacía, en su menú ☰.
+EDITOR_LINK_NAMES,el navegador no admite estos nombres, y lo demás sí está escrito: {0}. Cámbiaselos.
+EDITOR_LINK_NOT_SAVED,Guardado en el navegador, pero no en la carpeta: {0}
+EDITOR_LINK_TWINS,En «{0}» estos están como .ini y como .ini.txt, y no dicen lo mismo: {1}. Deja solo el bueno de cada uno y vuelve a intentarlo.
+EDITOR_LINK_CAME,Han entrado {0} ficheros cambiados en la carpeta.
+EDITOR_LINK_CAME_ONE,Ha entrado {0}, cambiado en la carpeta.
+EDITOR_LINK_TAKEN,«{0}» ya tiene un escenario. Para trabajar en ese, ábrelo desde la lista con «Abrir carpeta del PC».
+EDITOR_LINK_SEVERAL,«{0}» tiene varios escenarios: elige la carpeta de uno.
+EDITOR_LINK_OTHER_GAME,«{0}» tiene un escenario de otro juego: ábrelo desde el editor de ese juego.
+EDITOR_LINK_LOST,La carpeta «{0}», o algo de dentro, ya no está donde estaba.
+EDITOR_LINK_BUSY,Otro programa está usando un fichero de la carpeta.
+EDITOR_LINK_FAILED,No se ha podido leer o escribir en la carpeta: {0}
+EDITOR_LINK_BOTH,Han cambiado aquí y en la carpeta: {0}. ¿Con cuáles te quedas? Los otros textos se guardan en Versiones; las otras imágenes y sonidos se pierden.
+EDITOR_LINK_KEEP_EDITOR,Los del editor
+EDITOR_LINK_KEEP_FOLDER,Los de la carpeta
+EDITOR_LINK_GONE,Ya no están en la carpeta: {0}.
+EDITOR_LINK_WRITE_AGAIN,Volver a escribirlos allí
+EDITOR_LINK_REMOVE_TOO,Quitarlos también del escenario
+EDITOR_LINK_LATER,Ahora no
+EDITOR_DELETE_LINKED,¿Borrar «{0}» del editor? La carpeta «{1}» de tu PC se queda como está.
+EDITOR_MEDIA_DELETE_LINKED,También se borra de la carpeta «{0}» de tu PC.
+EDITOR_COPY_NAME,Copiar el nombre
+EDITOR_NAME_COPIED,{0} copiado.
+EDITOR_NAME_NOT_COPIED,El navegador no ha dejado copiar el nombre.
+EDITOR_INHERIT_NAMES,Lo que se crea desde aquí hereda el nombre
+EDITOR_INHERIT_NAMES_ON,Lo que se crea desde aquí hereda su nombre (EventPuerta desde TokenPuerta, y luego EventPuerta_1…). Pulsa para Event0, Event1…
+EDITOR_INHERIT_NAMES_OFF,Lo que se crea desde aquí se llama Event0, Event1… Pulsa para que herede este nombre
 EDITOR_FILES,Ficheros
 EDITOR_FILE_SIZE,{0} KB
+EDITOR_FILES_OTHER,Los demás ficheros del escenario
+EDITOR_FILE_SIZE_MB,{0} MB
+EDITOR_MEDIA_ADD,Añadir ficheros
+EDITOR_MEDIA_ADD_FOLDER,Añadir una carpeta
+EDITOR_MEDIA_NEW_FOLDER,Nueva carpeta
+EDITOR_MEDIA_RENAME_FOLDER,Cambiar el nombre de la carpeta
+EDITOR_MEDIA_DELETE_FOLDER,Eliminar la carpeta vacía
+EDITOR_MEDIA_SEARCH,Buscar imágenes y sonidos
+EDITOR_MEDIA_SHOW,Mostrar
+EDITOR_MEDIA_SHOW_ALL,Todo ({0})
+EDITOR_MEDIA_SHOW_PICTURE,Imágenes ({0})
+EDITOR_MEDIA_SHOW_SOUND,Sonidos ({0})
+EDITOR_MEDIA_SHOW_UNUSED,Sin usar ({0})
+EDITOR_MEDIA_SHOW_HEAVY,Pesan mucho ({0})
+EDITOR_MEDIA_EMPTY,Arrastra aquí imágenes y sonidos, o una carpeta entera. Valkyrie admite imágenes PNG y JPG y sonidos OGG.
+EDITOR_MEDIA_TOP,Carpeta del escenario
+EDITOR_MEDIA_FOLDER,Carpeta
+EDITOR_MEDIA_NAME,Nombre del fichero
+EDITOR_MEDIA_CHOSEN,Fichero elegido
+EDITOR_MEDIA_MANY,{0} ficheros elegidos
+EDITOR_MEDIA_NOBODY,No lo usa nadie.
+EDITOR_MEDIA_UNUSED,Sin usar
+EDITOR_MEDIA_USED_ONE,1 uso
+EDITOR_MEDIA_USED,{0} usos
+EDITOR_MEDIA_USED_BY,Lo usan:
+EDITOR_MEDIA_COVER,Portada
+EDITOR_MEDIA_HEAVY_NOTE,pesa mucho: tarda en descargarse
+EDITOR_MEDIA_AS_COVER,Usar de portada
+EDITOR_MEDIA_PUT_ON,Poner en {0}
+EDITOR_MEDIA_REPLACE,Cambiar por otro
+EDITOR_MEDIA_REPLACED,{0} cambiado.
+EDITOR_MEDIA_REPLACE_THEM,Sustituir
+EDITOR_MEDIA_KEEP_BOTH,Quedarse con los dos
+EDITOR_MEDIA_SAME_ONE,Ya hay un fichero llamado {0}.
+EDITOR_MEDIA_SAME,Ya hay {0} ficheros con esos nombres: {1}.
+EDITOR_MEDIA_TAKEN,Sin mover, porque ya hay un fichero con ese nombre: {0}.
+EDITOR_MEDIA_MOVE_STEP,Mover {0}
+EDITOR_MEDIA_ADDED_ONE,{0} añadido.
+EDITOR_MEDIA_ADDED,{0} ficheros añadidos.
+EDITOR_MEDIA_REFUSED,Sin añadir, conviértelo antes a PNG, JPG u OGG Vorbis: {0}.
+EDITOR_MEDIA_NONE,No había imágenes ni sonidos que añadir.
+EDITOR_MEDIA_FAILED,No se han podido leer los ficheros.
+EDITOR_MEDIA_DELETED,{0} ficheros borrados.
+EDITOR_MEDIA_DELETE_CONFIRM,¿Eliminar {0}? No se puede deshacer.
+EDITOR_MEDIA_DELETE_MANY,¿Eliminar estos {0} ficheros? No se puede deshacer.
+EDITOR_MEDIA_DELETE_USED,En uso por: {0}.
+EDITOR_MEDIA_USE,Usar {0}
+EDITOR_MEDIA_PICTURE_OF,Imagen de {0}
+EDITOR_MEDIA_SOUND_OF,Sonido de {0}
+EDITOR_MEDIA_SOUND_NOWHERE,Está en el escenario. Suéltalo sobre una ficha para que suene con ella.
+EDITOR_MEDIA_NEW_TOKEN,Nueva ficha con ella
+EDITOR_MEDIA_NEW_TILE,Nueva loseta con ella
 EDITOR_PROBLEMS,Problemas
 EDITOR_BREAKS,Rompen Valkyrie ({0})
 EDITOR_WRONG,No harán lo que quería el autor ({0})

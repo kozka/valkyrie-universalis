@@ -191,6 +191,11 @@ export class QuestEditorVersions {
     if (Directory.exists(folder)) Directory.delete(folder, true);
   }
 
+  /** Keeps these files (by name, from the quest's folder) as a version: what is about to be replaced some other way. */
+  static keepFiles(questFolder: string, files: ReadonlyMap<string, Uint8Array>): void {
+    if (files.size > 0) QuestEditorVersions.store(questFolder, Object.fromEntries(files));
+  }
+
   private static store(questFolder: string, files: Zippable): string {
     const folder = QuestEditorVersions.folderOf(questFolder);
     Directory.createDirectory(folder);

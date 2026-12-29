@@ -40,6 +40,12 @@ const PATHS = {
   history: 'M3 12a9 9 0 1 0 3-6.7M3 4v5h5M12 7v5l3 2',
   file: 'M6 3h8l4 4v14H6zM14 3v4h4',
   folder: 'M3 6h6l2 2h10v11H3z',
+  // A name and those that come from it
+  inherit: 'M4 4h9v5H4zM7 9v9h5M7 13.5h5M12 11h8v5h-8zM12 16h8v5h-8z',
+  pencil: 'M4 20l1-4L16.5 4.5l3 3L8 19zM14.5 6.5l3 3',
+  folderPlus: 'M3 6h6l2 2h10v11H3zM12 10.5v6M9 13.5h6',
+  picture: 'M4 5h16v14H4zM4 16l5-5 4 4 2-2 5 5M15.5 9.5h.01',
+  sound: 'M4 9.5h4l5-4v13l-5-4H4zM16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11',
   package: 'M12 3 3 7.5v9L12 21l9-4.5v-9zM3 7.5l9 4.5 9-4.5M12 12v9',
   download: 'M12 4v11M7 10l5 5 5-5M5 20h14',
   home: 'M4 11 12 4l8 7v9h-5v-6H9v6H4z',

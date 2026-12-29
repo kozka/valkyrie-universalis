@@ -7,6 +7,7 @@ import { QuestData } from '../Content/QuestData.ts';
 import { Game } from '../Game.ts';
 import { netAdd } from '../platform/NetDictionary.ts';
 import { VarTests } from '../Quest/VarTests.ts';
+import { ChildNames } from './ChildNames.ts';
 import { componentItem, contentItem, newComponentItem, type SelectionItem } from './SelectionTraits.ts';
 
 function components(): Map<string, QuestData.QuestComponent> {
@@ -83,9 +84,7 @@ export const EditorComponentItem = {
   selectInspectEvent(item: QuestData.QItem, eventName: string): string {
     let toAdd = eventName;
     if (eventName === '{NEW:Event}') {
-      let i = 0;
-      while (components().has('Event' + i)) i++;
-      toAdd = 'Event' + i;
+      toAdd = ChildNames.next('Event', item);
       netAdd(components(), toAdd, new QuestData.Event(toAdd));
     }
     item.inspect = toAdd;

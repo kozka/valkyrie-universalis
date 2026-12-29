@@ -13,6 +13,7 @@ import {
   QuestEditor,
   QuestEditorData,
   QuestEditorHistory,
+  QuestEditorMedia,
   QuestEditorVersions,
   QuestGraph,
   QUEST_SELECTION,
@@ -104,6 +105,13 @@ export function dropDraft(): void {
   redraw();
 }
 
+/** The scenario is left on purpose: what was not saved goes with it, the files moved too. */
+export function leaveUnsaved(): void {
+  if (!session.dirty) return;
+  QuestEditorMedia.discard();
+  dropDraft();
+}
+
 export function currentSession(): Readonly<Session> {
   return session;
 }
@@ -147,6 +155,12 @@ export function change(label: string, action: () => void): void {
   changed();
 }
 
+/** Pictures or sounds were added, changed or deleted: the .ini files are as they were. */
+export function mediaChanged(): void {
+  recheckSoon();
+  redraw();
+}
+
 /** After a change made some other way (Reload forgets the history instead). */
 export function changed(): void {
   forgetLocks();
@@ -167,24 +181,29 @@ function keepDraftSoon(): void {
 }
 
 export function undo(): void {
-  if (session.history.undo()) changed();
+  undoSteps(1);
 }
 
 export function redo(): void {
-  if (session.history.redo()) changed();
+  redoSteps(1);
 }
 
 /** Takes back that many changes at once (the history panel): the quest is checked once, at the end. */
 export function undoSteps(count: number): void {
   let done = false;
   for (let i = 0; i < count && session.history.undo(); i++) done = true;
-  if (done) changed();
+  if (done) went();
 }
 
 export function redoSteps(count: number): void {
   let done = false;
   for (let i = 0; i < count && session.history.redo(); i++) done = true;
-  if (done) changed();
+  if (done) went();
+}
+
+function went(): void {
+  QuestEditorMedia.follow(session.folder);
+  changed();
 }
 
 /** What was selected, the latest first and each once, from the selection stack of Valkyrie's ⇦ (QuestEditorData). */
@@ -204,6 +223,7 @@ export function recentSelections(): string[] {
 /** The quest was saved: nothing is left to save. */
 export function saved(): void {
   session.dirty = false;
+  QuestEditorMedia.settle();
   dropDraft();
   recheck();
   redraw();
@@ -213,6 +233,10 @@ export function saved(): void {
 export function reloaded(): void {
   session.history.clear();
   session.dirty = false;
+  // A version from before a file was moved names it as it was
+  QuestEditorMedia.discard();
+  QuestEditorMedia.follow(session.folder);
+  QuestEditorMedia.settle();
   forgetLocks();
   dropDraft();
   recheck();

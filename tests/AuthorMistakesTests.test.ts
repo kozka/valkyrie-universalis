@@ -33,6 +33,7 @@ import {
   SaveManager,
   ShopInterface,
   ValkyrieDebug,
+  standInFile,
   type HTTPReply,
   type Quest,
 } from '@universalis/engine';
@@ -63,6 +64,10 @@ EventStart.text,Start.
 EventStart.button1,Continue
 SpawnNothing.text,A {type} appears.
 SpawnNothing.button1,Continue
+SpawnDog.text,A dog.
+SpawnDog.button1,Continue
+SpawnGhost.text,A ghost.
+SpawnGhost.button1,Continue
 PuzzleOdd.text,A riddle.
 PuzzleOdd.button1,Answer
 `;
@@ -140,6 +145,30 @@ puzzlelevel=1
 monster=MonsterNotThere
 buttons=1
 event1=
+
+[CustomMonsterDog]
+base=MonsterCultist
+image=dog.png
+imageplace=missing.png
+
+[SpawnDog]
+monster=CustomMonsterDog
+xposition=1
+yposition=1
+buttons=1
+event1=EventOpened
+
+[CustomMonsterGhost]
+base=MonsterCultist
+image=missing.png
+imageplace=missing.png
+
+[SpawnGhost]
+monster=CustomMonsterGhost
+xposition=1
+yposition=1
+buttons=1
+event1=EventOpened
 
 [EventOps]
 buttons=1
@@ -474,6 +503,22 @@ describe('In game', () => {
     expect(quest.monsters.length).toBe(before);
     expect(ui.lastDialog!.eventData.qEvent.sectionName).toBe('SpawnNothing');
     expect(ui.lastDialog!.eventData.getText()).toBe('A {type} appears.');
+  });
+
+  it('Spawn_AMissingPlacePictureUsesTheMonstersOwn', () => {
+    // La Persona Scomparsa's zombie dog asks for a picture that its package does not have
+    const quest = startQuest();
+    env.vfs.writeFile(QUEST + '/dog.png', () => standInFile('dog.png'), 10);
+    const places = vi.spyOn(ui, 'tokenCanvasAdd');
+    const placed = () => places.mock.calls.map(([o]) => o).filter((o) => o.name === 'MonsterSpawn').at(-1)!.image!;
+    for (const [spawn, picture] of [['SpawnDog', 'dog.png'], ['SpawnGhost', null]] as const) {
+      expect(() => quest.eManager.queueEvent(spawn)).not.toThrow();
+      expect(ui.lastDialog!.eventData.qEvent.sectionName).toBe(spawn);
+      expect(placed().sprite?.name.split('/').at(-1) ?? null).toBe(picture);
+      ui.lastDialog!.onButton(0);
+      expect(ui.lastDialog!.eventData.qEvent.sectionName).toBe('EventOpened');
+      ui.lastDialog!.onButton(0);
+    }
   });
 
   it('EventTriggerType_GoesOnWhenAnEventAddsAQuestChange', () => {

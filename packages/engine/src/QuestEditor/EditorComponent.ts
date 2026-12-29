@@ -10,6 +10,7 @@ import { substring } from '../platform/CSharp.ts';
 import { netAdd, netRemove } from '../platform/NetDictionary.ts';
 import { Directory, Path, SearchOption } from '../platform/SystemIO.ts';
 import { changeReference, QuestEditorData } from './QuestEditorData.ts';
+import { QuestEditorMedia } from './QuestEditorMedia.ts';
 import { contentItem, fileItem, type SelectionItem } from './SelectionTraits.ts';
 
 /**
@@ -20,7 +21,10 @@ export function questPictures(): string[] {
   const folder = Path.getDirectoryName(Game.get().currentQuest!.qd.questPath.replace(/\\/g, '/'))!;
   const found: string[] = [];
   for (const pattern of ['*.png', '*.jpg']) {
-    for (const file of Directory.getFiles(folder, pattern, SearchOption.AllDirectories)) found.push(file.replace(/\\/g, '/').substring(folder.length + 1));
+    for (const file of Directory.getFiles(folder, pattern, SearchOption.AllDirectories)) {
+      const name = file.replace(/\\/g, '/').substring(folder.length + 1);
+      if (!QuestEditorMedia.isLeft(name)) found.push(name);
+    }
   }
   return found;
 }

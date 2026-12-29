@@ -13,7 +13,7 @@ import { alphabetical } from './alphabetical.ts';
 import { Fold, Tool } from './chrome.tsx';
 import { Icon, typeIcon } from './Icon.tsx';
 import { setLayout, toggle, useLayout } from './layout.ts';
-import { useEditor } from './editorState.ts';
+import { say, useEditor } from './editorState.ts';
 import { ProblemLine } from './ProblemLine.tsx';
 import { back, change, currentSession, isIgnored, isLocked, lock, questHeading, select } from './session.ts';
 import { edi } from './text.ts';
@@ -142,6 +142,7 @@ function Rename({ component }: { component: QuestData.QuestComponent }) {
       <button type="submit" className="editor-tool" aria-label={CommonStringKeys.RENAME.translate()} title={CommonStringKeys.RENAME.translate()} disabled={same}>
         <Icon name="check" />
       </button>
+      <InheritNames />
     </form>
   );
 }
@@ -288,6 +289,22 @@ function DeleteAsk() {
   );
 }
 
+/** Not in Valkyrie: the component's name, to paste in another's. */
+function CopyName({ name }: { name: string }) {
+  const copy = () =>
+    void navigator.clipboard.writeText(name).then(
+      () => say(edi('EDITOR_NAME_COPIED', name)),
+      () => say(edi('EDITOR_NAME_NOT_COPIED')),
+    );
+  return <Tool icon="copy" label={edi('EDITOR_COPY_NAME')} onClick={copy} />;
+}
+
+/** Not in Valkyrie: whether what is made from here takes this name (ChildNames). */
+function InheritNames() {
+  const on = useLayout((s) => s.inheritNames);
+  return <Tool icon="inherit" label={edi('EDITOR_INHERIT_NAMES')} title={edi(on ? 'EDITOR_INHERIT_NAMES_ON' : 'EDITOR_INHERIT_NAMES_OFF')} pressed={on} onClick={() => setLayout({ inheritNames: !on })} />;
+}
+
 /** The panel's parts with their headings, folding, or all one after another. */
 function FlatToggle() {
   const flat = useLayout((s) => s.flat);
@@ -368,6 +385,8 @@ export function Properties() {
         <h2 id="editor-props-title" title={new StringKey('val', component.typeDynamic.toUpperCase()).translate()}>
           {component.sectionName}
         </h2>
+        <CopyName name={component.sectionName} />
+        <span className="editor-side-gap" />
         <FlatToggle />
         <TextModeToggle on={textMode} />
         {lockable(component) && <LockButton name={component.sectionName} />}

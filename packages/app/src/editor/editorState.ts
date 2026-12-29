@@ -2,7 +2,7 @@
 // the tab of the panel below it, and a line about what was just done. The engine keeps the scenario; this only says
 // which view. Not ported from Valkyrie.
 import { create } from 'zustand';
-import { setLayout } from './layout.ts';
+import { setLayout, useLayout } from './layout.ts';
 
 export type EditorView =
   /** QuestEditSelection: the scenarios of the Editor folder. */
@@ -64,7 +64,9 @@ export const useEditor = create<EditorState>(() => ({
 /** Shows a tab of the panel below the workbench, opening it; the texts' one, with only what is missing, or found by a search. */
 export function showTab(tab: BottomTab, texts: { onlyMissing?: boolean; search?: string } = {}): void {
   useEditor.setState((s) => ({ tab, onlyMissing: texts.onlyMissing ?? s.onlyMissing, textsSearch: texts.search ?? s.textsSearch }));
-  setLayout({ bottom: true });
+  // The gallery of pictures and sounds needs room
+  const height = tab === 'files' ? { bottomHeight: Math.max(useLayout.getState().bottomHeight, Math.min(420, Math.round(window.innerHeight * 0.42))) } : {};
+  setLayout({ bottom: true, ...height });
 }
 
 /** Shows a view, with a line about what was just done. */
@@ -80,6 +82,15 @@ export function say(message: string | null): void {
 /** The field being typed in loses the focus, and so keeps what was typed, before something else is done. */
 export function leaveField(): void {
   if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
+}
+
+/** Goes to the selected component's name, to type over it: all of it, or the number of one named after another (Door_1). */
+export function selectName(): void {
+  const field = document.querySelector<HTMLInputElement>('[data-editor-rename]');
+  if (field === null) return;
+  field.focus();
+  const number = /[^_\d].*_(\d+)$/.exec(field.value);
+  field.setSelectionRange(number === null ? 0 : field.value.length - number[1]!.length, field.value.length);
 }
 
 export function setFilter(which: 'editFilter' | 'copyFilter', value: string): void {

@@ -32,6 +32,45 @@ function symbolNode(code: string, char: string): HTMLElement {
   return chip;
 }
 
+/**
+ * A character that is not seen, on each side of a symbol with no text there: a browser needs text to put the caret in
+ * (Firefox does not type after a symbol at the end of the box, nor Chrome before one at its start). Never in the text.
+ */
+const GUARD = '\uFEFF';
+
+function guardSymbols(box: HTMLElement): void {
+  const selection = window.getSelection();
+  for (const chip of box.querySelectorAll<HTMLElement>('[data-code]')) {
+    if (!(chip.previousSibling instanceof Text)) chip.before(GUARD);
+    const next = chip.nextSibling;
+    if (next instanceof Text) {
+      // What was typed there was deleted, and left its text empty
+      if (next.data === '') {
+        const inside = selection !== null && selection.isCollapsed && selection.anchorNode === next;
+        next.data = GUARD;
+        if (inside) selection.collapse(next, 1);
+      }
+      continue;
+    }
+    const parent = chip.parentNode!;
+    // The caret just after the symbol goes in the text made for it
+    const here = selection !== null && selection.isCollapsed && selection.anchorNode === parent && parent.childNodes[selection.anchorOffset - 1] === chip;
+    const guard = document.createTextNode(GUARD);
+    chip.after(guard);
+    if (here) selection.collapse(guard, 1);
+  }
+}
+
+/** The symbol beside the caret, with nothing but guards between them. */
+function symbolBeside(box: HTMLElement, before: boolean): HTMLElement | null {
+  const selection = window.getSelection();
+  if (selection === null || !selection.isCollapsed || !(selection.anchorNode instanceof Text) || !box.contains(selection.anchorNode)) return null;
+  const text = selection.anchorNode;
+  const between = before ? text.data.slice(0, selection.anchorOffset) : text.data.slice(selection.anchorOffset);
+  const next = before ? text.previousSibling : text.nextSibling;
+  return between.replaceAll(GUARD, '') === '' && next instanceof HTMLElement && next.dataset.code !== undefined ? next : null;
+}
+
 /** Text with its symbols' codes as symbols and its line ends as breaks. */
 function appendText(parent: Node, text: string, symbols: Map<string, string>, codes: RegExp | null): void {
   const lines = text.split('\n');
@@ -92,6 +131,7 @@ export function fill(box: HTMLElement, text: string, withCodes: boolean): void {
   appendText(stack.at(-1)!.node, text.slice(last), symbols, codes);
   // A break at the very end shows only with another after it
   if (text.endsWith('\n')) box.appendChild(document.createElement('br'));
+  guardSymbols(box);
 }
 
 /** The text with its tags, from what the box holds. */
@@ -128,7 +168,7 @@ export function serialize(box: Node): string {
     }
     return s;
   };
-  let text = out(box);
+  let text = out(box).replaceAll(GUARD, '');
   // The break that only shows the last one
   if (box.lastChild instanceof HTMLBRElement && text.endsWith('\n\n')) text = text.slice(0, -1);
   else if (box.lastChild instanceof HTMLBRElement && box.childNodes.length === 1) text = '';
@@ -211,6 +251,8 @@ export function RichField({ label, value, onDone, multiline = false, symbols = f
     const element = box.current;
     if (element === null || (document.activeElement === element && dirty.current)) return;
     fill(element, value, symbols);
+    // Kept with Enter, the box still has the focus: the caret would go to the start
+    if (document.activeElement === element) window.getSelection()?.setPosition(element, element.childNodes.length);
     // A kept caret would now be at the start: a symbol goes at the end instead
     caret.current = null;
     dirty.current = false;
@@ -218,14 +260,17 @@ export function RichField({ label, value, onDone, multiline = false, symbols = f
   }, [value, symbols]);
   const changed = () => {
     dirty.current = true;
-    setEmpty((box.current?.textContent ?? '').length === 0 && box.current?.querySelector('[data-code]') === null);
+    if (box.current !== null) guardSymbols(box.current);
+    setEmpty((box.current?.textContent ?? '').replaceAll(GUARD, '').length === 0 && box.current?.querySelector('[data-code]') === null);
   };
   const done = () => {
     const element = box.current;
     const selection = window.getSelection();
     caret.current = element !== null && selection !== null && selection.rangeCount > 0 && element.contains(selection.anchorNode) ? selection.getRangeAt(0).cloneRange() : null;
     if (element === null || !dirty.current) return;
-    const text = serialize(element);
+    let text = serialize(element);
+    // A break the browser put on its own in a box of one line
+    if (!multiline && !value.includes('\n')) text = text.replaceAll('\n', '');
     dirty.current = false;
     if (text !== value) onDone(text);
   };
@@ -312,6 +357,16 @@ export function RichField({ label, value, onDone, multiline = false, symbols = f
     changed();
   };
   const key = (e: ReactKeyboardEvent) => {
+    if ((e.key === 'Backspace' || e.key === 'Delete') && box.current !== null) {
+      // One press deletes the symbol, not the guard beside it
+      const chip = symbolBeside(box.current, e.key === 'Backspace');
+      if (chip !== null) {
+        e.preventDefault();
+        chip.remove();
+        changed();
+        return;
+      }
+    }
     if (e.key === 'Enter') {
       e.preventDefault();
       if (multiline) {

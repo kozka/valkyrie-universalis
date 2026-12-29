@@ -1,13 +1,17 @@
 // A scenario chosen in the editor: its workbench (Workbench.tsx) once QuestEditor.Begin opened it, or, not in Valkyrie,
 // whose editor closes on a scenario it cannot load (a TileSide that is not there, say), what the checks find in its
 // files, with nothing that would write them.
-import { useMemo } from 'react';
+import { useEffect, useMemo } from 'react';
 import { CommonStringKeys, Game, Path, type Problem } from '@universalis/engine';
 import { run } from '../ui/run.ts';
 import { val } from '../ui/text.ts';
 import { go, useEditor } from './editorState.ts';
+import { campaignOf } from './campaign.ts';
+import { openQuest } from './EditorScreen.tsx';
 import { exportScenario } from './files.ts';
 import { Files } from './Files.tsx';
+import { LinkAsk } from './LinkBar.tsx';
+import { watchLink } from './linked.ts';
 import { ProblemLine } from './ProblemLine.tsx';
 import { checkScenario } from './problems.ts';
 import { edi } from './text.ts';
@@ -57,6 +61,7 @@ function CannotOpen({ path, error }: { path: string; error: string }) {
       <p className="editor-error" role="alert">
         {edi('EDITOR_CANNOT_OPEN', error)}
       </p>
+      <LinkAsk root={campaignOf(path)} />
       <nav className="editor-toolbar" aria-label={val('TOOLS')}>
         <button type="button" className="button" onClick={() => run(() => exportScenario(path))}>
           {edi('EDITOR_EXPORT')}
@@ -80,7 +85,14 @@ function CannotOpen({ path, error }: { path: string; error: string }) {
 
 export function QuestView({ path, error }: { path: string; error?: string }) {
   useEditor((s) => s.revision);
+  // Not in Valkyrie: one linked to a folder of the computer (linked.ts)
+  useEffect(() => watchLink(campaignOf(path), () => openQuest(path)), [path]);
+  // Closed some other way than leaving it: the list, never an empty screen
+  const closed = error === undefined && Game.get().currentQuest === null;
+  useEffect(() => {
+    if (closed) go({ name: 'list' });
+  }, [closed]);
   if (error !== undefined) return <CannotOpen path={path} error={error} />;
-  if (Game.get().currentQuest === null) return null;
+  if (closed) return null;
   return <Workbench path={path} />;
 }

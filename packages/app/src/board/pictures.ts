@@ -82,6 +82,13 @@ export function pictureUrl(file: string): Promise<string | null> {
   return url;
 }
 
+/** Forgets one picture, whose file the scenario editor replaced: the pieces drawn from now on read it again. */
+export function forgetBoardPicture(file: string): void {
+  wholes.delete(file);
+  urls.delete(file);
+  for (const key of cuts.keys()) if (key.startsWith(file + '|')) cuts.delete(key);
+}
+
 /** Forgets every picture, when the board goes: the next quest may come from a scenario imported again. */
 export function releasePictures(): void {
   for (const part of cuts.values()) part.destroy();

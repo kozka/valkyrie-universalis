@@ -42,6 +42,24 @@ export function forgetPictures(): void {
   urls.clear();
 }
 
+let replaced = 0;
+const watchers = new Set<() => void>();
+
+function watchReplaced(watcher: () => void): () => void {
+  watchers.add(watcher);
+  return () => watchers.delete(watcher);
+}
+
+/** Forgets one picture, whose file the scenario editor replaced: what shows it asks for it again. */
+export function forgetPicture(file: string): void {
+  const url = made.get(file);
+  if (url !== undefined && url !== null) URL.revokeObjectURL(url);
+  made.delete(file);
+  urls.delete(file);
+  replaced++;
+  for (const watcher of watchers) watcher();
+}
+
 function madeUrl(file: string): string | null {
   if (file.length === 0) return null;
   const resolved = ContentData.resolveTextureFile(file);
@@ -94,6 +112,7 @@ export function Picture({ file, name, className, decorative = false }: PicturePr
   const [url, setUrl] = useState(() => madeUrl(file));
   // A new import changes what the files are: ask again
   const imports = useSyncExternalStore(onImportsChanged, importsVersion);
+  const replacements = useSyncExternalStore(watchReplaced, () => replaced);
   useEffect(() => {
     let live = true;
     let timer: ReturnType<typeof setTimeout> | undefined;
@@ -114,7 +133,7 @@ export function Picture({ file, name, className, decorative = false }: PicturePr
       live = false;
       clearTimeout(timer);
     };
-  }, [file, imports]);
+  }, [file, imports, replacements]);
   if (url !== null) return <img className={className} src={url} alt={decorative ? '' : name} draggable={false} />;
   return (
     <span

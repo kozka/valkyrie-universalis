@@ -96,6 +96,8 @@ Escaneados los 228 paquetes descargados (169 de Mansiones, 59 de Descent), sus p
    - `DrawMonster` también falla al activarlo.
 
    Arreglo: icono de sustitución si falta la imagen.
+
+   Se escapó `imageplace=` (C# `TokenBoard.AddMonster`, `TokenBoard.cs:105`): si esa imagen no está en el paquete, fallaba al aparecer el monstruo, antes de abrir su ventana, y las fichas dejaban de responder. Le pasaba en cada partida a *La Persona Scomparsa* (`Cane_Zombie3.png`), y lo tienen también *Bella da morire* (prólogo), *Demonios entre los Wilson*, *Stress and strain* y *Templo Maldito*. Arreglado el 29 de diciembre de 2026: se usa la imagen del propio monstruo y, si tampoco está, el dibujo de sustitución.
 8. **[Valkyrie] La activación de un monstruo personalizado de Mansiones cierra la app** (`Application.Quit`, C# `RoundController.cs:205-209`, `RoundControllerMoM.cs:82`). Pasa en estos casos:
    - todas sus `[Activation…]` tienen `vartests` y ninguna se cumple esa ronda;
    - `activation=` con varios eventos y sin secciones `Activation`;

@@ -94,6 +94,7 @@ export { ClassSelectionScreen, type ClassOption } from './UI/Screens/ClassSelect
 export { ColorUtil } from './UI/ColorUtil.ts';
 
 // The scenario editor's rules (its screens are the app's)
+export { ChildNames } from './QuestEditor/ChildNames.ts';
 export { ComponentText, type TextProblem, type TextTarget } from './QuestEditor/ComponentText.ts';
 export { EditorComponent, type EditorHighlight } from './QuestEditor/EditorComponent.ts';
 export { EditorComponentActivation, type ActivationText } from './QuestEditor/EditorComponentActivation.ts';
@@ -114,6 +115,7 @@ export { EditorTools } from './QuestEditor/EditorTools.ts';
 export { QuestEditSelection } from './QuestEditor/QuestEditSelection.ts';
 export { QuestEditor, type QuestFiles } from './QuestEditor/QuestEditor.ts';
 export { QuestEditorHistory } from './QuestEditor/QuestEditorHistory.ts';
+export { QuestEditorMedia, mediaKind, type MediaFile, type MediaKind } from './QuestEditor/QuestEditorMedia.ts';
 export { QuestEditorTexts, type TextRow, type TextsByLanguage } from './QuestEditor/QuestEditorTexts.ts';
 export { QuestEditorVersions, type QuestVersion } from './QuestEditor/QuestEditorVersions.ts';
 export { QUEST_SELECTION, QuestEditorData } from './QuestEditor/QuestEditorData.ts';

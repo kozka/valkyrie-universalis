@@ -1665,3 +1665,502 @@ test("puts the heroes' and the monsters' minis on the board in a test, moves the
   await expect(page.getByRole('complementary', { name: 'Prueba' })).toBeVisible();
   await expect(minis).toHaveCount(0);
 });
+
+/** A drop of files of the computer, or of a card of the gallery, on something at that point of the page. */
+async function dropFiles(page: Page, selector: string, files: { name: string; bytes: number[] }[], at?: { x: number; y: number }): Promise<void> {
+  // As text: the tests are checked without the browser's types
+  await page.evaluate(`((where, given, point) => {
+    const data = new DataTransfer();
+    for (const f of given) data.items.add(new File([new Uint8Array(f.bytes)], f.name));
+    const target = document.querySelector(where);
+    for (const type of ['dragover', 'drop']) target.dispatchEvent(new DragEvent(type, { dataTransfer: data, bubbles: true, cancelable: true, clientX: point.x, clientY: point.y }));
+  })(${JSON.stringify(selector)}, ${JSON.stringify(files)}, ${JSON.stringify(at ?? { x: 0, y: 0 })})`);
+}
+
+test('adds pictures and sounds, uses them, moves them with every place that names them, and deletes them', async ({ page }) => {
+  await openEditor(page);
+  const png = (colour: string) =>
+    page.evaluate<number[]>(`(async () => {
+      const canvas = document.createElement('canvas');
+      canvas.width = canvas.height = 256;
+      const context = canvas.getContext('2d');
+      context.fillStyle = '${colour}';
+      context.fillRect(0, 0, 256, 256);
+      const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
+      return [...new Uint8Array(await blob.arrayBuffer())];
+    })()`);
+  await page.locator('input[type=file][accept=".valkyrie,.zip"]').setInputFiles({
+    name: 'Galeria.valkyrie',
+    mimeType: 'application/zip',
+    buffer: scenario('Galeria', {
+      'quest.ini': strToU8('[Quest]\r\nformat=21\r\ntype=MoM\r\ndefaultlanguage=English\r\n\r\n[QuestText]\r\nLocalization.English.txt\r\n\r\n[QuestData]\r\nevents.ini\r\ntokens.ini\r\n'),
+      'tokens.ini': strToU8('[TokenBook]\r\nbuttons=1\r\ntype=TokenSearch\r\nxposition=0\r\nyposition=0\r\n'),
+    }),
+  });
+  await page.getByRole('button', { name: /Galeria/ }).click();
+  await page.getByRole('tab', { name: 'Ficheros' }).click();
+  const gallery = page.locator('.editor-media');
+  const status = page.getByRole('status');
+  await expect(gallery).toContainText('Arrastra aquí imágenes y sonidos');
+  await expect(page.locator('.editor-files')).toContainText('tokens.ini');
+
+  // Dropped together: each where its kind goes, with a name every list can hold; an MP3 is told
+  const red = await png('red');
+  await dropFiles(page, '.editor-media', [
+    { name: 'Libro viejo.png', bytes: red },
+    { name: 'campana.ogg', bytes: [...beep] },
+    { name: 'tema.mp3', bytes: [1, 2, 3] },
+  ]);
+  await expect(status).toHaveText('2 ficheros añadidos. Sin añadir, conviértelo antes a PNG, JPG u OGG Vorbis: tema.mp3.');
+  const img = gallery.getByRole('region', { name: 'img', exact: true });
+  await expect(img.locator('li')).toContainText('Libro_viejo.png');
+  await expect(img.locator('li')).toContainText('Sin usar');
+  await img.locator('li').scrollIntoViewIfNeeded();
+  await expect(img.locator('li img')).toBeVisible();
+  await expect(gallery.getByRole('region', { name: 'audio', exact: true }).getByRole('button', { name: /Escuchar/ })).toBeVisible();
+
+  // Dragged on the map over the token: its picture; from the computer, a sound for it
+  const at = await onPage(page, 0, 0);
+  const map = (await page.locator('.editor-map').boundingBox())!;
+  await img.locator('li').dragTo(page.locator('.editor-map'), { targetPosition: { x: at.x - map.x, y: at.y - map.y } });
+  await page.getByRole('menuitem', { name: 'Imagen de TokenBook' }).click();
+  await expect(img.locator('li')).toContainText('1 uso');
+  await dropFiles(page, '.editor-map', [{ name: 'puerta.ogg', bytes: [...beep] }], at);
+  await page.getByRole('menuitem', { name: 'Sonido de TokenBook' }).click();
+  await expect(gallery.getByRole('region', { name: 'audio', exact: true }).locator('li', { hasText: 'puerta.ogg' })).toContainText('1 uso');
+  await page.keyboard.press('Control+s');
+  await expect(status).toHaveText('Guardado.');
+
+  // Renamed and moved to a new folder: the token names it there, and Undo takes it back
+  await img.locator('li').getByRole('button').click();
+  const chosen = page.getByRole('complementary', { name: 'Fichero elegido' });
+  await expect(chosen.getByRole('button', { name: 'TokenBook' })).toBeVisible();
+  await chosen.getByLabel('Nombre del fichero').fill('Diario');
+  await chosen.getByLabel('Nombre del fichero').press('Enter');
+  await expect(img.locator('li')).toContainText('Diario.png');
+  await gallery.getByRole('button', { name: 'Nueva carpeta', exact: true }).click();
+  await gallery.getByRole('textbox', { name: 'Nueva carpeta' }).fill('Fichas');
+  await gallery.getByRole('textbox', { name: 'Nueva carpeta' }).press('Enter');
+  const tokens = gallery.getByRole('region', { name: 'Fichas', exact: true });
+  await img.locator('li').dragTo(tokens);
+  await expect(tokens.locator('li')).toContainText('Diario.png');
+  await expect(tokens.locator('li')).toContainText('1 uso');
+  await expect(img).toHaveCount(0);
+  const tokenPicture = () => page.evaluate(async (url) => {
+    const { Game } = (await import(/* @vite-ignore */ url)) as { Game: { get(): { currentQuest: { qd: { components: Map<string, { customImage: string }> } } } } };
+    return Game.get().currentQuest.qd.components.get('TokenBook')!.customImage;
+  }, engineUrl);
+  expect(await tokenPicture()).toBe('Fichas/Diario.png');
+  await page.getByRole('button', { name: 'Deshacer' }).click();
+  expect(await tokenPicture()).toBe('img/Diario.png');
+  await expect(img.locator('li')).toContainText('Diario.png');
+  await page.getByRole('button', { name: 'Rehacer' }).click();
+  await page.keyboard.press('Control+s');
+  await expect(status).toHaveText('Guardado.');
+  await fileMenu(page);
+  const download = page.waitForEvent('download');
+  await page.getByRole('menuitem', { name: 'Exportar' }).click();
+  expect((await zipNames(await download)).filter((n) => /png|ogg/.test(n)).map((n) => n.replace(/^Galeria\//, ''))).toEqual(['Fichas/Diario.png', 'audio/campana.ogg', 'audio/puerta.ogg']);
+
+  // Another with the same name asks; replaced, it is the new one that is drawn
+  await dropFiles(page, '.editor-media-folder[aria-label="Fichas"]', [{ name: 'Diario.png', bytes: await png('lime') }]);
+  await expect(gallery.getByRole('alert')).toContainText('Ya hay un fichero llamado Fichas/Diario.png');
+  await gallery.getByRole('alert').getByRole('button', { name: 'Sustituir' }).click();
+  await expect(tokens.locator('li')).toHaveCount(1);
+  await expect
+    .poll(() =>
+      page.evaluate(`(async () => {
+        const image = document.querySelector('.editor-media-folder[aria-label="Fichas"] li img');
+        if (image === null) return null;
+        await image.decode();
+        const canvas = document.createElement('canvas');
+        canvas.width = canvas.height = 1;
+        canvas.getContext('2d').drawImage(image, 0, 0, 1, 1);
+        return [...canvas.getContext('2d').getImageData(0, 0, 1, 1).data];
+      })()`),
+    )
+    .toEqual([0, 255, 0, 255]);
+
+  // Dropped on the empty table: a token there with it
+  const table = await onPage(page, 3, 1);
+  await dropFiles(page, '.editor-map', [{ name: 'llave.png', bytes: await png('blue') }], table);
+  await page.getByRole('menuitem', { name: 'Nueva ficha con ella' }).click();
+  await expect(page.locator('.editor-components').getByRole('button', { name: 'Token0' })).toBeVisible();
+
+  // What nobody uses, found and deleted after asking
+  await gallery.getByLabel('Mostrar').selectOption('unused');
+  await expect(gallery.locator('.editor-media-card')).toHaveCount(1);
+  await gallery.locator('.editor-media-card').getByRole('button', { name: /campana/ }).first().click();
+  await chosen.getByRole('button', { name: 'Eliminar' }).click();
+  await chosen.getByRole('alert').getByRole('button', { name: 'Eliminar' }).click();
+  await expect(status).toHaveText('audio/campana.ogg borrado.');
+  await expect(gallery.locator('.editor-media-card')).toHaveCount(0);
+});
+
+test('links a scenario to a folder of the computer: what is saved goes there, what changes there comes in', async ({ page }) => {
+  // A folder of the browser's own file system stands in for the computer's, which only a person can choose
+  await page.addInitScript(() => {
+    const w = globalThis as unknown as { showDirectoryPicker: () => Promise<unknown>; navigator: { storage: { getDirectory(): Promise<{ getDirectoryHandle(name: string, how: { create: boolean }): Promise<unknown> }> } } };
+    w.showDirectoryPicker = async () => (await w.navigator.storage.getDirectory()).getDirectoryHandle('Mi carpeta', { create: true });
+  });
+  /** Works in that folder as another program would. */
+  const there = <T>(code: string) =>
+    page.evaluate<T>(`(async () => {
+      const folder = await (await navigator.storage.getDirectory()).getDirectoryHandle('Mi carpeta', { create: true });
+      const file = async (name) => {
+        let dir = folder;
+        const parts = name.split('/');
+        for (const part of parts.slice(0, -1)) dir = await dir.getDirectoryHandle(part, { create: true });
+        return [dir, parts.at(-1)];
+      };
+      const read = async (name) => { const [dir, last] = await file(name); return (await (await dir.getFileHandle(last)).getFile()).text(); };
+      const write = async (name, data) => { const [dir, last] = await file(name); const w = await (await dir.getFileHandle(last, { create: true })).createWritable(); await w.write(data); await w.close(); };
+      const remove = async (name) => { const [dir, last] = await file(name); await dir.removeEntry(last); };
+      const list = async (dir = folder, below = '') => { const names = []; for await (const [name, h] of dir.entries()) h.kind === 'file' ? names.push(below + name) : names.push(...(await list(h, below + name + '/'))); return names.sort(); };
+      ${code}
+    })()`);
+  const back = () => page.evaluate(`window.dispatchEvent(new Event('focus'))`);
+  const status = page.getByRole('status');
+  const list = page.locator('.editor-components');
+  const sign = page.locator('.editor-link-sign');
+
+  await openEditor(page);
+  await page.locator('input[type=file][accept=".valkyrie,.zip"]').setInputFiles({
+    name: 'Vinculado.valkyrie',
+    mimeType: 'application/zip',
+    buffer: scenario('Vinculado', { 'audio/campana.ogg': new Uint8Array(beep) }),
+  });
+  await page.getByRole('button', { name: /Vinculado/ }).click();
+  await expect(sign).toHaveCount(0);
+
+  // Linked to an empty folder: the scenario's files are written there; saved, what changed
+  await fileMenu(page);
+  await page.getByRole('menuitem', { name: 'Vincular a una carpeta del PC' }).click();
+  await expect(status).toHaveText('Vinculado a «Mi carpeta», con los ficheros del escenario dentro.');
+  await expect(sign).toHaveText('En tu PC: Mi carpeta');
+  expect(await there('return list()')).toEqual(['Localization.English.txt', 'audio/campana.ogg', 'events.ini', 'quest.ini']);
+  await list.getByRole('button', { name: '{Nuevo Evento}' }).click();
+  await page.keyboard.press('Control+s');
+  await expect(status).toHaveText('Guardado, también en tu PC («Mi carpeta»).');
+  expect(await there<string>(`return read('events.ini')`)).toContain('[Event0]');
+
+  // Changed there: a sound put in and the events written by hand come in when the window is looked at again
+  await there(`await write('audio/puerta.ogg', await (await (await (await folder.getDirectoryHandle('audio')).getFileHandle('campana.ogg')).getFile()).arrayBuffer());
+    await write('apuntes.psd', 'x');
+    await write('events.ini', (await read('events.ini')) + '\\r\\n[EventMano]\\r\\nbuttons=1\\r\\nevent1=\\r\\n');`);
+  await back();
+  await expect(list.getByRole('button', { name: 'EventMano' })).toBeVisible();
+  await page.getByRole('tab', { name: 'Ficheros' }).click();
+  const gallery = page.locator('.editor-media');
+  await expect(gallery).toContainText('puerta.ogg');
+  await expect(page.locator('.editor-files')).not.toContainText('apuntes.psd');
+  await expect(page.getByText('Sin guardar')).toHaveCount(0);
+
+  // Moved in the gallery: moved there too once saved; deleted here, there too
+  await gallery.locator('.editor-media-card', { hasText: 'puerta.ogg' }).getByRole('button', { name: /^puerta/ }).click();
+  const chosen = page.getByRole('complementary', { name: 'Fichero elegido' });
+  await chosen.getByLabel('Nombre del fichero').fill('portazo');
+  await chosen.getByLabel('Nombre del fichero').press('Enter');
+  await expect.poll(() => there('return list()')).toEqual(['Localization.English.txt', 'apuntes.psd', 'audio/campana.ogg', 'audio/portazo.ogg', 'events.ini', 'quest.ini']);
+  await chosen.getByRole('button', { name: 'Eliminar' }).click();
+  await expect(chosen.getByRole('alert')).toContainText('También se borra de la carpeta «Mi carpeta» de tu PC.');
+  await chosen.getByRole('alert').getByRole('button', { name: 'Eliminar' }).click();
+  await expect.poll(() => there<string[]>('return list()')).not.toContain('audio/portazo.ogg');
+
+  // Changed on both sides: asked; the folder's kept, what the editor held stays as a version
+  await list.getByRole('button', { name: '{Nuevo Evento}' }).click();
+  await expect(page.getByText('Sin guardar')).toBeVisible();
+  await there(`await write('events.ini', (await read('events.ini')).replace('EventMano', 'EventOtra'));`);
+  await back();
+  const alert = page.locator('.editor-draft', { hasText: 'Han cambiado aquí y en la carpeta: events.ini' });
+  await expect(alert).toBeVisible();
+  await alert.getByRole('button', { name: 'Ahora no' }).click();
+  await expect(sign).toHaveText('«Mi carpeta» tiene cambios por decidir');
+  await sign.click();
+  await alert.getByRole('button', { name: 'Los de la carpeta' }).click();
+  await expect(list.getByRole('button', { name: 'EventOtra' })).toBeVisible();
+  await expect(list.getByRole('button', { name: 'Event1' })).toHaveCount(0);
+  await expect(sign).toHaveText('En tu PC: Mi carpeta');
+  await page.getByRole('tab', { name: 'Versiones' }).click();
+  await expect(page.locator('.editor-versions li').first()).toBeVisible();
+
+  // Gone from the folder: asked, never taken off the scenario by itself
+  await there(`await remove('audio/campana.ogg');`);
+  await back();
+  const gone = page.locator('.editor-draft', { hasText: 'Ya no están en la carpeta: audio/campana.ogg.' });
+  await gone.getByRole('button', { name: 'Volver a escribirlos allí' }).click();
+  await expect.poll(() => there<string[]>('return list()')).toContain('audio/campana.ogg');
+
+  // The link is there after the page is loaded again, and what changed meanwhile comes in
+  await there(`await write('events.ini', (await read('events.ini')).replace('EventOtra', 'EventLuego'));`);
+  await openEditor(page);
+  const row = page.locator('.editor-row', { hasText: 'Vinculado' });
+  await expect(row).toContainText('En tu PC: Mi carpeta');
+  await row.getByRole('button', { name: /Vinculado/ }).first().click();
+  await expect(list.getByRole('button', { name: 'EventLuego' })).toBeVisible();
+  await expect(sign).toHaveText('En tu PC: Mi carpeta');
+
+  // Deleted from the editor, the folder stays; opened from it, it is linked again
+  await leaveWorkbench(page);
+  await row.getByRole('button', { name: 'Eliminar' }).click();
+  await expect(row.getByRole('alert')).toContainText('La carpeta «Mi carpeta» de tu PC se queda como está.');
+  await row.getByRole('alert').getByRole('button', { name: 'Eliminar' }).click();
+  await expect(row).toHaveCount(0);
+  expect(await there<string[]>('return list()')).toContain('quest.ini');
+  await page.getByRole('button', { name: 'Abrir carpeta del PC' }).click();
+  await expect(list.getByRole('button', { name: 'EventLuego' })).toBeVisible();
+  await expect(sign).toHaveText('En tu PC: Mi carpeta');
+
+  // Unlinked, each goes on its own
+  await fileMenu(page);
+  await page.getByRole('menuitem', { name: 'Desvincular de la carpeta del PC' }).click();
+  await expect(sign).toHaveCount(0);
+  await list.getByRole('button', { name: '{Nuevo Evento}' }).click();
+  await page.keyboard.press('Control+s');
+  await expect(status).toHaveText('Guardado.');
+  await page.waitForTimeout(800);
+  expect(await there<string>(`return read('events.ini')`)).not.toContain('[Event1]');
+});
+
+test('types on both sides of a symbol put in an empty button, and opens on the list after the main menu', async ({ page }) => {
+  await openEditor(page);
+  await page.locator('input[type=file][accept=".valkyrie,.zip"]').setInputFiles({
+    name: 'Simbolos.valkyrie',
+    mimeType: 'application/zip',
+    buffer: scenario('Simbolos', { 'Localization.English.txt': strToU8('.,English\r\nquest.name,Simbolos\r\nEventStart.text,The end\r\n') }),
+  });
+  await page.getByRole('button', { name: /Simbolos/ }).click();
+  const list = page.locator('.editor-components');
+  const open = () => list.getByRole('button', { name: 'EventStart' }).click();
+  await open();
+  const field = page.locator('.editor-rich-line').last();
+  const box = field.getByRole('textbox');
+  const written = () =>
+    page.evaluate(async (url) => {
+      const { LocalizationRead } = (await import(/* @vite-ignore */ url)) as { LocalizationRead: { selectDictionary(name: string): { getValue(key: string): string } } };
+      return LocalizationRead.selectDictionary('qst').getValue('EventStart.button1');
+    }, engineUrl);
+
+  // The symbol first, then text after it and before it
+  await box.click();
+  await page.keyboard.press('Control+a');
+  await page.keyboard.press('Delete');
+  await field.getByRole('button', { name: 'Insertar un símbolo' }).click();
+  await field.locator('[title="{action}"]').first().click();
+  await page.keyboard.type(' Abrir');
+  await page.keyboard.press('Home');
+  await page.keyboard.type('Ya');
+  await page.keyboard.press('Enter');
+  expect(await written()).toBe('Ya{action} Abrir');
+
+  // Alone, left and opened again: typed after it, on the same line; one press deletes it
+  await page.keyboard.press('Control+a');
+  await page.keyboard.press('Delete');
+  await field.locator('[title="{action}"]').first().click();
+  await list.getByRole('button', { name: 'Escenario', exact: true }).click();
+  expect(await written()).toBe('{action}');
+  await open();
+  await box.click();
+  await page.keyboard.press('End');
+  await page.keyboard.type('x');
+  await page.keyboard.press('Enter');
+  expect(await written()).toBe('{action}x');
+  await page.keyboard.press('Backspace');
+  await page.keyboard.press('Backspace');
+  await page.keyboard.type('Cerrar');
+  await page.keyboard.press('Enter');
+  expect(await written()).toBe('Cerrar');
+
+  // To the main menu and back in: the list, not the scenario that was closed
+  await page.getByRole('button', { name: 'Guardar', exact: true }).click();
+  await fileMenu(page);
+  await page.getByRole('menuitem', { name: 'Menú Principal' }).click();
+  await pressEditor(page);
+  await expect(page.getByRole('heading', { name: 'Editar Escenario' })).toBeVisible();
+  await page.getByRole('button', { name: /Simbolos/ }).click();
+  await expect(page.locator('.editor-workbench')).toBeVisible();
+});
+
+test('starts a scenario in an empty folder on Windows, where the browser neither writes nor shows .ini files', async ({ page }) => {
+  // As Chrome does there with a folder of the computer, never with its own: in this one, .ini names are refused and hidden
+  await page.addInitScript(`(() => {
+    const proto = FileSystemDirectoryHandle.prototype;
+    const { getFileHandle, entries } = proto;
+    const root = () => navigator.storage.getDirectory();
+    const outside = async (dir) => (await (await root()).resolve(dir))?.[0] === 'Proyecto';
+    proto.getFileHandle = async function (name, how) {
+      if (/\\.(ini|cfg)$/i.test(name) && (await outside(this))) throw new TypeError("Failed to execute 'getFileHandle' on 'FileSystemDirectoryHandle': Name is not allowed.");
+      return getFileHandle.call(this, name, how);
+    };
+    proto.entries = async function* () {
+      const hide = await outside(this);
+      for await (const [name, handle] of entries.call(this)) if (!hide || !/\\.(ini|cfg)$/i.test(name)) yield [name, handle];
+    };
+    window.showDirectoryPicker = async () => (await root()).getDirectoryHandle('Proyecto', { create: true });
+  })()`);
+  const there = () =>
+    page.evaluate<string[]>(`(async () => {
+      const list = async (dir, below) => { const names = []; for await (const [name, h] of dir.entries()) h.kind === 'file' ? names.push(below + name) : names.push(...(await list(h, below + name + '/'))); return names.sort(); };
+      return list(await (await navigator.storage.getDirectory()).getDirectoryHandle('Proyecto'), '');
+    })()`);
+  const status = page.getByRole('status');
+  const list = page.locator('.editor-components');
+  await openEditor(page);
+  await page.getByRole('button', { name: 'Abrir carpeta del PC' }).click();
+  await expect(page.getByRole('heading', { name: 'Proyecto', level: 1 })).toBeVisible();
+  await expect(page.locator('.editor-link-sign')).toHaveText('En tu PC: Proyecto');
+  await expect.poll(there).toEqual(['Localization.Spanish.txt', 'quest.ini.txt']);
+
+  // A picture and an event: there as soon as added, and saved
+  await dropFiles(page, '.editor-map', [
+    { name: 'mapa.ogg', bytes: [...beep] },
+    { name: 'otro.ogg', bytes: [...beep] },
+  ]);
+  await expect.poll(there).toContain('audio/mapa.ogg');
+  await list.getByRole('button', { name: '{Nuevo Evento}' }).click();
+  await page.keyboard.press('Control+s');
+  await expect(status).toHaveText('Guardado, también en tu PC («Proyecto»).');
+  expect(await there()).toEqual(['Localization.Spanish.txt', 'audio/mapa.ogg', 'audio/otro.ogg', 'events.ini.txt', 'quest.ini.txt']);
+
+  // An .ini changed there with a text editor comes in as the scenario's
+  await page.evaluate(`(async () => {
+    const dir = await (await navigator.storage.getDirectory()).getDirectoryHandle('Proyecto');
+    const file = await dir.getFileHandle('events.ini.txt');
+    const text = await (await file.getFile()).text();
+    const writer = await file.createWritable();
+    await writer.write(text.replace('[Event0]', '[EventMano]'));
+    await writer.close();
+    window.dispatchEvent(new Event('focus'));
+  })()`);
+  await expect(list.getByRole('button', { name: 'EventMano' })).toBeVisible();
+
+  // Deleted from the editor and opened again from the folder, all of it is there
+  await leaveWorkbench(page);
+  const row = page.locator('.editor-row', { hasText: 'Proyecto' });
+  await row.getByRole('button', { name: 'Eliminar' }).click();
+  await row.getByRole('alert').getByRole('button', { name: 'Eliminar' }).click();
+  await expect(row).toHaveCount(0);
+  await page.getByRole('button', { name: 'Abrir carpeta del PC' }).click();
+  await expect(list.getByRole('button', { name: 'EventMano' })).toBeVisible();
+  await page.getByRole('tab', { name: 'Ficheros' }).click();
+  await expect(page.locator('.editor-files')).toContainText('events.ini');
+  await expect(page.locator('.editor-files')).not.toContainText('events.ini.txt');
+
+  // Exported, the .ini files have their own names
+  await fileMenu(page);
+  const download = page.waitForEvent('download');
+  await page.getByRole('menuitem', { name: 'Exportar' }).click();
+  const names = (await zipNames(await download)).map((n) => n.replace(/^.*\//, ''));
+  expect(names).toEqual(expect.arrayContaining(['quest.ini', 'events.ini']));
+  expect(names.filter((n) => n.endsWith('.ini.txt'))).toEqual([]);
+
+  // A folder with a scenario whose .ini files are there and not shown: said, both ways, and nothing is written in it
+  await page.evaluate(`(async () => {
+    const dir = await (await navigator.storage.getDirectory()).getDirectoryHandle('Proyecto');
+    for (const name of ['quest.ini.txt', 'events.ini.txt']) await dir.removeEntry(name);
+  })()`);
+  await leaveWorkbench(page);
+  await row.getByRole('button', { name: 'Eliminar' }).click();
+  await row.getByRole('alert').getByRole('button', { name: 'Eliminar' }).click();
+  await expect(row).toHaveCount(0);
+  const before = await there();
+  await page.getByRole('button', { name: 'Abrir carpeta del PC' }).click();
+  await expect(status).toContainText('No se ve ningún escenario en «Proyecto»');
+  await page.locator('input[type=file][accept=".valkyrie,.zip"]').setInputFiles({ name: 'Otro.valkyrie', mimeType: 'application/zip', buffer: scenario('Otro') });
+  await page.getByRole('button', { name: /Otro/ }).first().click();
+  await fileMenu(page);
+  await page.getByRole('menuitem', { name: 'Vincular a una carpeta del PC' }).click();
+  await expect(status).toContainText('No se ve ningún escenario en «Proyecto»');
+  expect(await there()).toEqual(before);
+});
+
+test('names what is made from a component after it, or as Valkyrie, and copies its name', async ({ page, context }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  await openEditor(page);
+  await page.locator('input[type=file][accept=".valkyrie,.zip"]').setInputFiles({
+    name: 'Nombres.valkyrie',
+    mimeType: 'application/zip',
+    buffer: scenario('Nombres', {
+      'events.ini': strToU8('[EventStart]\r\ntrigger=EventStart\r\nbuttons=1\r\noperations=$end,=,1\r\n\r\n[TokenInterruptor]\r\nbuttons=1\r\nevent1=\r\ntype=TokenSearch\r\n'),
+    }),
+  });
+  await page.getByRole('button', { name: /Nombres/ }).click();
+  const list = page.locator('.editor-components');
+  const title = page.locator('#editor-props-title');
+  await list.getByRole('button', { name: 'TokenInterruptor' }).click();
+  await page.getByRole('button', { name: 'Copiar el nombre' }).click();
+  await expect(page.getByRole('status')).toHaveText('TokenInterruptor copiado.');
+  expect(await page.evaluate(`navigator.clipboard.readText()`)).toBe('TokenInterruptor');
+
+  // From the token, its event; from the event, one more, whose number F2 leaves ready to type over
+  const next = page.getByLabel('Evento del botón 1').last();
+  await pickFrom(next, '{NEW:Event}');
+  await list.getByRole('button', { name: 'EventInterruptor' }).click();
+  await page.getByRole('button', { name: 'Añadir un botón' }).click();
+  await pickFrom(next, '{NEW:Event}');
+  await list.getByRole('button', { name: 'EventInterruptor_1' }).click();
+  await page.keyboard.press('F2');
+  await expect(page.locator('[data-editor-rename]')).toBeFocused();
+  await page.keyboard.type('ok');
+  await page.keyboard.press('Enter');
+  await expect(title).toHaveText('EventInterruptor_ok');
+
+  // Turned off, as Valkyrie names them
+  await list.getByRole('button', { name: 'TokenInterruptor' }).click();
+  await page.getByRole('button', { name: 'Lo que se crea desde aquí hereda el nombre' }).click();
+  await pickFrom(next, '{NEW:Event}');
+  await expect(list.getByRole('button', { name: 'Event0' })).toBeVisible();
+});
+
+test('keeps an .ini and its .ini.txt the same where both are seen, and chooses neither when it cannot know', async ({ page }) => {
+  await page.addInitScript(`window.showDirectoryPicker = async () => (await navigator.storage.getDirectory()).getDirectoryHandle('Doble', { create: true });`);
+  /** Works in the folder as another program would. */
+  const there = <T>(code: string) =>
+    page.evaluate<T>(`(async () => {
+      const folder = await (await navigator.storage.getDirectory()).getDirectoryHandle('Doble', { create: true });
+      const read = async (name) => (await (await folder.getFileHandle(name)).getFile()).text();
+      const write = async (name, data) => { const w = await (await folder.getFileHandle(name, { create: true })).createWritable(); await w.write(data); await w.close(); };
+      ${code}
+    })()`);
+  // Read again if the editor is putting one in its place just then
+  const events = () => there<string[]>(`const both = async () => [await read('events.ini'), await read('events.ini.txt')]; return both().catch(() => new Promise((r) => setTimeout(r, 200)).then(both))`);
+  const list = page.locator('.editor-components');
+  const status = page.getByRole('status');
+  const quest = '[Quest]\\r\\nformat=21\\r\\ntype=MoM\\r\\ndefaultlanguage=English\\r\\n\\r\\n[QuestText]\\r\\nLocalization.English.txt\\r\\n\\r\\n[QuestData]\\r\\nevents.ini\\r\\n';
+  await openEditor(page);
+  await there(`await write('quest.ini', '${quest}'); await write('quest.ini.txt', '${quest}');
+    await write('Localization.English.txt', '.,English\\r\\nquest.name,Doble\\r\\n');
+    await write('events.ini', '[EventA]\\r\\nbuttons=0\\r\\n'); await write('events.ini.txt', '[EventB]\\r\\nbuttons=0\\r\\n');`);
+
+  // Different from the start: nothing comes in, and both stay as they are
+  await page.getByRole('button', { name: 'Abrir carpeta del PC' }).click();
+  await expect(status).toContainText('no dicen lo mismo: events.ini.');
+  await expect(page.getByText('Aún no hay escenarios en el editor.')).toBeVisible();
+  expect(await events()).toEqual(['[EventA]\r\nbuttons=0\r\n', '[EventB]\r\nbuttons=0\r\n']);
+
+  // The same: opened, and a save writes both
+  await there(`await write('events.ini.txt', await read('events.ini'));`);
+  await page.getByRole('button', { name: 'Abrir carpeta del PC' }).click();
+  await expect(list.getByRole('button', { name: 'EventA' })).toBeVisible();
+  await list.getByRole('button', { name: '{Nuevo Evento}' }).click();
+  await page.keyboard.press('Control+s');
+  await expect(status).toHaveText('Guardado, también en tu PC («Doble»).');
+  await expect.poll(async () => (await events()).map((text) => text.includes('[Event0]'))).toEqual([true, true]);
+
+  const sign = page.locator('.editor-link-sign');
+  // One of them changed there, whichever: it comes in, and the other follows
+  for (const [name, from, to] of [['events.ini', 'Event0', 'EventUno'], ['events.ini.txt', 'EventUno', 'EventDos']] as const) {
+    await there(`await write('${name}', (await read('${name}')).replace('[${from}]', '[${to}]')); window.dispatchEvent(new Event('focus'));`);
+    await expect(list.getByRole('button', { name: to })).toBeVisible();
+    await expect.poll(async () => (await events()).map((text) => text.includes(`[${to}]`))).toEqual([true, true]);
+  }
+
+  // Both changed, each its way: said, and the scenario stays (once the last one is settled, or they are two changes in turn)
+  await page.waitForTimeout(1500);
+  await expect(sign).toHaveAttribute('title', 'En tu PC: Doble');
+  await there(`await write('events.ini', '[EventX]\\r\\n'); await write('events.ini.txt', '[EventY]\\r\\n'); window.dispatchEvent(new Event('focus'));`);
+  await expect(sign).toHaveText('La carpeta «Doble» no está al día: reintentar');
+  await expect(sign).toHaveAttribute('title', /no dicen lo mismo: events\.ini\./);
+  await expect(list.getByRole('button', { name: 'EventDos' })).toBeVisible();
+  expect(await events()).toEqual(['[EventX]\r\n', '[EventY]\r\n']);
+});

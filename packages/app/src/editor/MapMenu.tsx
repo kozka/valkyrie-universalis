@@ -20,7 +20,7 @@ import { val } from '../ui/text.ts';
 import { Palette } from './Colours.tsx';
 import { inOrder, makes, typeName } from './ComponentList.tsx';
 import { duplicatePiece, redrawOnBoard, turnSelected } from './EditorMap.tsx';
-import { useEditor } from './editorState.ts';
+import { selectName, useEditor } from './editorState.ts';
 import { Icon, typeIcon, type IconName } from './Icon.tsx';
 import { setLayout } from './layout.ts';
 import { PickList, choiceLabel } from './Pick.tsx';
@@ -37,7 +37,7 @@ export interface MapPress {
 }
 
 /** An entry; `more` opens something else in the menu's place or beside it. */
-function Item({ icon, label, keys, more = false, checked, danger = false, disabled = false, onClick }: { icon?: IconName; label: string; keys?: string; more?: boolean; checked?: boolean; danger?: boolean; disabled?: boolean; onClick: (button: HTMLButtonElement) => void }) {
+export function Item({ icon, label, keys, more = false, checked, danger = false, disabled = false, onClick }: { icon?: IconName; label: string; keys?: string; more?: boolean; checked?: boolean; danger?: boolean; disabled?: boolean; onClick: (button: HTMLButtonElement) => void }) {
   return (
     <button
       type="button"
@@ -119,7 +119,7 @@ function AppearsWith({ name, anchor, onClose }: { name: string; anchor: HTMLElem
     run(() =>
       change(edi('EDITOR_EDIT_STEP', value === '{NEW:Event}' ? name : value), () => {
         // A new event is chosen, for its trigger and its text
-        const event = game.currentQuest!.qd.components.get(value === '{NEW:Event}' ? game.qed!.newComponent('Event')! : value) as QuestData.Event;
+        const event = game.currentQuest!.qd.components.get(value === '{NEW:Event}' ? game.qed!.newEvent(game.currentQuest!.qd.components.get(name)) : value) as QuestData.Event;
         if (!showing.has(value)) EditorComponentEvent.selectAddVisibility(event, true, -1, name);
         else for (let i = event.addComponents.length - 1; i >= 0; i--) if (event.addComponents[i] === name) EditorComponentEvent.removeVisibility(event, i, true);
       }),
@@ -262,7 +262,7 @@ export function MapMenu({ press, onClose }: { press: MapPress; onClose: () => vo
 
   const rename = () => {
     setLayout({ left: true });
-    setTimeout(() => document.querySelector<HTMLInputElement>('[data-editor-rename]')?.select());
+    setTimeout(() => selectName());
   };
   return menu(
     name,

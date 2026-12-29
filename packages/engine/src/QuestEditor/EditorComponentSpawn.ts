@@ -8,6 +8,7 @@ import { QuestData } from '../Content/QuestData.ts';
 import { Game } from '../Game.ts';
 import { floatTryParse } from '../platform/CSharp.ts';
 import { netAdd } from '../platform/NetDictionary.ts';
+import { ChildNames } from './ChildNames.ts';
 import { componentItem, contentItem, newComponentItem, type SelectionItem } from './SelectionTraits.ts';
 
 function components(): Map<string, QuestData.QuestComponent> {
@@ -114,9 +115,7 @@ export const EditorComponentSpawn = {
   monsterPlaceAddSelection(spawn: QuestData.Spawn, heroes: number, slot: number, name: string): string {
     let place = name;
     if (name === '{NEW:MPlace}') {
-      let index = 0;
-      while (components().has('MPlace' + index)) index++;
-      place = 'MPlace' + index;
+      place = ChildNames.next('MPlace', spawn);
       netAdd(components(), place, new QuestData.MPlace(place));
     }
     if (slot === -1) spawn.placement[heroes] = [...spawn.placement[heroes]!, place];

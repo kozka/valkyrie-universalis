@@ -2,6 +2,7 @@
 // which parts of the panels are folded. Kept in the browser's local storage, as a convenience of this device only (a
 // private window or blocked storage starts from the defaults). Not in Valkyrie, whose editor has one fixed layout.
 import { create } from 'zustand';
+import { ChildNames } from '@universalis/engine';
 
 export interface Layout {
   /** The selected component's panel, on the left as in Valkyrie; the list of components, on the right; the panel below. */
@@ -17,6 +18,8 @@ export interface Layout {
   /** The map's grid, and whether a dragged piece snaps to it (Shift does the other). */
   grid: boolean;
   snap: boolean;
+  /** What is made from a component takes its name (ChildNames). */
+  inheritNames: boolean;
   /** The size of the pictures in the selection windows, a place in PICTURE_SIZES. */
   pictureSize: number;
   /** The panel's parts shown one after another, without their headings and never folded. */
@@ -53,6 +56,7 @@ const DEFAULTS: Layout = {
   tall: false,
   grid: true,
   snap: true,
+  inheritNames: true,
   pictureSize: 1,
   flat: false,
   folded: {},
@@ -68,7 +72,7 @@ function clamp(value: unknown, [min, max]: readonly [number, number], fallback: 
 function read(): Layout {
   try {
     const kept = JSON.parse(localStorage.getItem(KEY) ?? '{}') as Partial<Layout>;
-    const flag = (name: 'left' | 'right' | 'bottom' | 'tall' | 'grid' | 'snap' | 'flat') => (typeof kept[name] === 'boolean' ? kept[name] : DEFAULTS[name]);
+    const flag = (name: 'left' | 'right' | 'bottom' | 'tall' | 'grid' | 'snap' | 'flat' | 'inheritNames') => (typeof kept[name] === 'boolean' ? kept[name] : DEFAULTS[name]);
     const record = (value: unknown) => (value !== null && typeof value === 'object' ? (value as Record<string, boolean>) : {});
     return {
       left: flag('left'),
@@ -77,6 +81,7 @@ function read(): Layout {
       tall: flag('tall'),
       grid: flag('grid'),
       snap: flag('snap'),
+      inheritNames: flag('inheritNames'),
       pictureSize: Math.round(clamp(kept.pictureSize, [0, PICTURE_SIZES.length - 1], DEFAULTS.pictureSize)),
       flat: flag('flat'),
       leftWidth: clamp(kept.leftWidth, LIMITS.leftWidth, DEFAULTS.leftWidth),
@@ -93,6 +98,9 @@ function read(): Layout {
 }
 
 export const useLayout = create<Layout>(read);
+
+ChildNames.inherit = useLayout.getState().inheritNames;
+useLayout.subscribe((layout) => (ChildNames.inherit = layout.inheritNames));
 
 useLayout.subscribe((layout) => {
   try {

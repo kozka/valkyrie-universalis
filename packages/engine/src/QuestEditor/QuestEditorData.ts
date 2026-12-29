@@ -10,6 +10,7 @@ import { Game } from '../Game.ts';
 import { IniRead } from '../ValkyrieTools/IniRead.ts';
 import { Mathf } from '../platform/Mathf.ts';
 import { netAdd, netRemove } from '../platform/NetDictionary.ts';
+import { ChildNames } from './ChildNames.ts';
 
 /** The selection that stands for the quest component (EditorComponentQuest). */
 export const QUEST_SELECTION = 'Quest';
@@ -159,12 +160,7 @@ export class QuestEditorData {
 
   /** The first free name of that type: the type and the lowest number not taken. */
   private static nextName(type: string): string {
-    const components = Game.get().currentQuest!.qd.components;
-    let index = 0;
-    while (components.has(type + index)) {
-      index++;
-    }
-    return type + index;
+    return ChildNames.next(type);
   }
 
   /** The camera's position rounded to steps of `round`, where new board components go. */
@@ -234,8 +230,9 @@ export class QuestEditorData {
   }
 
   // Valkyrie: QuestEditorData.cs QuestEditorData.NewEvent
-  newEvent(): string {
-    return QuestEditorData.addNew(new QuestData.Event(QuestEditorData.nextName('Event')));
+  // Not in Valkyrie: named after the piece it is made from
+  newEvent(from: QuestData.QuestComponent | null = null): string {
+    return QuestEditorData.addNew(new QuestData.Event(ChildNames.next('Event', from)));
   }
 
   // Valkyrie: QuestEditorData.cs QuestEditorData.NewPuzzle

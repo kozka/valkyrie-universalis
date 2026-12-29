@@ -36,7 +36,7 @@ export function choicePicture(key: string): string | null {
 }
 
 /** A picture drawn once it comes near the screen: a list can hold hundreds. */
-function LazyPicture({ file, name }: { file: string; name: string }) {
+export function LazyPicture({ file, name }: { file: string; name: string }) {
   const ref = useRef<HTMLSpanElement>(null);
   const [near, setNear] = useState(false);
   useEffect(() => {

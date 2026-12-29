@@ -1628,6 +1628,14 @@
   text-overflow: ellipsis;
 }
 
+.editor-props-head h2:has(~ .editor-side-gap) {
+  flex: 0 1 auto;
+}
+
+.editor-side-gap {
+  flex: 1 1 0;
+}
+
 .editor-side-head > .editor-icon {
   color: var(--accent);
 }
@@ -3483,4 +3491,229 @@ button.editor-status-item:disabled {
   height: 0.85rem;
   margin-left: auto;
   color: var(--quiet);
+}
+
+/* The scenario's pictures and sounds (Media.tsx): the gallery by folder, and beside it what is chosen */
+.editor-media {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  min-height: 6rem;
+}
+
+.editor-media-main {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.editor-media-over {
+  outline: 2px dashed var(--accent);
+  outline-offset: 2px;
+}
+
+.editor-media-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.3rem 0.5rem;
+  margin-bottom: 0.4rem;
+}
+
+.editor-media-bar input[type='search'],
+.editor-media-bar select,
+.editor-media-name input,
+.editor-media-folder-pick select {
+  min-width: 0;
+  height: 1.75rem;
+  padding: 0 0.45rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-small);
+  background: var(--background);
+  color: var(--text);
+  font-size: 0.8125rem;
+}
+
+.editor-media-bar input[type='search'] {
+  flex: 0 1 15rem;
+}
+
+.editor-media-empty {
+  margin: 0.4rem 0;
+  padding: 1.2rem;
+  border: 1px dashed var(--line);
+  border-radius: var(--radius);
+  text-align: center;
+}
+
+.editor-media-folder {
+  padding: 0.15rem 0.3rem 0.4rem;
+  border-radius: var(--radius-small);
+}
+
+.editor-media-folder h3,
+.editor-files-head {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 1.75rem;
+  margin: 0;
+  color: var(--quiet);
+  font-size: 0.8125rem;
+  font-weight: 500;
+}
+
+.editor-media-folder ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr));
+  gap: 0.4rem;
+  min-height: 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.editor-media-card {
+  position: relative;
+  min-width: 0;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-small);
+  cursor: grab;
+}
+
+.editor-media-card-chosen {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+}
+
+.editor-media-card > button:first-child {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.15rem;
+  padding: 0.3rem;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  font-size: 0.75rem;
+  text-align: left;
+  cursor: inherit;
+}
+
+.editor-media-card .editor-choice-picture,
+.editor-media-card .editor-media-sound {
+  width: 100%;
+  height: 4.5rem;
+}
+
+.editor-media-card .editor-media-sound {
+  padding: 1.3rem 0;
+  color: var(--quiet);
+}
+
+.editor-media-card .editor-listen {
+  position: absolute;
+  top: 0.2rem;
+  right: 0.2rem;
+}
+
+.editor-media-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.editor-media-note {
+  color: var(--quiet);
+  font-size: 0.6875rem;
+}
+
+.editor-media-warn {
+  color: var(--accent);
+}
+
+.editor-media-chosen {
+  position: sticky;
+  top: 0;
+  flex: 0 0 16rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  padding: 0.5rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-small);
+  background: var(--panel);
+}
+
+.editor-media-chosen p {
+  margin: 0;
+}
+
+.editor-media-name,
+.editor-media-folder-pick {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.editor-media-name input,
+.editor-media-folder-pick select {
+  flex: 1 1 auto;
+}
+
+.editor-media-users {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.1rem 0.5rem;
+  max-height: 5rem;
+  overflow: auto;
+}
+
+.editor-media-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.editor-files-head {
+  margin-top: 0.8rem;
+}
+
+/* The folder of the computer a scenario is linked to (LinkBar.tsx) */
+.editor-linked-to,
+.editor-link-sign {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  color: var(--accent);
+  font-size: var(--step-small);
+}
+
+.editor-link-sign {
+  min-width: 0;
+  height: 1.7rem;
+  padding: 0 0.5rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-small);
+  background: transparent;
+  color: var(--quiet);
+  font-size: 0.75rem;
+  cursor: pointer;
+}
+
+.editor-link-sign span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.editor-link-asleep,
+.editor-link-waiting {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.editor-link-failed {
+  border-color: var(--alert-light);
+  color: var(--alert-light);
 }

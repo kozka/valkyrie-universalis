@@ -28,8 +28,101 @@ EDITOR_PACKAGE_READY,Package of {0} ready: the scenario, its manifest and its co
 EDITOR_PACKAGE_FAILED,The package could not be made.
 EDITOR_SAVED,Saved.
 EDITOR_SAVE_REFUSED,Not saved: these texts would not read back the same: {0}
+EDITOR_OPEN_FOLDER,Open a folder of the computer
+EDITOR_OPEN_FOLDER_NOTE,What you save is written in the folder too, and what changes there comes in
+EDITOR_LINK,Link to a folder of the computer
+EDITOR_UNLINK,Unlink from the folder of the computer
+EDITOR_UNLINKED,Unlinked from «{0}»: the folder and the scenario stay as they are.
+EDITOR_LINKED_TO,On your computer: {0}
+EDITOR_LINK_WORKING,Matching it with the folder…
+EDITOR_LINK_ASLEEP,Connect «{0}» again
+EDITOR_LINK_WAITING,«{0}» has changes to decide
+EDITOR_LINK_BROKEN,The folder «{0}» is not up to date: try again
+EDITOR_LINK_SAVED,Saved, on your computer too («{0}»).
+EDITOR_LINK_MADE,Linked to «{0}», with the scenario's files in it.
+EDITOR_LINK_NEW,The folder was empty: «{0}» is a new scenario, written in it.
+EDITOR_LINK_MADE_TEXT,Linked to «{0}». On Windows the browser does not write .ini files, so there they are called quest.ini.txt, events.ini.txt…; Export gives them their names.
+EDITOR_LINK_HIDDEN,No scenario is seen in «{0}». On Windows the browser does not show .ini files: if it has them, bring it with «Import a folder» and then link it to an empty folder, from its ☰ menu.
+EDITOR_LINK_NAMES,the browser does not take these names, and the rest is written: {0}. Rename them.
+EDITOR_LINK_NOT_SAVED,Saved in the browser, but not in the folder: {0}
+EDITOR_LINK_TWINS,In «{0}» these are both as .ini and as .ini.txt, and they differ: {1}. Leave only the good one of each, and try again.
+EDITOR_LINK_CAME,{0} files changed in the folder brought in.
+EDITOR_LINK_CAME_ONE,{0} changed in the folder, and was brought in.
+EDITOR_LINK_TAKEN,«{0}» has a scenario already. To work on that one, open it from the list with «Open a folder of the computer».
+EDITOR_LINK_SEVERAL,«{0}» has several scenarios: choose the folder of one.
+EDITOR_LINK_OTHER_GAME,«{0}» has a scenario of another game: open it from that game's editor.
+EDITOR_LINK_LOST,The folder «{0}», or something in it, is no longer where it was.
+EDITOR_LINK_BUSY,Another program is using a file of the folder.
+EDITOR_LINK_FAILED,The folder could not be read or written: {0}
+EDITOR_LINK_BOTH,Changed here and in the folder: {0}. Which do you keep? The other texts stay in Versions; the other pictures and sounds are lost.
+EDITOR_LINK_KEEP_EDITOR,The editor's
+EDITOR_LINK_KEEP_FOLDER,The folder's
+EDITOR_LINK_GONE,No longer in the folder: {0}.
+EDITOR_LINK_WRITE_AGAIN,Write them there again
+EDITOR_LINK_REMOVE_TOO,Take them off the scenario too
+EDITOR_LINK_LATER,Not now
+EDITOR_DELETE_LINKED,Delete «{0}» from the editor? The folder «{1}» of your computer stays as it is.
+EDITOR_MEDIA_DELETE_LINKED,It goes from the folder «{0}» of your computer too.
+EDITOR_COPY_NAME,Copy the name
+EDITOR_NAME_COPIED,{0} copied.
+EDITOR_NAME_NOT_COPIED,The browser did not let the name be copied.
+EDITOR_INHERIT_NAMES,Name what is made from here after it
+EDITOR_INHERIT_NAMES_ON,What is made from here takes its name (EventDoor from TokenDoor, then EventDoor_1…). Press for Event0, Event1…
+EDITOR_INHERIT_NAMES_OFF,What is made from here is called Event0, Event1… Press for it to take this name
 EDITOR_FILES,Files
 EDITOR_FILE_SIZE,{0} KB
+EDITOR_FILES_OTHER,The scenario's other files
+EDITOR_FILE_SIZE_MB,{0} MB
+EDITOR_MEDIA_ADD,Add files
+EDITOR_MEDIA_ADD_FOLDER,Add a folder
+EDITOR_MEDIA_NEW_FOLDER,New folder
+EDITOR_MEDIA_RENAME_FOLDER,Rename the folder
+EDITOR_MEDIA_DELETE_FOLDER,Delete the empty folder
+EDITOR_MEDIA_SEARCH,Search pictures and sounds
+EDITOR_MEDIA_SHOW,Show
+EDITOR_MEDIA_SHOW_ALL,All ({0})
+EDITOR_MEDIA_SHOW_PICTURE,Pictures ({0})
+EDITOR_MEDIA_SHOW_SOUND,Sounds ({0})
+EDITOR_MEDIA_SHOW_UNUSED,Not used ({0})
+EDITOR_MEDIA_SHOW_HEAVY,Heavy ({0})
+EDITOR_MEDIA_EMPTY,Drag pictures and sounds here, or a whole folder. Valkyrie takes PNG and JPG pictures and Ogg sounds.
+EDITOR_MEDIA_TOP,Scenario's folder
+EDITOR_MEDIA_FOLDER,Folder
+EDITOR_MEDIA_NAME,File name
+EDITOR_MEDIA_CHOSEN,Chosen file
+EDITOR_MEDIA_MANY,{0} files chosen
+EDITOR_MEDIA_NOBODY,Nothing uses it.
+EDITOR_MEDIA_UNUSED,Not used
+EDITOR_MEDIA_USED_ONE,1 use
+EDITOR_MEDIA_USED,{0} uses
+EDITOR_MEDIA_USED_BY,Used by:
+EDITOR_MEDIA_COVER,Cover
+EDITOR_MEDIA_HEAVY_NOTE,heavy: slow to download
+EDITOR_MEDIA_AS_COVER,Use as the cover
+EDITOR_MEDIA_PUT_ON,Put on {0}
+EDITOR_MEDIA_REPLACE,Replace with another
+EDITOR_MEDIA_REPLACED,{0} replaced.
+EDITOR_MEDIA_REPLACE_THEM,Replace
+EDITOR_MEDIA_KEEP_BOTH,Keep both
+EDITOR_MEDIA_SAME_ONE,There is already a file called {0}.
+EDITOR_MEDIA_SAME,There are already {0} files with those names: {1}.
+EDITOR_MEDIA_TAKEN,Not moved, as there is already a file with that name: {0}.
+EDITOR_MEDIA_MOVE_STEP,Move {0}
+EDITOR_MEDIA_ADDED_ONE,{0} added.
+EDITOR_MEDIA_ADDED,{0} files added.
+EDITOR_MEDIA_REFUSED,Not added, convert it first to PNG, JPG or Ogg Vorbis: {0}.
+EDITOR_MEDIA_NONE,There were no pictures or sounds to add.
+EDITOR_MEDIA_FAILED,The files could not be read.
+EDITOR_MEDIA_DELETED,{0} files deleted.
+EDITOR_MEDIA_DELETE_CONFIRM,Delete {0}? It cannot be undone.
+EDITOR_MEDIA_DELETE_MANY,Delete these {0} files? It cannot be undone.
+EDITOR_MEDIA_DELETE_USED,Used by: {0}.
+EDITOR_MEDIA_USE,Use {0}
+EDITOR_MEDIA_PICTURE_OF,Picture of {0}
+EDITOR_MEDIA_SOUND_OF,Sound of {0}
+EDITOR_MEDIA_SOUND_NOWHERE,Added. Drop it on a token for it to sound with it.
+EDITOR_MEDIA_NEW_TOKEN,New token with it
+EDITOR_MEDIA_NEW_TILE,New tile with it
 EDITOR_PROBLEMS,Problems
 EDITOR_BREAKS,Break Valkyrie ({0})
 EDITOR_WRONG,Will not do what the author meant ({0})

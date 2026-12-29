@@ -1,7 +1,7 @@
 // Ported from Valkyrie (Apache-2.0), modified: unity/Assets/Scripts/Quest/TokenBoard.cs
 // The objects it places on the token canvas keep the state Unity's would (platform/GameObject.ts); the app draws them.
 import { ContentData } from '../Content/ContentData.ts';
-import { ItemData } from '../Content/ContentTypes.ts';
+import { ItemData, type MonsterData } from '../Content/ContentTypes.ts';
 import { QuestData } from '../Content/QuestData.ts';
 import { Game } from '../Game.ts';
 import { Application } from '../platform/Application.ts';
@@ -94,18 +94,18 @@ export class TokenBoard {
     }
 
     if (game.gameType.typeName() === 'MoM') {
-      const newTex = ContentData.fileToTexture(me.cMonster.imagePlace);
+      const newTex = placeTexture(me.cMonster);
       let width = 1;
       let height = 1;
 
       if (game.currentQuest!.qd.components.has(me.cMonster.sectionName)) {
         const cm = game.currentQuest!.qd.components.get(me.cMonster.sectionName);
         // When using a custom imported image directly or an explicit imageplace, use its native PPS scale
-        if (cm instanceof QuestData.CustomMonster && cm.imagePlace.length > 0) {
+        if (cm instanceof QuestData.CustomMonster && cm.imagePlace.length > 0 && newTex !== null) {
           const pps = game.gameType.tilePixelPerSquare();
           if (pps > 0) {
-            width = Math.fround(newTex!.width / pps);
-            height = Math.fround(newTex!.height / pps);
+            width = Math.fround(newTex.width / pps);
+            height = Math.fround(newTex.height / pps);
           }
         }
       }
@@ -114,18 +114,18 @@ export class TokenBoard {
     // Check for a placement list at this hero count
     else if (listGet(me.qMonster.placement, count).length === 0) {
       if (me.cMonster.containsTrait('lieutenant')) {
-        const newTex = ContentData.fileToTexture(me.cMonster.imagePlace);
+        const newTex = placeTexture(me.cMonster);
         let width = 1;
         let height = 1;
 
         if (game.currentQuest!.qd.components.has(me.cMonster.sectionName)) {
           const cm = game.currentQuest!.qd.components.get(me.cMonster.sectionName);
           // For Descent custom unplaced Lieutenants like agents, respect custom token dimensions
-          if (cm instanceof QuestData.CustomMonster && cm.imagePlace.length > 0) {
+          if (cm instanceof QuestData.CustomMonster && cm.imagePlace.length > 0 && newTex !== null) {
             const pps = game.gameType.tilePixelPerSquare();
             if (pps > 0) {
-              width = Math.fround(newTex!.width / pps);
-              height = Math.fround(newTex!.height / pps);
+              width = Math.fround(newTex.width / pps);
+              height = Math.fround(newTex.height / pps);
             }
           }
         }
@@ -143,7 +143,7 @@ export class TokenBoard {
   // Valkyrie: TokenBoard.cs TokenBoard.AddPlacedMonsters
   addPlacedMonsters(me: EventManager.MonsterEvent, count: number): void {
     // Get monster placement image
-    const newTex = ContentData.fileToTexture(me.cMonster.imagePlace);
+    const newTex = placeTexture(me.cMonster);
 
     // Check load worked
     if (newTex === null) {
@@ -219,9 +219,9 @@ export class TokenBoard {
     borderObject.tag = Game.DIALOG;
     circleObject.tag = Game.DIALOG;
 
-    // Create the image (Sprite.Create reads the size first: a missing picture throws, as in C#)
+    // Create the image. Not in Valkyrie (29 December 2026): Sprite.Create threw without one; the app draws its placeholder
     const image = gameObject.addImage();
-    image.sprite = textureOrThrow(newTex);
+    image.sprite = newTex;
     image.sizeDelta = new Vector2(sizeX, sizeY);
 
     let iconFrame: GameObject | null = null;
@@ -361,6 +361,17 @@ export class TokenBoard {
     gameObject.pulser = true;
     Game.get().ui.tokenCanvasAdd(gameObject);
   }
+}
+
+/**
+ * Not in Valkyrie (29 December 2026): an imageplace that is not in the package threw as the monster came, before its
+ * window opened, and left the game stuck; its own picture is used, as when there is no imageplace.
+ */
+function placeTexture(monster: MonsterData): Texture2D | null {
+  const texture = ContentData.fileToTexture(monster.imagePlace);
+  if (texture !== null) return texture;
+  ValkyrieDebug.log('Warning: Missing monster place picture: ' + monster.imagePlace);
+  return ContentData.fileToTexture(monster.image);
 }
 
 /** Sprite.Create(texture, new Rect(0, 0, texture.width, texture.height), …) on a null texture throws, as in C#. */
