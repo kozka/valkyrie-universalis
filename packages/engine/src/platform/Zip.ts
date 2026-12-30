@@ -37,7 +37,7 @@ export class ZipFormatError extends Error {
   }
 }
 
-function findEndOfCentralDirectory(view: DataView): number {
+export function findEndOfCentralDirectory(view: DataView): number {
   const min = Math.max(0, view.byteLength - 22 - 0xffff);
   for (let i = view.byteLength - 22; i >= min; i--) {
     if (view.getUint32(i, true) === 0x06054b50) return i;
