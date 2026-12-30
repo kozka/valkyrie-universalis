@@ -423,3 +423,18 @@ PACK_DUPLICATE,[{0}] est dans {1} et dans {2} : seul le premier compte. Donnez �
 PACK_NAME_TAKEN,[{0}] est déjà défini par le pack {1} : un seul des deux compte. Donnez au vôtre un nom propre.
 PACK_MISSING_IMAGE,{0}, [{1}] : l'image {2} n'est pas dans le pack (ni en .png, .jpg, .dds…) : il s'affichera sans image.
 PACK_IMAGE_ROOTED,{0}, [{1}] : l'image {2} commence par une barre oblique, donc Valkyrie la cherche hors du pack. Retirez la barre.
+TV_SEND,Envoyer sur la télé
+TV_HINT,Le plateau, les textes et les monstres sont dessinés sur la télé. Vous continuez à jouer ici.
+TV_FIND,Chercher la télé
+TV_WINDOW,Ouvrir dans une autre fenêtre
+TV_WINDOW_HINT,Pour la mettre sur un second écran ou un projecteur. Appuyez dessus pour remplir l’écran.
+TV_NO_CAST,Ce navigateur ne peut pas envoyer sur une télé. Utilisez Chrome sur un ordinateur ou sur Android, sur le même Wi-Fi que la télé.
+TV_SENDING,Envoi vers {0}
+TV_CONNECTING,Connexion à {0}…
+TV_STOP,Arrêter l’envoi
+TV_OTHER_WINDOW,Autre fenêtre
+TV_WAITING,En attente de la partie
+TV_FAILED,Envoi impossible sur la télé : {0}
+TV_BLOCKED,Le navigateur a bloqué la fenêtre. Autorisez les fenêtres pop-up de cette page.
+TV_SOUND,Son sur la télé
+TV_PRESS_SOUND,Appuyez pour le son

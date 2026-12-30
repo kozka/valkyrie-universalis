@@ -4,6 +4,7 @@
 // and SelectFallbackLang) and the advanced options' camera lock (AdvancedOptionsScreen.cs). Resolution and the user
 // folder come later. The drawing is the app's, and so are the languages' names
 // (ui/languages.ts), the app's own options (ui/preferences.ts) and the backup (host/backup.ts).
+import { openTv } from '../tv/TvWindow.tsx';
 import { useEffect, useState, type ReactNode } from 'react';
 import { CommonStringKeys, Destroyer, Game, GameStateManager, LocalizationRead, NewLine, ValkyrieDebug, floatToString, floatTryParse } from '@universalis/engine';
 import { audioPlayer } from '../audio/webAudio.ts';
@@ -184,6 +185,13 @@ export function OptionsScreen() {
           <TextSizeChoice />
           {/* Not in Valkyrie: bigger, bolder and darker for a television across the room (7 November 2026) */}
           <OnOff id="tv-mode" title={uni('TV_MODE')} on={switchOn('tvMode')} choose={(on) => setSwitch('tvMode', on)} />
+          {/* Not in Valkyrie: a television can be connected before the game starts (tv/) */}
+          <section className="option option-line">
+            <span>{uni('TV_SEND')}</span>
+            <button type="button" className="button" onClick={() => openTv()}>
+              {uni('TV_FIND')}
+            </button>
+          </section>
 
           <Volumes menus />
         </div>

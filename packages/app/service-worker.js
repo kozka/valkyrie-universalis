@@ -71,8 +71,9 @@ self.addEventListener('fetch', (event) => {
       // Whatever the server's Vary says: these files are the same for every request (Vite's preview varies by Origin,
       // which module scripts send and the worker's own requests do not)
       const options = { ignoreVary: true };
-      // The app has one page: any address of it opens this version's index.html
-      if (request.mode === 'navigate') return (await cache.match(INDEX, options)) ?? fetch(request);
+      // Any address of the app opens this version's index.html, but the television's page (src/tv/view/)
+      const page = new URL(request.url).pathname.endsWith('/tv.html') ? new URL('tv.html', self.location).href : INDEX;
+      if (request.mode === 'navigate') return (await cache.match(page, options)) ?? fetch(request);
       const kept = (await cache.match(request, options)) ?? (await caches.match(request, options));
       if (kept !== undefined) return kept;
       const response = await fetch(request);

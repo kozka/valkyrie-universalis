@@ -1,4 +1,4 @@
-// The panel on the right of the map: the list of components, the history of changes (each one a step to go back or
+// The panel on the right of the map: the list of components, the templates, the history of changes (each one a step to go back or
 // forward to) and what was selected, the latest first, to go back to it. Not in Valkyrie, whose editor lists the
 // components in a window and has no history.
 import { Game, QUEST_SELECTION, StringKey } from '@universalis/engine';
@@ -10,10 +10,12 @@ import { useEditor } from './editorState.ts';
 import { Icon, typeIcon, type IconName } from './Icon.tsx';
 import { setLayout, toggle, useLayout, type RightTab } from './layout.ts';
 import { currentSession, recentSelections, redoSteps, select, undoSteps } from './session.ts';
+import { TemplateList } from './Templates.tsx';
 import { edi } from './text.ts';
 
 const TABS: [RightTab, IconName, string][] = [
   ['components', 'tile', 'EDITOR_COMPONENTS_LIST'],
+  ['templates', 'template', 'EDITOR_TEMPLATES'],
   ['history', 'history', 'EDITOR_HISTORY'],
   ['selections', 'back', 'EDITOR_SELECTIONS'],
 ];
@@ -93,7 +95,7 @@ export function RightPanel() {
       {tab === 'components' ? (
         <ComponentList />
       ) : (
-        <div className="editor-side-body">{tab === 'history' ? <HistoryList /> : <SelectionList />}</div>
+        <div className="editor-side-body">{tab === 'templates' ? <TemplateList /> : tab === 'history' ? <HistoryList /> : <SelectionList />}</div>
       )}
     </aside>
   );

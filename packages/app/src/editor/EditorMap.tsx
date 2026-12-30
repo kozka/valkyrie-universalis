@@ -22,6 +22,7 @@ import { toggle, useLayout } from './layout.ts';
 import { UIStage } from './UIStage.tsx';
 import { DialogShow } from './DialogShow.tsx';
 import { change, isLocked, select } from './session.ts';
+import { TEMPLATE_DRAG, dropTemplate } from './Templates.tsx';
 import { edi } from './text.ts';
 
 /** A press that moves further than this, in CSS pixels, is a drag (Board's CLICK_DISTANCE). */
@@ -335,13 +336,20 @@ export function EditorMap() {
     };
     // Not in Valkyrie: a picture or a sound dropped on the map, from the gallery or from the computer, asks what it is for
     const dragOver = (e: DragEvent) => {
-      if (!bringsFiles(e) && !e.dataTransfer?.types.includes(MEDIA_DRAG)) return;
+      const template = e.dataTransfer?.types.includes(TEMPLATE_DRAG) === true;
+      if (!template && !bringsFiles(e) && !e.dataTransfer?.types.includes(MEDIA_DRAG)) return;
       e.preventDefault();
       e.dataTransfer!.dropEffect = 'copy';
+      if (template) return;
       const names = pressedAt(board, board.pointAt(e.clientX, e.clientY));
       if (status.current !== null) status.current.textContent = names.join(' / ');
     };
     const drop = (e: DragEvent) => {
+      if (e.dataTransfer?.types.includes(TEMPLATE_DRAG)) {
+        e.preventDefault();
+        dropTemplate(board.pointAt(e.clientX, e.clientY));
+        return;
+      }
       const own = e.dataTransfer?.types.includes(MEDIA_DRAG) === true;
       if (!own && !bringsFiles(e)) return;
       e.preventDefault();

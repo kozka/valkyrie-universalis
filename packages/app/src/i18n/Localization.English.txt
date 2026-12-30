@@ -422,3 +422,18 @@ PACK_DUPLICATE,[{0}] is in {1} and in {2}: only the first one counts. Give each 
 PACK_NAME_TAKEN,[{0}] is already defined by the pack {1}: only one of them counts. Give yours a name of its own.
 PACK_MISSING_IMAGE,{0}, [{1}]: the picture {2} is not in the pack (with or without .png, .jpg, .dds…): it will show without one.
 PACK_IMAGE_ROOTED,{0}, [{1}]: the picture {2} starts with a slash, so Valkyrie looks for it outside the pack. Remove the slash.
+TV_SEND,Send to the TV
+TV_HINT,The board, the texts and the monsters are drawn on the TV. You keep playing here.
+TV_FIND,Find a TV
+TV_WINDOW,Open in another window
+TV_WINDOW_HINT,To take it to a second screen or a projector. Press it to fill the screen.
+TV_NO_CAST,This browser cannot send to a TV. Use Chrome on a computer or on Android, on the same Wi-Fi as the TV.
+TV_SENDING,Sending to {0}
+TV_CONNECTING,Connecting to {0}…
+TV_STOP,Stop sending
+TV_OTHER_WINDOW,Another window
+TV_WAITING,Waiting for the game
+TV_FAILED,Not sent to the TV: {0}
+TV_BLOCKED,The browser blocked the window. Allow pop-ups for this page.
+TV_SOUND,Sound on the TV
+TV_PRESS_SOUND,Press for sound

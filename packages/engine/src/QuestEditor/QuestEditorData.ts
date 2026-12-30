@@ -296,6 +296,33 @@ export class QuestEditorData {
     return copied;
   }
 
+  /**
+   * Not in Valkyrie: several components at once, from what their .ini sections would hold, as a template gives them
+   * (the app's templates.ts), each in the file its type goes in and drawn on the board if it lies there. Selects one.
+   */
+  addSections(sections: Iterable<readonly [string, Record<string, string>]>, select: string): void {
+    const game = Game.get();
+    const quest = game.currentQuest!;
+    for (const [name, content] of sections) {
+      const data = new Map(Object.entries(content));
+      let made: QuestData.QuestComponent;
+      if (name.startsWith('Tile')) made = new QuestData.Tile(name, data, 'tiles.ini');
+      else if (name.startsWith('Door')) made = new QuestData.Door(name, data, game, 'door.ini');
+      else if (name.startsWith('Token')) made = new QuestData.Token(name, data, game, 'tokens.ini');
+      else if (name.startsWith('UI')) made = new QuestData.UI(name, data, game, 'ui.ini');
+      else if (name.startsWith('Spawn')) made = new QuestData.Spawn(name, data, game, 'spawns.ini');
+      else if (name.startsWith('QItem')) made = new QuestData.QItem(name, data, 'items.ini');
+      else if (name.startsWith('MPlace')) made = new QuestData.MPlace(name, data, 'mplaces.ini');
+      else if (name.startsWith('Puzzle')) made = new QuestData.Puzzle(name, data, 'puzzles.ini');
+      else if (name.startsWith('CustomMonster')) made = new QuestData.CustomMonster(name, data, 'monsters.ini');
+      else if (name.startsWith('Event')) made = new QuestData.Event(name, data, 'events.ini', QuestData.Quest.currentFormat);
+      else throw new Error('No template makes a ' + name);
+      netAdd(quest.qd.components, name, made);
+      if (/^(Tile|Door|Token)/.test(name)) quest.add(name);
+    }
+    QuestEditorData.selectComponent(select);
+  }
+
   /** components.Add(name, component), then SelectComponent(name), for the components that are not drawn when made. */
   private static addNew(component: QuestData.QuestComponent): string {
     netAdd(Game.get().currentQuest!.qd.components, component.sectionName, component);

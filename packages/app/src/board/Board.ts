@@ -9,6 +9,7 @@ import { update, useUI } from '../ui/store.ts';
 import {
   type ArrowKey,
   type BoardPoint,
+  type CameraPosition,
   type ViewSize,
   boardToScreen,
   boardToScreenMatrix,
@@ -20,12 +21,13 @@ import {
   panKeys,
   pinchZoom,
   screenToBoard,
+  viewCentre,
   wheelAxis,
   wheelZoom,
   zoom,
 } from './camera.ts';
 import { BoardEffects, SHOW_PLACED } from './effects.ts';
-import { freeCentre, positionShowingAt, type Box } from './focus.ts';
+import { freeCentreOf, positionShowingAt } from './focus.ts';
 import { createQuad, destroyQuad, placeQuad, setPerspective, setQuadTexture, type Quad } from './perspective.ts';
 import { componentsByObject, describe } from './pieces.ts';
 import { boardTexture, releasePictures, resourceTexture } from './pictures.ts';
@@ -92,8 +94,16 @@ export function getBoardTilt(): number {
   return boardTilt;
 }
 
+function vector(p: CameraPosition): Vector3 {
+  return new Vector3(p.x, p.y, p.z);
+}
+
 /** Not in Valkyrie: how much bigger than the scenario says the tokens are drawn (and pressed), tiles apart. */
 let pieceScale = 1;
+
+export function getBoardPieceScale(): number {
+  return pieceScale;
+}
 
 export function setBoardPieceScale(scale: number): void {
   pieceScale = scale;
@@ -134,6 +144,11 @@ export function questUIElement(sectionName: string | undefined): Quest.UI | unde
 
 /** The board on screen, if any. */
 let shown: Board | null = null;
+
+/** The board on screen, for the television's copy of it (tv/host.ts). */
+export function shownBoard(): Board | null {
+  return shown;
+}
 
 /** CameraController.TakeScreenshot for SaveManager: the board as it is on screen, or null without a board. */
 export function boardScreenshot(): Promise<Uint8Array | null> {
@@ -472,34 +487,36 @@ export class Board {
     const { place } = this.aimed;
     const z = keepZoom ? cc.position.z : place.z;
     const at = this.freeCentre();
-    const target = at === null ? (z === place.z ? place : new Vector3(place.x, place.y, z)) : positionShowingAt(place, at, z, this.view());
+    const target = at === null ? (z === place.z ? place : new Vector3(place.x, place.y, z)) : vector(positionShowingAt(place, at, z, this.view()));
+    // Where the place is from the middle of the screen, for the television, which centres it by its own windows (tv/)
+    const middle = viewCentre(target);
+    const centre = viewCentre(place);
+    this.aside = { x: centre.x - middle.x, y: centre.y - middle.y };
     this.aimed.target = target;
     cc.camTarget = target;
+  }
+
+  /** How far the place last shown is from the middle of the screen, which the windows push it from. */
+  private aside: BoardPoint = { x: 0, y: 0 };
+
+  /** What the camera shows, whatever this screen's windows cover: the board point, and the camera's height. */
+  focus(): BoardPoint & { z: number } {
+    const { position } = Game.get().cc;
+    const middle = viewCentre(position);
+    return { x: middle.x + this.aside.x, y: middle.y + this.aside.y, z: position.z };
+  }
+
+  /** The schematic of a piece as a picture, while it has no other (tv/assets.ts). */
+  schematicOf(gameObject: GameObject): HTMLCanvasElement | null {
+    const baked = this.drawn.get(gameObject)?.baked;
+    return this.app === null || !baked ? null : (this.app.renderer.extract.canvas(baked) as HTMLCanvasElement);
   }
 
   /** The middle of the part of the board's screen the windows of the game leave free, if there is a good one. */
   private freeCentre(): { x: number; y: number } | null {
     const screen = this.host.closest('.quest-screen');
     if (screen === null) return null;
-    const windows = [...screen.querySelectorAll('.dialog-stack > *')].map((e) => e.getBoundingClientRect()).filter((r) => r.width > 0 && r.height > 0);
-    if (windows.length === 0) return null;
-    const host = this.host.getBoundingClientRect();
-    const box = (r: DOMRect): Box => ({ left: r.left - host.left, top: r.top - host.top, right: r.right - host.left, bottom: r.bottom - host.top });
-    const bounds: Box = { left: 0, top: 0, right: host.width, bottom: host.height };
-    // Above the bar's buttons, right of Descent's heroes, left of the monsters
-    for (const button of screen.querySelectorAll('.phase-bar > .button, .descent-buttons')) bounds.bottom = Math.min(bounds.bottom, box(button.getBoundingClientRect()).top);
-    const heroes = screen.querySelector('.hero-canvas');
-    if (heroes !== null && heroes.getBoundingClientRect().width > 0) bounds.left = Math.max(bounds.left, box(heroes.getBoundingClientRect()).right);
-    const monsters = screen.querySelector('.monster-list');
-    if (monsters !== null && monsters.getBoundingClientRect().width > 0) {
-      // Down the right edge, or along the bottom (Options)
-      if (document.documentElement.dataset.monsterPlace === 'bottom') bounds.bottom = Math.min(bounds.bottom, box(monsters.getBoundingClientRect()).top);
-      else bounds.right = Math.min(bounds.right, box(monsters.getBoundingClientRect()).left);
-    }
-    // And left of the editor's panel, in a test (editor/TestPanel.tsx)
-    const panel = screen.querySelector('.test-panel');
-    if (panel !== null && panel.getBoundingClientRect().width > 0) bounds.right = Math.min(bounds.right, box(panel.getBoundingClientRect()).left);
-    return freeCentre(bounds, windows.map(box), centreFirst);
+    return freeCentreOf(screen, this.host, centreFirst);
   }
 
   /** Draws what was added to the board since the last frame, and forgets what was destroyed. */

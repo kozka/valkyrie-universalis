@@ -20,6 +20,11 @@ const FONTS: Record<'MoM' | 'D2E', Record<string, string>> = {
   },
 };
 
+/** Each of a game's fonts with its address, for a screen that shows the game without the app (tv/). */
+export function gameFontAddresses(game: string): [family: string, url: string][] {
+  return game === 'MoM' || game === 'D2E' ? Object.entries(FONTS[game]).map(([family, path]) => [family, resourceUrl(path)]) : [];
+}
+
 const loading = new Map<string, Promise<boolean>>();
 
 /** Gives the page a game's fonts, all or none, fetched once: whether it has them. */

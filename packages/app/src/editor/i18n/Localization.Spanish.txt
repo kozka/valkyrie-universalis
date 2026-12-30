@@ -688,6 +688,179 @@ EDITOR_PANEL_LEFT,Ficha del componente
 EDITOR_PANEL_RIGHT,Lista de componentes
 EDITOR_PANEL_BOTTOM,Panel de abajo
 EDITOR_VIEW,Vista
+EDITOR_TEMPLATES,Plantillas
+EDITOR_TEMPLATES_ABOUT,"Piezas ya montadas: elige una o arrástrala al mapa, y cambia los textos y las imágenes por los tuyos."
+EDITOR_TEMPLATES_PIECES,En el mapa
+EDITOR_TEMPLATES_SCREENS,Pantallas
+EDITOR_TEMPLATE_STEP,Plantilla: {0}
+EDITOR_TEMPLATE_MADE,{0}: {1} componentes hechos. Deshacer los quita todos a la vez.
+EDITOR_TEMPLATE_ADD,Añadir
+EDITOR_TEMPLATE_NAME,Nombre
+EDITOR_TEMPLATE_NAME_AS,En los nombres: {0}
+EDITOR_TEMPLATE_AT_CENTRE,"Irá al centro de lo que ves del mapa. Para otro sitio, arrástrala."
+EDITOR_TEMPLATE_AT_DROP,Irá donde la has soltado.
+EDITOR_TEMPLATE_APPEARS,Aparece con el evento
+EDITOR_TEMPLATE_APPEARS_LATER,Ninguno: lo pondré yo
+EDITOR_TEMPLATE_LINK,Luego elígela en el botón del evento que lleva a ella: sola no se lanza.
+EDITOR_TEMPLATE_GIVES_CARD,Una carta de Búsqueda
+EDITOR_TEMPLATE_GIVES_GOLD,"Oro, en un cofre"
+EDITOR_TEMPLATE_REVEALS,Qué aparece al abrir
+EDITOR_TEMPLATE_REVEALS_NONE,Nada del mapa está esperando a aparecer. Pon antes las piezas de detrás y saldrán aquí.
+EDITOR_TEMPLATE_MONSTERS,Monstruos detrás
+EDITOR_TEMPLATE_NO_MONSTERS,Ninguno
+EDITOR_TEMPLATE_MONSTER,Monstruo
+EDITOR_TEMPLATE_START,Al empezar la aventura
+EDITOR_TEMPLATE_ENDS,Después termina la partida
+EDITOR_TEMPLATE_TOKEN,Con una ficha en el mapa que la abre
+EDITOR_TEMPLATE_UPRIGHT,Girada 90°
+EDITOR_TEMPLATE_ELIMINATED,También si eliminan a un investigador
+EDITOR_TEMPLATE_REWARDS,"Al caer, experiencia, oro y fama"
+EDITOR_TEMPLATE_MORALE,Derrota cuando no quede moral
+EDITOR_TEMPLATE_HEALTH,Vida de más por héroe
+EDITOR_TEMPLATE_LOCK,Cómo se abre
+EDITOR_TEMPLATE_LOCK_NONE,No está cerrada
+EDITOR_TEMPLATE_LOCK_FORCE,A la fuerza
+EDITOR_TEMPLATE_LOCK_KEY,Con una llave
+EDITOR_TEMPLATE_LOCK_BOTH,Con una llave o a la fuerza
+EDITOR_TEMPLATE_KEY_OF,La llave de {0}
+EDITOR_TEMPLATE_TEST,Prueba
+EDITOR_TEMPLATE_TEST_NONE,Sin prueba
+EDITOR_TEMPLATE_TEST_STRENGTH,Fuerza
+EDITOR_TEMPLATE_TEST_AGILITY,Agilidad
+EDITOR_TEMPLATE_TEST_OBSERVATION,Observación
+EDITOR_TEMPLATE_TEST_LORE,Saber
+EDITOR_TEMPLATE_TEST_INFLUENCE,Influencia
+EDITOR_TEMPLATE_TEST_WILL,Voluntad
+EDITOR_TEMPLATE_TEST_MIGHT,Fuerza
+EDITOR_TEMPLATE_TEST_KNOWLEDGE,Conocimiento
+EDITOR_TEMPLATE_TEST_AWARENESS,Percepción
+EDITOR_TEMPLATE_GIVES,Qué se encuentra
+EDITOR_TEMPLATE_GIVES_CLUE,Una pista
+EDITOR_TEMPLATE_GIVES_ITEM,Un objeto común al azar
+EDITOR_TEMPLATE_GIVES_NOTHING,Solo historia
+EDITOR_TEMPLATE_WHO,Quién es
+EDITOR_TEMPLATE_WHO_TOKENWHITEMAN,"Hombre, ficha blanca"
+EDITOR_TEMPLATE_WHO_TOKENGREYMAN,"Hombre, ficha gris"
+EDITOR_TEMPLATE_WHO_TOKENWHITEWOMAN,"Mujer, ficha blanca"
+EDITOR_TEMPLATE_WHO_TOKENPURPLEWOMAN,"Mujer, ficha morada"
+EDITOR_TEMPLATE_TOPICS,Preguntas
+EDITOR_TEMPLATE_PROLOGUE,Prólogo
+EDITOR_TEMPLATE_PROLOGUE_ABOUT,"Imagen a la izquierda, texto a la derecha y Continuar"
+EDITOR_TEMPLATE_CUTSCENE,Escena o final
+EDITOR_TEMPLATE_CUTSCENE_ABOUT,Imagen a toda pantalla con el texto encima
+EDITOR_TEMPLATE_LETTER,Carta o documento
+EDITOR_TEMPLATE_LETTER_ABOUT,Un papel con su texto y Cerrar
+EDITOR_TEMPLATE_EXPLORE,Explorar una sala
+EDITOR_TEMPLATE_EXPLORE_ABOUT,"Ficha de explorar, la sala aparece y el paso para entrar"
+EDITOR_TEMPLATE_SEARCH,Registrar algo
+EDITOR_TEMPLATE_SEARCH_ABOUT,"Ficha de búsqueda, con prueba o sin ella, y lo que se encuentra"
+EDITOR_TEMPLATE_PERSON,Hablar con alguien
+EDITOR_TEMPLATE_PERSON_ABOUT,Una persona con preguntas que vuelven al principio
+EDITOR_TEMPLATE_ENDINGS,Finales
+EDITOR_TEMPLATE_ENDINGS_ABOUT,"Victoria, derrota y qué pasa si eliminan a alguien"
+EDITOR_TEMPLATE_DOOR,Puerta normal
+EDITOR_TEMPLATE_DOOR_ABOUT,Amarilla: se abre con una acción y muestra lo de detrás
+EDITOR_TEMPLATE_LOCKED_DOOR,Puerta cerrada
+EDITOR_TEMPLATE_LOCKED_DOOR_ABOUT,"Roja: se fuerza o pide llave, y pasa a ser normal"
+EDITOR_TEMPLATE_LOOT,Buscar
+EDITOR_TEMPLATE_LOOT_ABOUT,"Ficha de búsqueda: carta, oro o la llave de una puerta"
+EDITOR_TEMPLATE_BOSS,Jefe
+EDITOR_TEMPLATE_BOSS_ABOUT,"Líder con vida según los héroes; al caer, la victoria"
+EDITOR_TEMPLATE_FIRST_TILES,Con qué empieza el mapa
+EDITOR_TEMPLATE_FIRST_TILES_NONE,"Aún no hay piezas en el mapa. Pon antes la primera sala y saldrá aquí, o añádela luego."
+EDITOR_TEMPLATE_FOLLOWS,Va después de
+EDITOR_TEMPLATE_FOLLOWS_LATER,Nada: lo enlazaré yo
+EDITOR_TEMPLATE_CLUES,Pistas por investigador
+EDITOR_TEMPLATE_CLUES_2,"2, lo más normal"
+EDITOR_TEMPLATE_CLUES_1,1
+EDITOR_TEMPLATE_CLUES_0,Ninguna
+EDITOR_TEMPLATE_TIME,Cuánto dura la partida
+EDITOR_TEMPLATE_TIME_90,Hasta hora y media
+EDITOR_TEMPLATE_TIME_120,Unas dos horas
+EDITOR_TEMPLATE_TIME_180,Tres horas
+EDITOR_TEMPLATE_DEFEAT,Con aviso y derrota por tiempo
+EDITOR_TEMPLATE_PUZZLE,Tipo
+EDITOR_TEMPLATE_PUZZLE_CODE,Código
+EDITOR_TEMPLATE_PUZZLE_IMAGE,Mosaico
+EDITOR_TEMPLATE_PUZZLE_SLIDE,Mecanismo
+EDITOR_TEMPLATE_SKILL,Atributo que da los pasos
+EDITOR_TEMPLATE_VIGOUR,"Vida por investigador, además de 2"
+EDITOR_TEMPLATE_GIVES_MORALE,Sube la moral
+EDITOR_TEMPLATE_GIVES_COINS,25 de oro
+EDITOR_TEMPLATE_FIGURES,Figuras según los héroes
+EDITOR_TEMPLATE_FIGURES_3_4_5,"Con 2, 3 y 4 héroes: 3, 4 y 5"
+EDITOR_TEMPLATE_FIGURES_2_3_4,"Con 2, 3 y 4 héroes: 2, 3 y 4"
+EDITOR_TEMPLATE_FIGURES_1_2_2,"Con 2, 3 y 4 héroes: 1, 2 y 2 (grandes)"
+EDITOR_TEMPLATE_FIGURES_1_1_2,"Con 2, 3 y 4 héroes: 1, 1 y 2 (grandes)"
+EDITOR_TEMPLATE_FIGURES_1_2_2_3,"De 1 a 4 marines: 1, 2, 2 y 3"
+EDITOR_TEMPLATE_FIGURES_2_3_3_4,"De 1 a 4 marines: 2, 3, 3 y 4"
+EDITOR_TEMPLATE_FIGURES_3_3_3_3,"Siempre 3, con cartas de pelotón"
+EDITOR_TEMPLATE_FIGURES_1_1_1_2,"De 1 a 4 marines: 1, 1, 1 y 2"
+EDITOR_TEMPLATE_MONSTER2,"O este otro, al azar"
+EDITOR_TEMPLATE_GAINS,"Ganan experiencia, oro y fama"
+EDITOR_TEMPLATE_ACT,Qué vende
+EDITOR_TEMPLATE_ACT_ACT1,Objetos del Acto I
+EDITOR_TEMPLATE_ACT_ACT2,Objetos del Acto II
+EDITOR_TEMPLATE_FAME,Fijar los niveles de fama (aventura suelta)
+EDITOR_TEMPLATE_WHO_TOKENVILLAGERMAN,Hombre
+EDITOR_TEMPLATE_WHO_TOKENVILLAGERWOMAN,Mujer
+EDITOR_TEMPLATE_FRAGS,Frags con los que gana el invasor
+EDITOR_TEMPLATE_COLOUR,Color
+EDITOR_TEMPLATE_COLOUR_BLUE,Azul
+EDITOR_TEMPLATE_COLOUR_YELLOW,Amarillo
+EDITOR_TEMPLATE_COLOUR_RED,Rojo
+EDITOR_TEMPLATE_STEPS,Avances que hacen falta
+EDITOR_TEMPLATE_DIFFICULTY,"Botón Dificultad, que la guarda en una variable"
+EDITOR_TEMPLATE_RULES,Botón Reglas
+EDITOR_TEMPLATE_WEAPON_CHAINSAW,Motosierra
+EDITOR_TEMPLATE_WEAPON_COMBATSHOTGUN,Escopeta de combate
+EDITOR_TEMPLATE_WEAPON_SUPERSHOTGUN,Super escopeta
+EDITOR_TEMPLATE_WEAPON_BURSTRIFLE,Fusil de ráfagas
+EDITOR_TEMPLATE_WEAPON_HEAVYASSAULTRIFLE,Fusil de asalto pesado
+EDITOR_TEMPLATE_WEAPON_STATICRIFLE,Fusil de estática
+EDITOR_TEMPLATE_WEAPON_PLASMARIFLE,Fusil de plasma
+EDITOR_TEMPLATE_WEAPON_CHAINGUN,Ametralladora gatling
+EDITOR_TEMPLATE_WEAPON_ROCKETLAUNCHER,Lanzamisiles
+EDITOR_TEMPLATE_WEAPON_GAUSSCANNON,Cañón Gauss
+EDITOR_TEMPLATE_WEAPON_BFG9000,BFG 9000
+EDITOR_TEMPLATE_START_MOM,Empezar
+EDITOR_TEMPLATE_START_MOM_ABOUT,"Primer módulo, investigadores con sus Pistas y fichas"
+EDITOR_TEMPLATE_START_D2E,Empezar
+EDITOR_TEMPLATE_START_D2E_ABOUT,"Llegada, mapa, héroes en su casilla y objetivo"
+EDITOR_TEMPLATE_START_DOOM,Empezar
+EDITOR_TEMPLATE_START_DOOM_ABOUT,"Preparación, mapa, teletransportador y frags del invasor"
+EDITOR_TEMPLATE_PUZZLE_MOM,Rompecabezas
+EDITOR_TEMPLATE_PUZZLE_MOM_ABOUT,"Ficha, instrucciones, el puzle y lo que da al resolverlo"
+EDITOR_TEMPLATE_MYTHOS,Mitos y tiempo
+EDITOR_TEMPLATE_MYTHOS_ABOUT,"Suben con las rondas según los jugadores, con aviso y derrota"
+EDITOR_TEMPLATE_BOSS_MOM,Criatura final
+EDITOR_TEMPLATE_BOSS_MOM_ABOUT,"Monstruo con nombre propio; al caer, la victoria"
+EDITOR_TEMPLATE_VILLAGER,Aldeano
+EDITOR_TEMPLATE_VILLAGER_ABOUT,"Alguien a quien ayudar, con su recompensa"
+EDITOR_TEMPLATE_GROUP,Grupo de monstruos
+EDITOR_TEMPLATE_GROUP_ABOUT,"Con las casillas de cada figura para 2, 3 y 4 héroes"
+EDITOR_TEMPLATE_ENDINGS_D2E,Victoria y derrota
+EDITOR_TEMPLATE_ENDINGS_D2E_ABOUT,"El final con lo que ganan, y la derrota sin moral"
+EDITOR_TEMPLATE_SHOP,Tienda
+EDITOR_TEMPLATE_SHOP_ABOUT,Ciudad con mercado de 5 objetos y seguir el camino
+EDITOR_TEMPLATE_PORTAL,Portal
+EDITOR_TEMPLATE_PORTAL_ABOUT,"Se abre al verlo y suelta demonios, de uno o dos tipos"
+EDITOR_TEMPLATE_CARD_DOOR,Puerta con tarjeta
+EDITOR_TEMPLATE_CARD_DOOR_ABOUT,La puerta de color y la tarjeta que la abre
+EDITOR_TEMPLATE_MEDKIT,Botiquín
+EDITOR_TEMPLATE_MEDKIT_ABOUT,Lo recoge quien pasa: retira 5 de daño
+EDITOR_TEMPLATE_WEAPON,Arma en el suelo
+EDITOR_TEMPLATE_WEAPON_ABOUT,"La recoge quien pasa: sus cartas, a su mazo"
+EDITOR_TEMPLATE_TELEPORTER,Teletransportador
+EDITOR_TEMPLATE_TELEPORTER_ABOUT,Apagado hasta que entra un marine
+EDITOR_TEMPLATE_CONSOLE,Consola u objetivo
+EDITOR_TEMPLATE_CONSOLE_ABOUT,"Avances descartando cartas; al acabar, algo pasa"
+EDITOR_TEMPLATE_EXAMINE,Examinar una prueba
+EDITOR_TEMPLATE_EXAMINE_ABOUT,"Fondo negro, la foto o el mapa, lo que se ve y Dejarlo"
+EDITOR_TEMPLATE_COVER,Portada con botones
+EDITOR_TEMPLATE_COVER_ABOUT,"Título, Empezar, Dificultad y Reglas"
+EDITOR_TEMPLATE_DIARY,Diario con pestañas
+EDITOR_TEMPLATE_DIARY_ABOUT,"Objetivo, Pistas y Personas en un papel, y Cerrar"
 EDITOR_HISTORY,Historial
 EDITOR_MENU,Archivo
 EDITOR_BACK_TO_LIST,Volver a la lista

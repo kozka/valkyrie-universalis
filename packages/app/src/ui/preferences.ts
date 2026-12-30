@@ -46,9 +46,10 @@ export type PieceSize = keyof typeof PIECE_SIZES;
  * soft glow on a scenario's own buttons after a while without a press (`buttonHints`, board/QuestUILayer.tsx), the
  * click of the menus' buttons (`clickSound`, audio/uiSounds.ts), the mark of a tough monster's coming (`epicSpawns`),
  * and the camera keeping what an event shows in the middle of the screen's width, above or below its window
- * (`centreFirst`, board/focus.ts), nearer Valkyrie's camera than the free part beside a tall window.
+ * (`centreFirst`, board/focus.ts), nearer Valkyrie's camera than the free part beside a tall window; and the game's
+ * sound on the television it is sent to (`tvSound`, tv/sounds.ts).
  */
-export const SWITCHES = ['confirmPhase', 'keepZoom', 'hideCursor', 'autoRead', 'horrorReminder', 'blankTiles', 'autoTranslate', 'buttonHints', 'gameTimer', 'scenarioFaults', 'tvMode', 'clickSound', 'buttonsApart', 'epicSpawns', 'centreFirst'] as const;
+export const SWITCHES = ['confirmPhase', 'keepZoom', 'hideCursor', 'autoRead', 'horrorReminder', 'blankTiles', 'autoTranslate', 'buttonHints', 'gameTimer', 'scenarioFaults', 'tvMode', 'clickSound', 'buttonsApart', 'epicSpawns', 'centreFirst', 'tvSound'] as const;
 export type Switch = (typeof SWITCHES)[number];
 
 const SECTION = 'Universalis';
@@ -165,7 +166,7 @@ export function setItemSize(value: ItemSize): void {
 }
 
 /** The switches that are on until the player turns them off. */
-const ON_BY_DEFAULT: ReadonlySet<Switch> = new Set(['buttonHints', 'clickSound', 'epicSpawns', 'centreFirst']);
+const ON_BY_DEFAULT: ReadonlySet<Switch> = new Set(['buttonHints', 'clickSound', 'epicSpawns', 'centreFirst', 'tvSound']);
 
 export function switchOn(name: Switch): boolean {
   const value = setting(name);

@@ -423,3 +423,18 @@ PACK_DUPLICATE,[{0}]이(가) {1}과(와) {2}에 모두 있습니다. 첫 번째�
 PACK_NAME_TAKEN,[{0}]은(는) 이미 팩 {1}에서 정의되어 있습니다. 둘 중 하나만 적용됩니다. 직접 만든 것에 고유한 이름을 쓰세요.
 PACK_MISSING_IMAGE,{0}, [{1}]: 이미지 {2}이(가) 팩 안에 없습니다(.png, .jpg, .dds… 를 붙여도). 이미지 없이 표시됩니다.
 PACK_IMAGE_ROOTED,{0}, [{1}]: 이미지 {2}이(가) 슬래시로 시작해 Valkyrie가 팩 밖에서 찾습니다. 슬래시를 지우세요.
+TV_SEND,TV로 보내기
+TV_HINT,게임판, 글, 몬스터가 TV에 그려집니다. 플레이는 여기서 계속합니다.
+TV_FIND,TV 찾기
+TV_WINDOW,다른 창에서 열기
+TV_WINDOW_HINT,두 번째 화면이나 프로젝터로 옮길 때 씁니다. 누르면 화면을 가득 채웁니다.
+TV_NO_CAST,이 브라우저는 TV로 보낼 수 없습니다. TV와 같은 Wi-Fi에 연결된 컴퓨터나 안드로이드의 Chrome을 사용하세요.
+TV_SENDING,{0}(으)로 보내는 중
+TV_CONNECTING,{0}에 연결 중…
+TV_STOP,보내기 중지
+TV_OTHER_WINDOW,다른 창
+TV_WAITING,게임을 기다리는 중
+TV_FAILED,TV로 보내지 못했습니다: {0}
+TV_BLOCKED,브라우저가 창을 차단했습니다. 이 페이지의 팝업을 허용하세요.
+TV_SOUND,TV에서 소리 내기
+TV_PRESS_SOUND,누르면 소리가 납니다

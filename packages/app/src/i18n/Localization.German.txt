@@ -423,3 +423,18 @@ PACK_DUPLICATE,[{0}] steht in {1} und in {2}: Nur das erste zählt. Gib jedem ei
 PACK_NAME_TAKEN,[{0}] wird schon vom Paket {1} definiert: Nur eines der beiden zählt. Gib deinem einen eigenen Namen.
 PACK_MISSING_IMAGE,{0}, [{1}]: Das Bild {2} ist nicht im Paket (auch nicht mit .png, .jpg, .dds…): Es wird ohne Bild angezeigt.
 PACK_IMAGE_ROOTED,{0}, [{1}]: Das Bild {2} beginnt mit einem Schrägstrich, daher sucht Valkyrie es außerhalb des Pakets. Entferne den Schrägstrich.
+TV_SEND,An den Fernseher senden
+TV_HINT,Spielplan, Texte und Monster werden auf dem Fernseher gezeichnet. Du spielst hier weiter.
+TV_FIND,Fernseher suchen
+TV_WINDOW,In einem anderen Fenster öffnen
+TV_WINDOW_HINT,Für einen zweiten Bildschirm oder einen Projektor. Ein Druck darauf füllt den Bildschirm.
+TV_NO_CAST,Dieser Browser kann nicht an einen Fernseher senden. Nimm Chrome auf einem Computer oder auf Android, im selben WLAN wie der Fernseher.
+TV_SENDING,Wird an {0} gesendet
+TV_CONNECTING,Verbindung mit {0}…
+TV_STOP,Senden beenden
+TV_OTHER_WINDOW,Anderes Fenster
+TV_WAITING,Warten auf das Spiel
+TV_FAILED,Nicht an den Fernseher gesendet: {0}
+TV_BLOCKED,Der Browser hat das Fenster blockiert. Erlaube Pop-ups für diese Seite.
+TV_SOUND,Ton am Fernseher
+TV_PRESS_SOUND,Für den Ton drücken

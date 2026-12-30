@@ -423,3 +423,18 @@ PACK_DUPLICATE,[{0}] 同時在 {1} 和 {2} 中：只有第一個有效。請替�
 PACK_NAME_TAKEN,[{0}] 已由內容包 {1} 定義：兩者只有一個有效。請替你的取一個自己的名稱。
 PACK_MISSING_IMAGE,{0}，[{1}]：圖片 {2} 不在內容包中（加上 .png、.jpg、.dds… 也沒有）：將不顯示圖片。
 PACK_IMAGE_ROOTED,{0}，[{1}]：圖片 {2} 以斜線開頭，所以 Valkyrie 會到內容包外尋找。請拿掉斜線。
+TV_SEND,傳送到電視
+TV_HINT,版圖、文字和怪物會顯示在電視上。您繼續在這裡遊玩。
+TV_FIND,尋找電視
+TV_WINDOW,在另一個視窗開啟
+TV_WINDOW_HINT,用於第二個螢幕或投影機。按一下即可填滿螢幕。
+TV_NO_CAST,此瀏覽器無法傳送到電視。請在電腦或 Android 上使用 Chrome，並與電視連到同一個 Wi-Fi。
+TV_SENDING,正在傳送到 {0}
+TV_CONNECTING,正在連線到 {0}…
+TV_STOP,停止傳送
+TV_OTHER_WINDOW,另一個視窗
+TV_WAITING,正在等待遊戲
+TV_FAILED,未能傳送到電視：{0}
+TV_BLOCKED,瀏覽器封鎖了視窗。請允許此頁面的彈出式視窗。
+TV_SOUND,在電視上播放聲音
+TV_PRESS_SOUND,按一下即可播放聲音

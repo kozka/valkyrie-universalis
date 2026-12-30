@@ -4,6 +4,9 @@
 // (position, target, limits) is the engine's CameraController. The app may lean the camera more than Valkyrie does: it
 // turns around the point Valkyrie's camera looks at, at the same distance, so the middle of the screen shows the same.
 import { CameraController, Vector3 } from '@universalis/engine';
+import { TILT, pixelsPerUnit, viewCentre, type BoardPoint, type ViewSize } from './lens.ts';
+
+export * from './lens.ts';
 
 // How fast to move the screen when arrows used (per FixedUpdate)
 const keyScrollRate = 0.3;
@@ -18,135 +21,12 @@ const pinchZoomSpeed = 0.05;
 /** Unity's Time.fixedDeltaTime: FixedUpdate runs 50 times a second. */
 const fixedDeltaTime = 0.02;
 
-/** The scene's camera: rotation (-10, 0, 0), so it looks a little up the board, and a vertical field of view of 60°. */
-export const VALKYRIE_TILT = 10;
-const TILT = (VALKYRIE_TILT * Math.PI) / 180;
-const HALF_FIELD_OF_VIEW = Math.PI / 6;
-/** The camera's clipping planes: nothing nearer than this is drawn. */
-const NEAR_CLIP = 0.3;
-const FAR_CLIP = 10000;
-
-export interface ViewSize {
-  width: number;
-  height: number;
-  /** How far the camera leans from looking straight down, in degrees: Valkyrie's when not given. */
-  tilt?: number;
-}
-
-export interface BoardPoint {
-  x: number;
-  y: number;
-}
-
 export type ArrowKey = 'up' | 'down' | 'left' | 'right';
-
-/** The point of the board at the middle of the screen, where the camera looks. */
-export function viewCentre(position: Vector3): BoardPoint {
-  return { x: position.x, y: position.y + Math.abs(position.z) * Math.tan(TILT) };
-}
 
 /** Not in Valkyrie: where the camera goes to show this point in the middle of the screen at this height (the editor's map). */
 export function positionShowing(centre: BoardPoint, z: number): Vector3 {
   const height = Math.min(maxZoom, Math.max(minZoom, z));
   return new Vector3(centre.x, centre.y - Math.abs(height) * Math.tan(TILT), height);
-}
-
-/** Screen pixels per board unit at the middle of the screen, for a camera at this height. */
-export function pixelsPerUnit(z: number, view: ViewSize): number {
-  const distance = Math.abs(z) / Math.cos(TILT);
-  return view.height / (2 * distance * Math.tan(HALF_FIELD_OF_VIEW));
-}
-
-/** The camera that draws the board: where it is and how it leans. With Valkyrie's tilt it is Valkyrie's camera. */
-interface Lens {
-  /** In doubles: Vector3 keeps Unity's floats. */
-  eye: { x: number; y: number; z: number };
-  sin: number;
-  cos: number;
-  /** Pixels per unit of the view plane at distance 1. */
-  focal: number;
-}
-
-function lens(position: Vector3, view: ViewSize): Lens {
-  const tilt = ((view.tilt ?? VALKYRIE_TILT) * Math.PI) / 180;
-  const centre = viewCentre(position);
-  // The distance from Valkyrie's camera to the point it looks at
-  const distance = Math.abs(position.z) / Math.cos(TILT);
-  const sin = Math.sin(tilt);
-  const cos = Math.cos(tilt);
-  return {
-    eye: { x: centre.x, y: centre.y - distance * sin, z: -distance * cos },
-    sin,
-    cos,
-    focal: view.height / 2 / Math.tan(HALF_FIELD_OF_VIEW),
-  };
-}
-
-/** Where the camera that draws the board is: Valkyrie's position when it leans as Valkyrie's. */
-export function eye(position: Vector3, view: ViewSize): { x: number; y: number; z: number } {
-  return lens(position, view).eye;
-}
-
-/** Where a board point is on the screen (pixels from the top left; board y goes up, screen y down), in perspective. */
-export function boardToScreen(point: BoardPoint, position: Vector3, view: ViewSize): BoardPoint {
-  const { eye, sin, cos, focal } = lens(position, view);
-  const rx = point.x - eye.x;
-  const ry = point.y - eye.y;
-  const rz = -eye.z;
-  // The camera's right is the board's x; its up and its forward lean by the tilt
-  const up = ry * cos - rz * sin;
-  const depth = ry * sin + rz * cos;
-  return { x: view.width / 2 + (focal * rx) / depth, y: view.height / 2 - (focal * up) / depth };
-}
-
-// Get mouse position in board space coordinates: the ray from the camera through the pointer meets the board
-// Valkyrie: CameraController.cs CameraController.GetMouseBoardPlane
-export function screenToBoard(x: number, y: number, position: Vector3, view: ViewSize): BoardPoint {
-  const { eye, sin, cos, focal } = lens(position, view);
-  const a = (x - view.width / 2) / focal;
-  const b = -(y - view.height / 2) / focal;
-  // Ray direction: right * a + up * b + forward
-  const dy = b * cos + sin;
-  const dz = -b * sin + cos;
-  const distance = -eye.z / dz;
-  return { x: eye.x + distance * a, y: eye.y + distance * dy };
-}
-
-/**
- * The perspective as a matrix for the board's shader (column-major): a board point (x, y, 0, 1) becomes
- * (px·w, py·w, z, w), with (px, py) its pixel on the screen as boardToScreen gives it, w its depth, and z clipping it
- * at the camera's near and far planes.
- */
-export function boardToScreenMatrix(position: Vector3, view: ViewSize, out = new Float32Array(16)): Float32Array {
-  const { eye, sin, cos, focal } = lens(position, view);
-  const halfWidth = view.width / 2;
-  const halfHeight = view.height / 2;
-  // depth = sin·y + depthOffset; up = cos·y + upOffset
-  const depthOffset = -eye.y * sin - eye.z * cos;
-  const upOffset = -eye.y * cos + eye.z * sin;
-  const zScale = (FAR_CLIP + NEAR_CLIP) / (FAR_CLIP - NEAR_CLIP);
-  const zOffset = (-2 * FAR_CLIP * NEAR_CLIP) / (FAR_CLIP - NEAR_CLIP);
-  // Column 0: x
-  out[0] = focal;
-  out[1] = 0;
-  out[2] = 0;
-  out[3] = 0;
-  // Column 1: y
-  out[4] = halfWidth * sin;
-  out[5] = halfHeight * sin - focal * cos;
-  out[6] = zScale * sin;
-  out[7] = sin;
-  // Column 2: z, always 0 on the board
-  out[8] = 0;
-  out[9] = 0;
-  out[10] = 0;
-  out[11] = 0;
-  // Column 3: the constant part
-  out[12] = halfWidth * depthOffset - focal * eye.x;
-  out[13] = halfHeight * depthOffset - focal * upOffset;
-  out[14] = zScale * depthOffset + zOffset;
-  out[15] = depthOffset;
-  return out;
 }
 
 /** Input.GetAxis("Mouse ScrollWheel") for a wheel event: 0.1 a notch, positive away from the player. */

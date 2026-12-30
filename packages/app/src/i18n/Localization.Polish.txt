@@ -423,3 +423,18 @@ PACK_DUPLICATE,[{0}] jest w {1} i w {2}: liczy się tylko pierwszy. Nadaj każde
 PACK_NAME_TAKEN,[{0}] definiuje już pakiet {1}: liczy się tylko jeden z nich. Nadaj swojemu własną nazwę.
 PACK_MISSING_IMAGE,{0}, [{1}]: obrazu {2} nie ma w pakiecie (ani jako .png, .jpg, .dds…): będzie wyświetlany bez obrazu.
 PACK_IMAGE_ROOTED,{0}, [{1}]: obraz {2} zaczyna się od ukośnika, więc Valkyrie szuka go poza pakietem. Usuń ukośnik.
+TV_SEND,Wyślij na telewizor
+TV_HINT,Plansza, teksty i potwory są rysowane na telewizorze. Ty grasz dalej tutaj.
+TV_FIND,Znajdź telewizor
+TV_WINDOW,Otwórz w innym oknie
+TV_WINDOW_HINT,Aby przenieść je na drugi ekran lub projektor. Naciśnij je, aby wypełnić ekran.
+TV_NO_CAST,Ta przeglądarka nie może wysyłać na telewizor. Użyj Chrome na komputerze lub Androidzie, w tej samej sieci Wi-Fi co telewizor.
+TV_SENDING,Wysyłanie na: {0}
+TV_CONNECTING,Łączenie z: {0}…
+TV_STOP,Przestań wysyłać
+TV_OTHER_WINDOW,Inne okno
+TV_WAITING,Oczekiwanie na grę
+TV_FAILED,Nie wysłano na telewizor: {0}
+TV_BLOCKED,Przeglądarka zablokowała okno. Zezwól tej stronie na wyskakujące okna.
+TV_SOUND,Dźwięk na telewizorze
+TV_PRESS_SOUND,Naciśnij, aby włączyć dźwięk

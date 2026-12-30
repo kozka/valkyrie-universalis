@@ -52,6 +52,7 @@ import { run } from '../ui/run.ts';
 import { useUI, type GameWindow } from '../ui/store.ts';
 import { nameOf, uni, val } from '../ui/text.ts';
 import { openQuickOptions } from './QuickOptions.tsx';
+import { openTv } from '../tv/TvWindow.tsx';
 import { openRulesHelp } from '../ui/RulesHelp.tsx';
 import { openFeedback } from '../ui/Feedback.tsx';
 import { PuzzleImageView, PuzzleSlideView, PuzzleTowerView } from './Puzzles.tsx';
@@ -313,6 +314,15 @@ function GameMenuWindow() {
         }}
       >
         {val('OPTIONS')}
+      </Button>
+      {/* Not in Valkyrie: the game on a television or another screen (tv/) */}
+      <Button
+        onClick={() => {
+          Destroyer.dialog();
+          openTv();
+        }}
+      >
+        {uni('TV_SEND')}
       </Button>
       {/* Not in Valkyrie: the game's help (ui/RulesHelp.tsx) */}
       <Button

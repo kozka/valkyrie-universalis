@@ -6,8 +6,7 @@
 // Since 5 December 2026 (Options, on unless turned off), the part above or below the windows comes first, however
 // low, so that the place stays in the middle of the screen's width: the roundest part, often beside a tall window, sent
 // the camera from one side to the other as each event's window was taller or shorter.
-import { Vector3 } from '@universalis/engine';
-import { boardToScreen, pixelsPerUnit, type BoardPoint, type ViewSize } from './camera.ts';
+import { boardToScreen, pixelsPerUnit, type BoardPoint, type CameraPosition, type ViewSize } from './lens.ts';
 
 export interface Box {
   left: number;
@@ -57,17 +56,40 @@ export function freeCentre(bounds: Box, windows: Box[], centred = false): BoardP
   return { x: (best.left + best.right) / 2, y: (best.top + best.bottom) / 2 };
 }
 
+/** The middle of the part of the board's stage that the windows and bars of the game's screen leave free, if there is a good one. */
+export function freeCentreOf(screen: Element, stage: HTMLElement, centred: boolean): BoardPoint | null {
+  const windows = [...screen.querySelectorAll('.dialog-stack > *')].map((e) => e.getBoundingClientRect()).filter((r) => r.width > 0 && r.height > 0);
+  if (windows.length === 0) return null;
+  const host = stage.getBoundingClientRect();
+  const box = (r: DOMRect): Box => ({ left: r.left - host.left, top: r.top - host.top, right: r.right - host.left, bottom: r.bottom - host.top });
+  const bounds: Box = { left: 0, top: 0, right: host.width, bottom: host.height };
+  // Above the bar's buttons, right of Descent's heroes, left of the monsters
+  for (const button of screen.querySelectorAll('.phase-bar > .button, .descent-buttons')) bounds.bottom = Math.min(bounds.bottom, box(button.getBoundingClientRect()).top);
+  const heroes = screen.querySelector('.hero-canvas');
+  if (heroes !== null && heroes.getBoundingClientRect().width > 0) bounds.left = Math.max(bounds.left, box(heroes.getBoundingClientRect()).right);
+  const monsters = screen.querySelector('.monster-list');
+  if (monsters !== null && monsters.getBoundingClientRect().width > 0) {
+    // Down the right edge, or along the bottom (Options)
+    if (document.documentElement.dataset.monsterPlace === 'bottom') bounds.bottom = Math.min(bounds.bottom, box(monsters.getBoundingClientRect()).top);
+    else bounds.right = Math.min(bounds.right, box(monsters.getBoundingClientRect()).left);
+  }
+  // And left of the editor's panel, in a test (editor/TestPanel.tsx)
+  const panel = screen.querySelector('.test-panel');
+  if (panel !== null && panel.getBoundingClientRect().width > 0) bounds.right = Math.min(bounds.right, box(panel.getBoundingClientRect()).left);
+  return freeCentre(bounds, windows.map(box), centred);
+}
+
 /** The camera position that shows this board point at this point of the screen, at this height. */
-export function positionShowingAt(place: BoardPoint, at: BoardPoint, z: number, view: ViewSize): Vector3 {
+export function positionShowingAt(place: BoardPoint, at: BoardPoint, z: number, view: ViewSize): CameraPosition {
   let x = place.x;
   let y = place.y;
   const ppu = pixelsPerUnit(z, view);
   // The perspective is nearly flat around the middle: a few steps are enough
   for (let i = 0; i < 4; i++) {
-    const seen = boardToScreen(place, new Vector3(x, y, z), view);
+    const seen = boardToScreen(place, { x, y, z }, view);
     // Board y goes up, screen y down
     x += (seen.x - at.x) / ppu;
     y += (at.y - seen.y) / ppu;
   }
-  return new Vector3(x, y, z);
+  return { x, y, z };
 }

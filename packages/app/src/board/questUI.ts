@@ -1,7 +1,8 @@
 // Ported from Valkyrie (Apache-2.0), modified: unity/Assets/Scripts/Quest/Quest.cs (the layout in Quest.UI.UI) and
 // unity/Assets/Scripts/UI/UIElementBorder.cs (its thickness). Where a quest UI element sits on the screen, in CSS pixels
 // from the top left; the app draws it over the board (QuestUILayer.tsx).
-import { Mathf, type QuestData } from '@universalis/engine';
+import type { QuestData } from '@universalis/engine';
+import { Mathf } from '@universalis/engine/mathf';
 
 export type QuestUILayout = Pick<QuestData.UI, 'size' | 'verticalUnits' | 'hAlign' | 'vAlign' | 'location'>;
 

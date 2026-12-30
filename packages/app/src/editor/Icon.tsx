@@ -51,6 +51,7 @@ const PATHS = {
   home: 'M4 11 12 4l8 7v9h-5v-6H9v6H4z',
   locate: 'M12 21s7-6.2 7-11.5a7 7 0 0 0-14 0C5 14.8 12 21 12 21zM12 12a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z',
   link: 'M10 14a4 4 0 0 0 6 .5l3-3a4 4 0 0 0-5.7-5.7L12 7M14 10a4 4 0 0 0-6-.5l-3 3a4 4 0 0 0 5.7 5.7L12 17',
+  template: 'M4 4h10v10H4zM17 10h3v10H10v-3M17 4v4M15 6h4',
   // The components' types (ComponentList.tsx)
   quest: 'M6 3h12v18H6zM9 8h6M9 12h6M9 16h3',
   tile: 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z',

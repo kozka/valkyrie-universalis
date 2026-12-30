@@ -689,6 +689,179 @@ EDITOR_PANEL_LEFT,Component's panel
 EDITOR_PANEL_RIGHT,List of components
 EDITOR_PANEL_BOTTOM,Panel below
 EDITOR_VIEW,View
+EDITOR_TEMPLATES,Templates
+EDITOR_TEMPLATES_ABOUT,"Ready-made pieces: choose one or drag it to the map, then change its texts and pictures for your own."
+EDITOR_TEMPLATES_PIECES,On the map
+EDITOR_TEMPLATES_SCREENS,Screens
+EDITOR_TEMPLATE_STEP,Template: {0}
+EDITOR_TEMPLATE_MADE,{0}: {1} components made. Undo takes them all back at once.
+EDITOR_TEMPLATE_ADD,Add
+EDITOR_TEMPLATE_NAME,Name
+EDITOR_TEMPLATE_NAME_AS,In the names: {0}
+EDITOR_TEMPLATE_AT_CENTRE,"It goes to the centre of the map you see. For another place, drag it."
+EDITOR_TEMPLATE_AT_DROP,It goes where you dropped it.
+EDITOR_TEMPLATE_APPEARS,It appears with the event
+EDITOR_TEMPLATE_APPEARS_LATER,None: I will add it
+EDITOR_TEMPLATE_LINK,Then choose it in the button of the event that leads to it: it does not start by itself.
+EDITOR_TEMPLATE_GIVES_CARD,A Search card
+EDITOR_TEMPLATE_GIVES_GOLD,"Gold, in a chest"
+EDITOR_TEMPLATE_REVEALS,What appears when it opens
+EDITOR_TEMPLATE_REVEALS_NONE,Nothing on the map is waiting to appear. Lay out what is behind first and it will be listed here.
+EDITOR_TEMPLATE_MONSTERS,Monsters behind
+EDITOR_TEMPLATE_NO_MONSTERS,None
+EDITOR_TEMPLATE_MONSTER,Monster
+EDITOR_TEMPLATE_START,When the adventure starts
+EDITOR_TEMPLATE_ENDS,Then the game ends
+EDITOR_TEMPLATE_TOKEN,With a token on the map that opens it
+EDITOR_TEMPLATE_UPRIGHT,Turned 90°
+EDITOR_TEMPLATE_ELIMINATED,Also when an investigator is eliminated
+EDITOR_TEMPLATE_REWARDS,"When it falls, experience, gold and fame"
+EDITOR_TEMPLATE_MORALE,Defeat when no morale is left
+EDITOR_TEMPLATE_HEALTH,More health per hero
+EDITOR_TEMPLATE_LOCK,How it opens
+EDITOR_TEMPLATE_LOCK_NONE,It is not locked
+EDITOR_TEMPLATE_LOCK_FORCE,By force
+EDITOR_TEMPLATE_LOCK_KEY,With a key
+EDITOR_TEMPLATE_LOCK_BOTH,With a key or by force
+EDITOR_TEMPLATE_KEY_OF,The key of {0}
+EDITOR_TEMPLATE_TEST,Test
+EDITOR_TEMPLATE_TEST_NONE,No test
+EDITOR_TEMPLATE_TEST_STRENGTH,Strength
+EDITOR_TEMPLATE_TEST_AGILITY,Agility
+EDITOR_TEMPLATE_TEST_OBSERVATION,Observation
+EDITOR_TEMPLATE_TEST_LORE,Lore
+EDITOR_TEMPLATE_TEST_INFLUENCE,Influence
+EDITOR_TEMPLATE_TEST_WILL,Will
+EDITOR_TEMPLATE_TEST_MIGHT,Might
+EDITOR_TEMPLATE_TEST_KNOWLEDGE,Knowledge
+EDITOR_TEMPLATE_TEST_AWARENESS,Awareness
+EDITOR_TEMPLATE_GIVES,What is found
+EDITOR_TEMPLATE_GIVES_CLUE,A clue
+EDITOR_TEMPLATE_GIVES_ITEM,A random common item
+EDITOR_TEMPLATE_GIVES_NOTHING,Only story
+EDITOR_TEMPLATE_WHO,Who it is
+EDITOR_TEMPLATE_WHO_TOKENWHITEMAN,"Man, white token"
+EDITOR_TEMPLATE_WHO_TOKENGREYMAN,"Man, grey token"
+EDITOR_TEMPLATE_WHO_TOKENWHITEWOMAN,"Woman, white token"
+EDITOR_TEMPLATE_WHO_TOKENPURPLEWOMAN,"Woman, purple token"
+EDITOR_TEMPLATE_TOPICS,Questions
+EDITOR_TEMPLATE_PROLOGUE,Prologue
+EDITOR_TEMPLATE_PROLOGUE_ABOUT,"Picture on the left, text on the right and Continue"
+EDITOR_TEMPLATE_CUTSCENE,Scene or ending
+EDITOR_TEMPLATE_CUTSCENE_ABOUT,A full-screen picture with the text over it
+EDITOR_TEMPLATE_LETTER,Letter or document
+EDITOR_TEMPLATE_LETTER_ABOUT,A paper with its text and Close
+EDITOR_TEMPLATE_EXPLORE,Explore a room
+EDITOR_TEMPLATE_EXPLORE_ABOUT,"Explore token, the room appears and the move into it"
+EDITOR_TEMPLATE_SEARCH,Search something
+EDITOR_TEMPLATE_SEARCH_ABOUT,"Search token, with a test or without, and what is found"
+EDITOR_TEMPLATE_PERSON,Talk to someone
+EDITOR_TEMPLATE_PERSON_ABOUT,A person with questions that go back to the first
+EDITOR_TEMPLATE_ENDINGS,Endings
+EDITOR_TEMPLATE_ENDINGS_ABOUT,"Victory, defeat and what happens if someone is eliminated"
+EDITOR_TEMPLATE_DOOR,Normal door
+EDITOR_TEMPLATE_DOOR_ABOUT,Yellow: an action opens it and shows what is behind
+EDITOR_TEMPLATE_LOCKED_DOOR,Locked door
+EDITOR_TEMPLATE_LOCKED_DOOR_ABOUT,"Red: forced or needs a key, then becomes a normal one"
+EDITOR_TEMPLATE_LOOT,Search
+EDITOR_TEMPLATE_LOOT_ABOUT,"Search token: a card, gold or the key of a door"
+EDITOR_TEMPLATE_BOSS,Boss
+EDITOR_TEMPLATE_BOSS_ABOUT,"A master with health by heroes; when it falls, victory"
+EDITOR_TEMPLATE_FIRST_TILES,What the map starts with
+EDITOR_TEMPLATE_FIRST_TILES_NONE,"There is nothing on the map yet. Lay out the first room and it will be listed here, or add it later."
+EDITOR_TEMPLATE_FOLLOWS,It comes after
+EDITOR_TEMPLATE_FOLLOWS_LATER,Nothing: I will link it
+EDITOR_TEMPLATE_CLUES,Clues per investigator
+EDITOR_TEMPLATE_CLUES_2,"2, the usual"
+EDITOR_TEMPLATE_CLUES_1,1
+EDITOR_TEMPLATE_CLUES_0,None
+EDITOR_TEMPLATE_TIME,How long the game lasts
+EDITOR_TEMPLATE_TIME_90,Up to an hour and a half
+EDITOR_TEMPLATE_TIME_120,About two hours
+EDITOR_TEMPLATE_TIME_180,Three hours
+EDITOR_TEMPLATE_DEFEAT,With a warning and defeat when time runs out
+EDITOR_TEMPLATE_PUZZLE,Kind
+EDITOR_TEMPLATE_PUZZLE_CODE,Code
+EDITOR_TEMPLATE_PUZZLE_IMAGE,Picture
+EDITOR_TEMPLATE_PUZZLE_SLIDE,Lock
+EDITOR_TEMPLATE_SKILL,Skill that gives the steps
+EDITOR_TEMPLATE_VIGOUR,"Health per investigator, besides 2"
+EDITOR_TEMPLATE_GIVES_MORALE,Morale goes up
+EDITOR_TEMPLATE_GIVES_COINS,25 gold
+EDITOR_TEMPLATE_FIGURES,Figures by number of heroes
+EDITOR_TEMPLATE_FIGURES_3_4_5,"With 2, 3 and 4 heroes: 3, 4 and 5"
+EDITOR_TEMPLATE_FIGURES_2_3_4,"With 2, 3 and 4 heroes: 2, 3 and 4"
+EDITOR_TEMPLATE_FIGURES_1_2_2,"With 2, 3 and 4 heroes: 1, 2 and 2 (big ones)"
+EDITOR_TEMPLATE_FIGURES_1_1_2,"With 2, 3 and 4 heroes: 1, 1 and 2 (big ones)"
+EDITOR_TEMPLATE_FIGURES_1_2_2_3,"From 1 to 4 marines: 1, 2, 2 and 3"
+EDITOR_TEMPLATE_FIGURES_2_3_3_4,"From 1 to 4 marines: 2, 3, 3 and 4"
+EDITOR_TEMPLATE_FIGURES_3_3_3_3,"Always 3, with squad cards"
+EDITOR_TEMPLATE_FIGURES_1_1_1_2,"From 1 to 4 marines: 1, 1, 1 and 2"
+EDITOR_TEMPLATE_MONSTER2,"Or this one, at random"
+EDITOR_TEMPLATE_GAINS,"They gain experience, gold and fame"
+EDITOR_TEMPLATE_ACT,What it sells
+EDITOR_TEMPLATE_ACT_ACT1,Act I items
+EDITOR_TEMPLATE_ACT_ACT2,Act II items
+EDITOR_TEMPLATE_FAME,Set the levels of fame (a single adventure)
+EDITOR_TEMPLATE_WHO_TOKENVILLAGERMAN,Man
+EDITOR_TEMPLATE_WHO_TOKENVILLAGERWOMAN,Woman
+EDITOR_TEMPLATE_FRAGS,Frags the invader wins with
+EDITOR_TEMPLATE_COLOUR,Colour
+EDITOR_TEMPLATE_COLOUR_BLUE,Blue
+EDITOR_TEMPLATE_COLOUR_YELLOW,Yellow
+EDITOR_TEMPLATE_COLOUR_RED,Red
+EDITOR_TEMPLATE_STEPS,Steps needed
+EDITOR_TEMPLATE_DIFFICULTY,"Difficulty button, which keeps it in a variable"
+EDITOR_TEMPLATE_RULES,Rules button
+EDITOR_TEMPLATE_WEAPON_CHAINSAW,Chainsaw
+EDITOR_TEMPLATE_WEAPON_COMBATSHOTGUN,Combat Shotgun
+EDITOR_TEMPLATE_WEAPON_SUPERSHOTGUN,Super Shotgun
+EDITOR_TEMPLATE_WEAPON_BURSTRIFLE,Burst Rifle
+EDITOR_TEMPLATE_WEAPON_HEAVYASSAULTRIFLE,Heavy Assault Rifle
+EDITOR_TEMPLATE_WEAPON_STATICRIFLE,Static Rifle
+EDITOR_TEMPLATE_WEAPON_PLASMARIFLE,Plasma Rifle
+EDITOR_TEMPLATE_WEAPON_CHAINGUN,Chaingun
+EDITOR_TEMPLATE_WEAPON_ROCKETLAUNCHER,Rocket Launcher
+EDITOR_TEMPLATE_WEAPON_GAUSSCANNON,Gauss Cannon
+EDITOR_TEMPLATE_WEAPON_BFG9000,BFG 9000
+EDITOR_TEMPLATE_START_MOM,Begin
+EDITOR_TEMPLATE_START_MOM_ABOUT,"First tile, investigators with their Clues, and tokens"
+EDITOR_TEMPLATE_START_D2E,Begin
+EDITOR_TEMPLATE_START_D2E_ABOUT,"Arrival, map, heroes on their space and objective"
+EDITOR_TEMPLATE_START_DOOM,Begin
+EDITOR_TEMPLATE_START_DOOM_ABOUT,"Setup, map, teleporter and the invader's frags"
+EDITOR_TEMPLATE_PUZZLE_MOM,Puzzle
+EDITOR_TEMPLATE_PUZZLE_MOM_ABOUT,"Token, instructions, the puzzle and what solving it gives"
+EDITOR_TEMPLATE_MYTHOS,Mythos and time
+EDITOR_TEMPLATE_MYTHOS_ABOUT,"They rise with the rounds by players, with a warning and defeat"
+EDITOR_TEMPLATE_BOSS_MOM,Final creature
+EDITOR_TEMPLATE_BOSS_MOM_ABOUT,"A monster with its own name; when it falls, victory"
+EDITOR_TEMPLATE_VILLAGER,Villager
+EDITOR_TEMPLATE_VILLAGER_ABOUT,"Someone to help, with a reward"
+EDITOR_TEMPLATE_GROUP,Monster group
+EDITOR_TEMPLATE_GROUP_ABOUT,"With each figure's space for 2, 3 and 4 heroes"
+EDITOR_TEMPLATE_ENDINGS_D2E,Victory and defeat
+EDITOR_TEMPLATE_ENDINGS_D2E_ABOUT,"The ending with what they gain, and defeat with no morale"
+EDITOR_TEMPLATE_SHOP,Shop
+EDITOR_TEMPLATE_SHOP_ABOUT,"A town with a market of 5 items, and moving on"
+EDITOR_TEMPLATE_PORTAL,Portal
+EDITOR_TEMPLATE_PORTAL_ABOUT,"It opens when seen and lets demons out, of one kind or two"
+EDITOR_TEMPLATE_CARD_DOOR,Keycard door
+EDITOR_TEMPLATE_CARD_DOOR_ABOUT,The coloured door and the card that opens it
+EDITOR_TEMPLATE_MEDKIT,Health pack
+EDITOR_TEMPLATE_MEDKIT_ABOUT,Whoever passes takes it: recovers 5 damage
+EDITOR_TEMPLATE_WEAPON,Weapon on the floor
+EDITOR_TEMPLATE_WEAPON_ABOUT,Whoever passes takes it: its cards go to the deck
+EDITOR_TEMPLATE_TELEPORTER,Teleporter
+EDITOR_TEMPLATE_TELEPORTER_ABOUT,Off until a marine enters
+EDITOR_TEMPLATE_CONSOLE,Console or objective
+EDITOR_TEMPLATE_CONSOLE_ABOUT,"Steps by discarding cards; when done, something happens"
+EDITOR_TEMPLATE_EXAMINE,Examine evidence
+EDITOR_TEMPLATE_EXAMINE_ABOUT,"Black background, the photo or map, what is seen and Put it back"
+EDITOR_TEMPLATE_COVER,Cover with buttons
+EDITOR_TEMPLATE_COVER_ABOUT,"Title, Start, Difficulty and Rules"
+EDITOR_TEMPLATE_DIARY,Diary with tabs
+EDITOR_TEMPLATE_DIARY_ABOUT,"Goal, Clues and People on a paper, and Close"
 EDITOR_HISTORY,History
 EDITOR_MENU,File
 EDITOR_BACK_TO_LIST,Back to the list

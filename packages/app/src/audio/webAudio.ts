@@ -7,6 +7,7 @@
 import { Game, Path, ValkyrieDebug, fileSystem } from '@universalis/engine';
 import { resourceUrl } from '../host/baseData.ts';
 import { importedFile } from '../host/officialImport.ts';
+import { soundListener, speakers } from './speakers.ts';
 import { AudioPlayer, type AudioOutput, type Clip, type MusicSource } from './player.ts';
 
 /** A sound file with its bytes, or already decoded when the browser cannot read it. */
@@ -93,6 +94,21 @@ class WebMusic implements MusicSource<WebClip> {
   private source: MediaElementAudioSourceNode | null = null;
   private bufferSource: AudioBufferSourceNode | null = null;
   private url: string | null = null;
+  /** What plays, how many have played before it, and when it began, for the television (tv/sounds.ts). */
+  clip: WebClip | null = null;
+  turn = 0;
+  private began = 0;
+  private readonly output: (ctx: AudioContext) => AudioNode;
+
+  constructor(output: (ctx: AudioContext) => AudioNode) {
+    this.output = output;
+  }
+
+  /** How far the piece has gone, in seconds. */
+  get at(): number {
+    if (this.element !== null) return this.element.currentTime;
+    return this.bufferSource === null ? 0 : audioContext().currentTime - this.began;
+  }
 
   get volume(): number {
     return this.level;
@@ -108,9 +124,12 @@ class WebMusic implements MusicSource<WebClip> {
     const ctx = audioContext();
     if (this.gain === null) {
       this.gain = ctx.createGain();
-      this.gain.connect(ctx.destination);
+      this.gain.connect(this.output(ctx));
     }
     this.gain.gain.value = this.level;
+    this.clip = clip;
+    this.turn++;
+    this.began = ctx.currentTime;
     if (clip.buffer !== undefined) {
       const source = ctx.createBufferSource();
       source.buffer = clip.buffer;
@@ -159,6 +178,7 @@ class WebMusic implements MusicSource<WebClip> {
     this.element = null;
     this.source = null;
     this.url = null;
+    this.clip = null;
     this.isPlaying = false;
     const stopped = this.onStop;
     this.onStop = null;
@@ -171,8 +191,27 @@ const effects = new Set<AudioBufferSourceNode>();
 /** Valkyrie's own sounds, fetched once. */
 const resources = new Map<string, Promise<WebClip | string>>();
 
+const music = new WebMusic(speakers);
+
+/** The music of the game that plays now, for the television (tv/sounds.ts). */
+export function musicNow(): { clip: WebClip; turn: number; at: number; volume: number } | null {
+  return music.clip === null ? null : { clip: music.clip, turn: music.turn, at: music.at, volume: music.volume };
+}
+
+/** The pieces the music goes through, which are already read. */
+export function musicList(): readonly WebClip[] {
+  return player?.music ?? [];
+}
+
+/** A sound file as it is, for the television, or null. */
+export async function soundFile(file: string): Promise<Blob | null> {
+  const type = TYPES[Path.getExtension(file).toLowerCase()];
+  const bytes = (await importedFile(file)) ?? fileSystem().readFile(file);
+  return type === undefined || bytes === null ? null : new Blob([bytes.slice()], { type });
+}
+
 const output: AudioOutput<WebClip> = {
-  music: new WebMusic(),
+  music,
 
   async getAudioClip(file: string): Promise<WebClip | string> {
     // The official import's sounds are in its store
@@ -196,13 +235,14 @@ const output: AudioOutput<WebClip> = {
   },
 
   playOneShot(clip: WebClip, volume: number): void {
+    soundListener()?.effect(clip, volume);
     const ctx = audioContext();
     const decoded = clip.buffer !== undefined ? Promise.resolve(clip.buffer) : ctx.decodeAudioData(clip.bytes.slice().buffer);
     decoded.then(
       (buffer) => {
         const gain = ctx.createGain();
         gain.gain.value = volume;
-        gain.connect(ctx.destination);
+        gain.connect(speakers(ctx));
         const source = ctx.createBufferSource();
         source.buffer = buffer;
         source.connect(gain);
@@ -220,6 +260,7 @@ const output: AudioOutput<WebClip> = {
   stopEffects(): void {
     for (const source of effects) source.stop();
     effects.clear();
+    soundListener()?.stopEffects();
   },
 };
 
@@ -239,7 +280,7 @@ export function audioPlayer(): AudioPlayer<WebClip> {
   return player;
 }
 
-const preview = new WebMusic();
+const preview = new WebMusic((ctx) => ctx.destination);
 /** The preview asked for last: one that loads after another was asked for does not play. */
 let previewTurn = 0;
 

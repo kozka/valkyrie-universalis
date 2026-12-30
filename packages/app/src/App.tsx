@@ -18,6 +18,7 @@ import { playingDoom } from './screens/doom.ts';
 import { SaveSelectScreen } from './screens/SaveSelectScreen.tsx';
 import { languageCode } from './ui/languages.ts';
 import { MusicCredits } from './ui/MusicCredits.tsx';
+import { TvWindow } from './tv/TvWindow.tsx';
 import { run } from './ui/run.ts';
 import { AppGuards } from './ui/AppGuards.tsx';
 import { technicalData } from './ui/Feedback.tsx';
@@ -282,6 +283,7 @@ export function App() {
       <PageOrientation />
       <StopWindow />
       <MusicCredits />
+      <TvWindow />
       <Notice />
       <NewVersion />
       <Splash />

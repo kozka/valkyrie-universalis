@@ -34,7 +34,7 @@ export interface Layout {
   theme: EditorTheme;
 }
 
-export type RightTab = 'components' | 'history' | 'selections';
+export type RightTab = 'components' | 'templates' | 'history' | 'selections';
 
 export const EDITOR_THEMES = ['dusk', 'graphite', 'paper', 'contrast'] as const;
 export type EditorTheme = (typeof EDITOR_THEMES)[number];
@@ -89,7 +89,7 @@ function read(): Layout {
       bottomHeight: clamp(kept.bottomHeight, LIMITS.bottomHeight, DEFAULTS.bottomHeight),
       folded: record(kept.folded),
       groups: record(kept.groups),
-      rightTab: kept.rightTab === 'history' || kept.rightTab === 'selections' ? kept.rightTab : 'components',
+      rightTab: kept.rightTab === 'templates' || kept.rightTab === 'history' || kept.rightTab === 'selections' ? kept.rightTab : 'components',
       theme: EDITOR_THEMES.find((t) => t === kept.theme) ?? DEFAULTS.theme,
     };
   } catch {

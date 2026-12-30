@@ -2,6 +2,7 @@
 // 16-bit little-endian PCM, mono, queued piece after piece so the first words sound before the whole text has come.
 // Also keeps how long the last reading took, for Options to show.
 import { useSyncExternalStore } from 'react';
+import { soundListener, speakers } from '../audio/speakers.ts';
 
 let context: AudioContext | null = null;
 let current: PcmPlayer | null = null;
@@ -40,6 +41,7 @@ export class PcmPlayer {
     this.leftover = joined.slice(even);
     const samples = even / 2;
     if (samples === 0) return;
+    soundListener()?.voice(joined.subarray(0, even), this.rate);
     const buffer = this.ctx.createBuffer(1, samples, this.rate);
     const channel = buffer.getChannelData(0);
     const view = new DataView(joined.buffer, 0, even);
@@ -47,7 +49,7 @@ export class PcmPlayer {
     if (this.first === 0) this.first = performance.now();
     const source = this.ctx.createBufferSource();
     source.buffer = buffer;
-    source.connect(this.ctx.destination);
+    source.connect(speakers(this.ctx));
     this.at = Math.max(this.at, this.ctx.currentTime + 0.05);
     source.start(this.at);
     this.at += buffer.duration;
@@ -73,6 +75,7 @@ export class PcmPlayer {
 
   halt(): void {
     this.stop.abort();
+    soundListener()?.stopVoice();
     for (const source of this.sources) {
       source.onended = null;
       try {

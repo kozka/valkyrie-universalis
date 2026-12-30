@@ -1,0 +1,29 @@
+/* The window that sends the game to a television (TvWindow.tsx) */
+.window.tv-window {
+  width: min(100%, 34rem);
+  padding: 1.5rem;
+  gap: 0.9rem;
+}
+
+.tv-window h2,
+.tv-window p {
+  margin: 0;
+}
+
+.tv-window .quiet {
+  font-size: var(--step-ui);
+}
+
+.tv-connected {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+}
+
+.tv-connected small {
+  display: block;
+  font-size: var(--step-small);
+  opacity: 0.75;
+}

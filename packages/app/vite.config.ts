@@ -4,7 +4,7 @@ import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import react from '@vitejs/plugin-react';
 import { zipSync } from 'fflate';
-import { defineConfig, type Plugin } from 'vite';
+import { build, defineConfig, type Plugin } from 'vite';
 import { EDITOR_PREVIEW } from './editorPreview.ts';
 
 const appDir = dirname(fileURLToPath(import.meta.url));
@@ -102,10 +102,36 @@ function serviceWorker(): Plugin {
   };
 }
 
+/**
+ * The television's page (tv.html, src/tv/view/), built apart: sharing parts with the app would change the order of the
+ * app's styles, and receivers run older browsers than the app asks for (a Chromecast Ultra, Chrome 90). Before the
+ * service worker, which keeps it too.
+ */
+function televisionPage(): Plugin {
+  let base = '/';
+  return {
+    name: 'universalis-television-page',
+    apply: 'build',
+    configResolved(config) {
+      base = config.base;
+    },
+    async writeBundle({ dir }) {
+      await build({
+        configFile: false,
+        root: appDir,
+        base,
+        publicDir: false,
+        logLevel: 'warn',
+        build: { outDir: dir!, emptyOutDir: false, target: 'chrome79', rolldownOptions: { input: join(appDir, 'tv.html') } },
+      });
+    },
+  };
+}
+
 export default defineConfig({
   // Where the app lives: / on Vercel and in development, /<repository>/ on GitHub Pages (.github/workflows/pages.yml)
   base: process.env.BASE_PATH || '/',
-  plugins: [react(), baseData(), devLog(), serviceWorker()],
+  plugins: [react(), baseData(), devLog(), televisionPage(), serviceWorker()],
   define: { __APP_VERSION__: JSON.stringify(version), __EDITOR_PREVIEW__: JSON.stringify(EDITOR_PREVIEW) },
   // Always the same address: the browser keeps the player's data (OPFS) per origin, port included
   server: { port: 5173, strictPort: true },
