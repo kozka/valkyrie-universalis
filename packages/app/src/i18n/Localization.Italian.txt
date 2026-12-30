@@ -438,3 +438,4 @@ TV_FAILED,Non inviato alla TV: {0}
 TV_BLOCKED,Il browser ha bloccato la finestra. Consenti i pop-up per questa pagina.
 TV_SOUND,Audio sulla TV
 TV_PRESS_SOUND,Premi per l’audio
+REMEMBER_GAME,Avvia con l'ultimo gioco scelto

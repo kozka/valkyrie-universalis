@@ -146,6 +146,14 @@ test("edits a campaign's adventures under it, checks them with the whole campaig
   const events = panel.locator('.test-events li');
   await expect(panel.locator('.test-change')).toHaveText(/Pasa a Aventura1\/quest\.ini\s*botón 1 de EventNormal/);
   await expect(events.first()).toContainText('en Aventura1');
+  // Started again from the adventure: the campaign's own quest, from its introduction, and on to the adventure again
+  await panel.getByRole('button', { name: 'Empezar de nuevo' }).click();
+  await page.getByRole('button', { name: 'Terminado' }).click();
+  await dialog.getByRole('button', { name: 'Continuar' }).click();
+  await expect(page.locator('.test-change')).toHaveCount(0);
+  await dialog.getByRole('button', { name: 'Continuar' }).click();
+  await dialog.getByRole('button', { name: 'Normal' }).click();
+  await expect(panel.locator('.test-change')).toHaveCount(1);
   // An adventure's event, pressed, opens that adventure in the editor with the event chosen
   const name = await events.first().getByRole('button').innerText();
   await events.first().getByRole('button').click();

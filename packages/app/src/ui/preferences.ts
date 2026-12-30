@@ -47,9 +47,10 @@ export type PieceSize = keyof typeof PIECE_SIZES;
  * click of the menus' buttons (`clickSound`, audio/uiSounds.ts), the mark of a tough monster's coming (`epicSpawns`),
  * and the camera keeping what an event shows in the middle of the screen's width, above or below its window
  * (`centreFirst`, board/focus.ts), nearer Valkyrie's camera than the free part beside a tall window; and the game's
- * sound on the television it is sent to (`tvSound`, tv/sounds.ts).
+ * sound on the television it is sent to (`tvSound`, tv/sounds.ts). And, on the game selection, whether the app starts
+ * in the last game chosen (`rememberGame`).
  */
-export const SWITCHES = ['confirmPhase', 'keepZoom', 'hideCursor', 'autoRead', 'horrorReminder', 'blankTiles', 'autoTranslate', 'buttonHints', 'gameTimer', 'scenarioFaults', 'tvMode', 'clickSound', 'buttonsApart', 'epicSpawns', 'centreFirst', 'tvSound'] as const;
+export const SWITCHES = ['confirmPhase', 'keepZoom', 'hideCursor', 'autoRead', 'horrorReminder', 'blankTiles', 'autoTranslate', 'buttonHints', 'gameTimer', 'scenarioFaults', 'tvMode', 'clickSound', 'buttonsApart', 'epicSpawns', 'centreFirst', 'tvSound', 'rememberGame'] as const;
 export type Switch = (typeof SWITCHES)[number];
 
 const SECTION = 'Universalis';
@@ -171,6 +172,18 @@ const ON_BY_DEFAULT: ReadonlySet<Switch> = new Set(['buttonHints', 'clickSound',
 export function switchOn(name: Switch): boolean {
   const value = setting(name);
   return value === '' ? ON_BY_DEFAULT.has(name) : value === '1';
+}
+
+/** Not in Valkyrie: the last game chosen, which the app starts in with `rememberGame`; DooM apart from Descent. */
+export const START_GAMES = ['', 'MoM', 'D2E', 'DooM'] as const;
+export type StartGame = (typeof START_GAMES)[number];
+
+export function lastGame(): StartGame {
+  return chosen('lastGame', START_GAMES);
+}
+
+export function setLastGame(value: StartGame): void {
+  save('lastGame', value);
 }
 
 export function setTextSize(value: TextSize): void {

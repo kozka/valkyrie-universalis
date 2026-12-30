@@ -1051,3 +1051,8 @@ ANALYSIS_KILLER,{0} % of the knockouts come from {1}: it appears in many figures
 ANALYSIS_NO_DANGER,Hardly anyone falls ({0} knockouts a game): it may be easy. More figures, reinforcements or perils would add tension.
 ANALYSIS_BOSS_LONG,With {0} %H, {1} stays {2} rounds on the board on average: if it is a fight, it may drag; lower its extra life for each hero or give another way to beat it.
 ANALYSIS_MARCHING,{0} % of the turns are only walking: bring the tokens and the groups closer or shorten the map.
+EDITOR_FIX_ALL,Mend all ({0})
+EDITOR_FIX_ALL_HOW,Mends at once those with a mend of their own. The expansions to ask for are left to you.
+EDITOR_ITEM_DRAWN,Items it can be, with what the scenario asks for: {0}
+EDITOR_ITEM_DRAWN_NONE,No item of what the scenario asks for has these traits: nothing is drawn.
+EDITOR_TEST_RESTART,Start again

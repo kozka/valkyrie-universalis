@@ -438,3 +438,4 @@ TV_FAILED,Nicht an den Fernseher gesendet: {0}
 TV_BLOCKED,Der Browser hat das Fenster blockiert. Erlaube Pop-ups für diese Seite.
 TV_SOUND,Ton am Fernseher
 TV_PRESS_SOUND,Für den Ton drücken
+REMEMBER_GAME,Mit dem zuletzt gewählten Spiel starten

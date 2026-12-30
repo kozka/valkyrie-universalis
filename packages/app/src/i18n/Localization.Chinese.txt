@@ -438,3 +438,4 @@ TV_FAILED,未能傳送到電視：{0}
 TV_BLOCKED,瀏覽器封鎖了視窗。請允許此頁面的彈出式視窗。
 TV_SOUND,在電視上播放聲音
 TV_PRESS_SOUND,按一下即可播放聲音
+REMEMBER_GAME,启动时直接进入上次选择的游戏

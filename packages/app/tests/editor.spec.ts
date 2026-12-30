@@ -846,6 +846,7 @@ test("sets UI elements, spawns, quest items, puzzles and custom monsters as Valk
 
   // A starting item, from the window, shown by a new event when inspected (EditorComponentItem)
   await list.getByRole('button', { name: '{Nuevo Objeto de Escenario}' }).click();
+  await expect(props.getByRole('status')).toHaveText(/^Objetos que pueden salir, con lo que pide el escenario: [1-9]/);
   await props.getByLabel('Objeto Inicial').check();
   await props.getByRole('button', { name: 'Añadir un objeto' }).click();
   await page.getByRole('dialog').getByLabel('Buscar por nombre o ID').fill('ItemCommon2x4');
@@ -1194,6 +1195,27 @@ function readable(): Buffer {
   );
 }
 
+test('mends all together what has a certain mend, in one step of Undo, but not the expansions to ask for', async ({ page }) => {
+  await openEditor(page);
+  const files = zipSync({
+    'quest.ini': strToU8('[Quest]\r\nformat=21\r\ntype=MoM\r\nhidden=True\r\ndefaultlanguage=English\r\n\r\n[QuestText]\r\nLocalization.English.txt\r\n\r\n[QuestData]\r\nevents.ini\r\n'),
+    'events.ini': strToU8('[EventStart]\r\ntrigger=EventStart\r\nbuttons=1\r\nadd=TokenDesk TileBarn\r\noperations=$end,=,1\r\n\r\n[TokenDesk]\r\ntype=TokenSearch\r\ncustomImage=img\\desk.png\r\nbuttons=1\r\n\r\n[TileBarn]\r\nside=TileSideBalcony\r\n'),
+    'Localization.English.txt': strToU8('.,English\r\nquest.name,Mended\r\nEventStart.text,The end\r\nEventStart.button1,Close\r\nTokenDesk.text,A desk\r\nTokenDesk.button1,Search\r\n'),
+  });
+  await page.locator('input[type=file][accept=".valkyrie,.zip"]').setInputFiles({ name: 'Mended.valkyrie', mimeType: 'application/zip', buffer: Buffer.from(files) });
+  await page.getByRole('button', { name: /Mended/ }).click();
+  const bottom = page.locator('.editor-bottom');
+  const asks = bottom.getByRole('button', { name: /^Pedir / }).first();
+  await expect(asks).toBeVisible();
+  await bottom.getByRole('button', { name: 'Arreglar todo (2)' }).click();
+  await expect(bottom.locator('[data-code="hidden"]')).toHaveCount(0);
+  await expect(bottom.locator('[data-code="custom-image-backslash"]')).toHaveCount(0);
+  await expect(asks).toBeVisible();
+  await expect(bottom.getByRole('button', { name: /^Arreglar todo/ })).toHaveCount(0);
+  await page.getByRole('button', { name: 'Deshacer' }).click();
+  await expect(bottom.getByRole('button', { name: 'Arreglar todo (2)' })).toBeVisible();
+});
+
 test('says each problem in words, and shows the tree of events and the variables', async ({ page }) => {
   await openEditor(page);
   await page.locator('input[type=file][accept=".valkyrie,.zip"]').setInputFiles({ name: 'Readable.valkyrie', mimeType: 'application/zip', buffer: readable() });
@@ -1233,6 +1255,11 @@ test('says each problem in words, and shows the tree of events and the variables
   // arrow between how and where is drawn by the stylesheet)
   await bottom.getByRole('tab', { name: 'Árbol' }).click();
   const tree = bottom.locator('.editor-tree');
+  // A new event from the tree, chosen, that Undo takes back
+  await tree.getByRole('button', { name: 'Nuevo Evento' }).click();
+  await expect(title).toHaveText('Event0');
+  await undo.click();
+  await expect(page.locator('.editor-components').getByRole('button', { name: 'Event0' })).toHaveCount(0);
   await expect(tree.locator('.editor-tree-trigger').first()).toHaveText('Activador: EventStart');
   const start = tree.locator('.editor-tree-item').filter({ has: page.getByRole('button', { name: 'EventStart', exact: true }) }).first();
   await expect(start).toContainText('Botón 1Go onEventA');
@@ -1514,6 +1541,23 @@ test('tests the scenario as Valkyrie does, with a panel of why each event starte
   await events.nth(1).getByRole('button', { name: 'EventStart' }).click();
   await expect(workbench.getByRole('heading', { name: 'Testable' })).toBeVisible();
   await expect(page.locator('#editor-props-title')).toHaveText('EventStart');
+
+  // Started again from the panel: the variables as at the start, as many investigators, and the board drawn once
+  await startTest(2);
+  await showPanel();
+  await panel.getByRole('tab', { name: 'Variables' }).click();
+  await panel.getByRole('textbox', { name: 'Variable nueva' }).fill('clues');
+  await panel.getByRole('textbox', { name: 'Su valor' }).fill('4');
+  await panel.getByRole('button', { name: 'Poner' }).click();
+  await panel.getByRole('button', { name: 'Empezar de nuevo' }).click();
+  await page.getByRole('button', { name: 'Terminado' }).click();
+  await expect(page.getByText('Welcome')).toBeVisible();
+  await showPanel();
+  await expect(panel.getByRole('textbox', { name: '#heroes', exact: true })).toHaveValue('2');
+  await expect(panel.getByRole('textbox', { name: 'clues', exact: true })).toHaveCount(0);
+  await expect(page.locator('.board-stage canvas')).toHaveCount(1);
+  await panel.getByRole('button', { name: 'Editar', exact: true }).click();
+  await expect(page.getByRole('button', { name: 'Deshacer' })).toBeEnabled();
 
   // A test that ends goes back to the editor, where Valkyrie goes to the main menu
   await startTest(1);

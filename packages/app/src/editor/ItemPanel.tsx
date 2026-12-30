@@ -55,6 +55,7 @@ export function ItemPanel({ item }: { item: QuestData.QItem }) {
   const [opened, setOpened] = useState<Open | null>(null);
   const mansions = Game.get().gameType.typeName() === ValkyrieConstants.typeMom;
   const items = (current: string, onPick: (key: string) => void) => setOpened({ title: CommonStringKeys.SELECT_ITEM.translate(), items: EditorComponentItem.itemChoices(), current, onPick });
+  const drawn = EditorComponentItem.drawnFrom(item);
   const itemsRemovable = item.traits.length > 0 || item.itemName.length > 1 || item.traitpool.length > 0;
   return (
     <div className="editor-piece">
@@ -80,6 +81,11 @@ export function ItemPanel({ item }: { item: QuestData.QItem }) {
       </Field>
       <Traits item={item} pool={false} />
       <Traits item={item} pool />
+      {drawn !== null && (
+        <p className={drawn === 0 ? 'editor-tree-missing' : 'quiet'} role="status">
+          {drawn === 0 ? edi('EDITOR_ITEM_DRAWN_NONE') : edi('EDITOR_ITEM_DRAWN', drawn)}
+        </p>
+      )}
       {mansions && (
         <Field label={val('INSPECT')}>
           <span className="editor-inline">

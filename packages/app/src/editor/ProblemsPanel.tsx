@@ -35,6 +35,20 @@ function mend(problem: Problem): void {
   });
 }
 
+/** Mends all that can be mended together, in one step of Undo. */
+function mendAll(problems: readonly Problem[]): void {
+  const mended = ProblemFixes.together(problems);
+  if (mended.length === 0) return;
+  change(edi('EDITOR_FIX_ALL', mended.length), () => {
+    // Asked again one by one: two problems can have the same mend
+    for (const problem of mended) ProblemFixes.fixOf(problem)?.apply();
+    for (const where of new Set(mended.map((p) => p.where))) {
+      const component = Game.get().currentQuest!.qd.components.get(where);
+      if (component instanceof QuestData.Tile || component instanceof QuestData.Token) redrawOnBoard(where);
+    }
+  });
+}
+
 function Actions({ problem }: { problem: Problem }) {
   const fix = ProblemFixes.fixOf(problem);
   if (fix === null && problem.level === 'breaks') return <FolderFix problem={problem} />;
@@ -60,9 +74,17 @@ export function ProblemsPanel() {
   const components = Game.get().currentQuest!.qd.components;
   const told = all.filter((p) => !isIgnored(p));
   const ignored = all.filter(isIgnored);
+  const together = ProblemFixes.together(told).length;
   return (
     <>
       {told.length === 0 && <p className="quiet">{edi('EDITOR_NO_PROBLEMS')}</p>}
+      {together > 1 && (
+        <p className="editor-problem-actions">
+          <button type="button" className="button" title={edi('EDITOR_FIX_ALL_HOW')} onClick={() => run(() => mendAll(told))}>
+            {edi('EDITOR_FIX_ALL', together)}
+          </button>
+        </p>
+      )}
       {LEVELS.map(({ level, title }) => {
         const found = told.filter((p) => p.level === level);
         if (found.length === 0) return null;

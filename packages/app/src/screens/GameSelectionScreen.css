@@ -262,6 +262,17 @@
   font-size: var(--step-ui);
 }
 
+/* Starting in the last game chosen */
+.remember-game {
+  align-self: flex-start;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 2.25rem;
+  font-size: var(--step-ui);
+  cursor: pointer;
+}
+
 /* Installing the app: the browser's offer, or how to do it on an iPhone or iPad */
 .install-app {
   align-self: flex-start;

@@ -438,3 +438,4 @@ TV_FAILED,Envoi impossible sur la télé : {0}
 TV_BLOCKED,Le navigateur a bloqué la fenêtre. Autorisez les fenêtres pop-up de cette page.
 TV_SOUND,Son sur la télé
 TV_PRESS_SOUND,Appuyez pour le son
+REMEMBER_GAME,Démarrer sur le dernier jeu choisi

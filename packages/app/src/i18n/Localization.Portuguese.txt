@@ -438,3 +438,4 @@ TV_FAILED,Não foi enviado para a TV: {0}
 TV_BLOCKED,O navegador bloqueou a janela. Permita pop-ups nesta página.
 TV_SOUND,Som na TV
 TV_PRESS_SOUND,Pressione para ouvir
+REMEMBER_GAME,Começar no último jogo que escolhi

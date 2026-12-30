@@ -9,6 +9,7 @@ import { createContext, useContext, useMemo, useState, type ReactNode } from 're
 import { EditorComponentEvent, Game, QUEST_SELECTION, QuestData, StringKey, ValkyrieConstants, endsGame, type QuestButtonData, type QuestGraph } from '@universalis/engine';
 import { RichText } from '../ui/RichText.tsx';
 import { run } from '../ui/run.ts';
+import { makeComponent, typeName } from './ComponentList.tsx';
 import { conditionText } from './conditions.ts';
 import { useEditor } from './editorState.ts';
 import { currentSession, select } from './session.ts';
@@ -265,6 +266,9 @@ export function EventTree() {
               {edi('EDITOR_TREE_TO_END')}
             </label>
           )}
+          <button type="button" className="button" onClick={() => makeComponent('Event')}>
+            {edi('EDITOR_NEW_COMPONENT', typeName('Event'))}
+          </button>
         </div>
         {mode === 'start' ? (
           <FromStart />

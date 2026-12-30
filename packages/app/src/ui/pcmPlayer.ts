@@ -3,9 +3,24 @@
 // Also keeps how long the last reading took, for Options to show.
 import { useSyncExternalStore } from 'react';
 import { soundListener, speakers } from '../audio/speakers.ts';
+import { keep, keptReading } from './keptReadings.ts';
 
 let context: AudioContext | null = null;
 let current: PcmPlayer | null = null;
+
+/** Keeps the reading that has just begun, once it has come whole; the key says all that changes how it sounds. */
+export function keepReading(key: string): void {
+  current?.keepAs(key);
+}
+
+/** Plays a reading that was kept, or null when it was not. */
+export function playKept(key: string): Promise<void> | null {
+  const reading = keptReading(key);
+  if (reading === null) return null;
+  const player = new PcmPlayer(reading.rate);
+  for (const piece of reading.pieces) player.push(piece);
+  return player.ended();
+}
 
 export class PcmPlayer {
   readonly stop = new AbortController();
@@ -13,6 +28,8 @@ export class PcmPlayer {
   private readonly sources: AudioBufferSourceNode[] = [];
   private at = 0;
   private leftover = new Uint8Array(0);
+  private key: string | null = null;
+  private readonly pieces: Uint8Array[] = [];
   /** When the first sound was queued (performance.now()), or 0. */
   first = 0;
 
@@ -32,8 +49,13 @@ export class PcmPlayer {
     return this.stop.signal.aborted;
   }
 
+  keepAs(key: string): void {
+    this.key = key;
+  }
+
   push(bytes: Uint8Array): void {
     if (this.stopped) return;
+    if (this.key !== null) this.pieces.push(bytes.slice());
     const joined = new Uint8Array(this.leftover.length + bytes.length);
     joined.set(this.leftover);
     joined.set(bytes, this.leftover.length);
@@ -61,8 +83,9 @@ export class PcmPlayer {
     return this.sources.length > 0;
   }
 
-  /** Resolves when the last piece has sounded; never, once stopped. */
+  /** Called when it has all come: resolves when the last piece has sounded; never, once stopped. */
   ended(): Promise<void> {
+    if (this.key !== null && !this.stopped) keep(this.key, { rate: this.rate, pieces: this.pieces });
     return new Promise<void>((resolve) => {
       const last = this.sources[this.sources.length - 1];
       if (last === undefined) return resolve();

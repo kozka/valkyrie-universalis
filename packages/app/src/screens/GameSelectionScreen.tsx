@@ -34,6 +34,7 @@ import { GameArt } from './gameArt.ts';
 import { ImportManager } from './ImportManager.ts';
 import { Backdrop } from '../themes/Backdrop.tsx';
 import { FeedbackButton } from '../ui/Feedback.tsx';
+import { lastGame, setLastGame, setSwitch, switchOn, type StartGame } from '../ui/preferences.ts';
 import { run } from '../ui/run.ts';
 import { show, update, useUI } from '../ui/store.ts';
 import { uni, val } from '../ui/text.ts';
@@ -129,6 +130,27 @@ export function mom(): void {
   game.roundControl = new RoundControllerMoM();
 
   GameStateManager.mainMenu();
+}
+
+const START: Record<Exclude<StartGame, ''>, () => void> = { MoM: mom, D2E: () => d2e(), DooM: () => d2e(true) };
+
+function choose(game: Exclude<StartGame, ''>): void {
+  setLastGame(game);
+  START[game]();
+}
+
+/** Not in Valkyrie: the app's first screen: the last game chosen, for who asked for it, or the game selection. */
+export function drawStart(): void {
+  const game = switchOn('rememberGame') ? lastGame() : '';
+  if (game === '') return drawGameSelection();
+  try {
+    START[game]();
+  } catch (error) {
+    // Or the app would never start again
+    setSwitch('rememberGame', false);
+    drawGameSelection();
+    throw error;
+  }
 }
 
 /**
@@ -232,11 +254,16 @@ export function GameSelectionScreen() {
 
       <nav className="games" aria-label={val('SELECT_GAME_TYPE')} ref={games}>
         <div className="games-art" aria-hidden="true" ref={art} />
-        <GameSection type={ValkyrieConstants.typeMom} look="mom" name="MOM_NAME" naming={{ title: 'MOM_TITLE', edition: 'MOM_EDITION' }} start={mom} />
-        <GameSection type={ValkyrieConstants.typeDescent} look="d2e" name="D2E_NAME" naming={{ title: 'D2E_TITLE', subtitle: 'D2E_SUBTITLE', edition: 'D2E_EDITION' }} start={() => d2e()} />
+        <GameSection type={ValkyrieConstants.typeMom} look="mom" name="MOM_NAME" naming={{ title: 'MOM_TITLE', edition: 'MOM_EDITION' }} start={() => choose('MoM')} />
+        <GameSection type={ValkyrieConstants.typeDescent} look="d2e" name="D2E_NAME" naming={{ title: 'D2E_TITLE', subtitle: 'D2E_SUBTITLE', edition: 'D2E_EDITION' }} start={() => choose('D2E')} />
         {/* Not in Valkyrie: DooM, Descent with the community's DooM pack (doom.ts) */}
-        <GameSection type={ValkyrieConstants.typeDescent} look="doom" name="DOOM_NAME" title={doomTitle} start={() => d2e(true)} />
+        <GameSection type={ValkyrieConstants.typeDescent} look="doom" name="DOOM_NAME" title={doomTitle} start={() => choose('DooM')} />
       </nav>
+
+      <label className="remember-game">
+        <input type="checkbox" checked={switchOn('rememberGame')} onChange={(e) => setSwitch('rememberGame', e.target.checked)} />
+        {uni('REMEMBER_GAME')}
+      </label>
 
       {/* Not in Valkyrie: installing the app (host/pwa.ts), and the players' bugs and ideas (ui/Feedback.tsx) */}
       <div className="start-actions">

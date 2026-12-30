@@ -1,6 +1,7 @@
 // What the app says when it reads a text aloud (ui/spokenText.ts): no formatting tags, the symbols by name, the lines as
 // pauses. Not ported from Valkyrie.
 import { describe, expect, it } from 'vitest';
+import { keep, keptReading } from '../src/ui/keptReadings.ts';
 import { spokenParts, spokenText } from '../src/ui/spokenText.ts';
 
 describe('a text read aloud', () => {
@@ -43,5 +44,29 @@ describe('a long text read aloud', () => {
     expect(words.join(' ')).toBe('word '.repeat(100).trim());
     expect(spokenParts('字'.repeat(450))).toEqual(['字'.repeat(200), '字'.repeat(200), '字'.repeat(50)]);
     expect(spokenParts('一つ目。二つ目！', 4)).toEqual(['一つ目。', '二つ目！']);
+  });
+});
+
+describe('a reading of an online voice', () => {
+  const MB = 1024 * 1024;
+  const read = (key: string, bytes: number) => keep(key, { rate: 24000, pieces: [new Uint8Array(bytes)] });
+
+  it('is kept by its key', () => {
+    read('voice A', 100);
+    expect(keptReading('voice A')?.pieces[0]).toHaveLength(100);
+    expect(keptReading('voice B')).toBeNull();
+  });
+
+  it('gives its place to newer ones when they take too much memory, the least used first', () => {
+    read('one', 10 * MB);
+    read('two', 10 * MB);
+    keptReading('one');
+    read('three', 10 * MB);
+    expect(keptReading('two')).toBeNull();
+    expect(keptReading('one')).not.toBeNull();
+    expect(keptReading('three')).not.toBeNull();
+    read('too long', 25 * MB);
+    expect(keptReading('too long')).toBeNull();
+    expect(keptReading('one')).not.toBeNull();
   });
 });

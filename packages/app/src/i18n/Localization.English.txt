@@ -437,3 +437,4 @@ TV_FAILED,Not sent to the TV: {0}
 TV_BLOCKED,The browser blocked the window. Allow pop-ups for this page.
 TV_SOUND,Sound on the TV
 TV_PRESS_SOUND,Press for sound
+REMEMBER_GAME,Start in the last game I chose

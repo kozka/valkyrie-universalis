@@ -438,3 +438,4 @@ TV_FAILED,Nie wysłano na telewizor: {0}
 TV_BLOCKED,Przeglądarka zablokowała okno. Zezwól tej stronie na wyskakujące okna.
 TV_SOUND,Dźwięk na telewizorze
 TV_PRESS_SOUND,Naciśnij, aby włączyć dźwięk
+REMEMBER_GAME,Zaczynaj od ostatnio wybranej gry

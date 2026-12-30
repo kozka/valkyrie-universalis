@@ -17,14 +17,14 @@ import { TestMinis } from './TestMinis.tsx';
 import { TestPanel } from './TestPanel.tsx';
 
 /** The scenario tested, as the editor opened it, its name, its history, and the campaign it is an adventure of. */
-let testing: { path: string; name: string; history: QuestEditorHistory; root: string } | null = null;
+let testing: { path: string; name: string; history: QuestEditorHistory; root: string; heroes: number } | null = null;
 
 /** Plays the scenario open, which was just saved, with that many heroes (ToolsButton.StartTest). */
 export function startTest(heroes: number): void {
   const view = useEditor.getState().view;
   if (view.name !== 'quest') return;
   const { history, root } = currentSession();
-  testing = { path: view.path, name: questHeading(), history, root };
+  testing = { path: view.path, name: questHeading(), history, root, heroes };
   clearMinis();
   setEditorTest({ Panel: TestPanel, Board: TestMinis, back });
   try {
@@ -35,6 +35,16 @@ export function startTest(heroes: number): void {
     throw e;
   }
   show({ name: 'quest' });
+}
+
+/** The test again from its start, with the scenario as it was saved and as many heroes; from an adventure it went to, too. */
+export function restart(): void {
+  if (testing === null) return;
+  const { heroes } = testing;
+  back();
+  const view = useEditor.getState().view;
+  // One that no longer opens stays in the editor, which says why
+  if (view.name === 'quest' && view.error === undefined) startTest(heroes);
 }
 
 /** The scenario tested, its name and its campaign's folder, while a test runs. */

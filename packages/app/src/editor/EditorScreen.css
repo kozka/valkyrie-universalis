@@ -789,6 +789,12 @@
   margin-bottom: 0.4rem;
 }
 
+.editor-tree-bar > .button {
+  min-height: 1.6rem;
+  padding: 0.1rem 0.6rem;
+  font-size: var(--step-small);
+}
+
 .editor-segments {
   display: inline-flex;
   flex-wrap: wrap;

@@ -5,12 +5,12 @@
 import { useSyncExternalStore } from 'react';
 import { Game } from '@universalis/engine';
 import { languageCode } from './languages.ts';
-import { deepgramReady, deepgramSpeak } from './deepgramSpeech.ts';
-import { elevenlabsReady, elevenlabsSpeak } from './elevenlabsSpeech.ts';
-import { geminiReady, geminiSpeak } from './geminiSpeech.ts';
-import { stopPcm } from './pcmPlayer.ts';
+import { deepgramReady, deepgramSpeak, deepgramVoice } from './deepgramSpeech.ts';
+import { elevenlabsModel, elevenlabsReady, elevenlabsSpeak, elevenlabsVoice } from './elevenlabsSpeech.ts';
+import { geminiModel, geminiReady, geminiSpeak, geminiStyle, geminiVoice } from './geminiSpeech.ts';
+import { keepReading, playKept, stopPcm } from './pcmPlayer.ts';
 import { browserVoice, voiceEngine } from './preferences.ts';
-import { speechifyReady, speechifySpeak } from './speechifySpeech.ts';
+import { speechifyModel, speechifyReady, speechifySpeak, speechifyVoice } from './speechifySpeech.ts';
 import { spokenParts, spokenText } from './spokenText.ts';
 
 /** Which text is being read, by the id its window gave, or null. */
@@ -69,6 +69,19 @@ function voicesLoaded(): Promise<void> {
   });
 }
 
+/** All that changes how an online voice reads a text: the same key is the same sound (ui/pcmPlayer.ts). */
+function soundKey(engine: string, code: string, said: string): string {
+  const how =
+    engine === 'gemini'
+      ? [geminiModel(), geminiVoice(), geminiStyle()]
+      : engine === 'speechify'
+        ? [speechifyModel(), speechifyVoice()]
+        : engine === 'deepgram'
+          ? [deepgramVoice(code)]
+          : [elevenlabsModel(), elevenlabsVoice()];
+  return JSON.stringify([engine, ...how, code, said]);
+}
+
 /** Reads a text aloud in the game's language, stopping whatever was being read. */
 export function speak(id: string, text: string): void {
   stopSpeaking();
@@ -80,8 +93,12 @@ export function speak(id: string, text: string): void {
     if (session === mine && reading === id) setReading(null);
   };
   const engine = voiceEngine();
+  // The sample in Options is always asked for: it tries the key
+  const key = engine === 'browser' || engine === 'off' || id === 'voice-test' ? null : soundKey(engine, code, said);
+  const again = key === null ? null : playKept(key);
   const online =
-    engine === 'gemini' && geminiReady()
+    again ??
+    (engine === 'gemini' && geminiReady()
       ? geminiSpeak(said)
       : engine === 'speechify' && speechifyReady()
         ? speechifySpeak(said, code)
@@ -89,8 +106,9 @@ export function speak(id: string, text: string): void {
           ? deepgramSpeak(said, code)
           : engine === 'elevenlabs' && elevenlabsReady()
             ? elevenlabsSpeak(said, code)
-            : null;
+            : null);
   if (online !== null) {
+    if (again === null && key !== null) keepReading(key);
     setReading(id);
     online.then(done, () => {
       if (session === mine && reading === id) browserSpeak(id, said, code, mine, done);

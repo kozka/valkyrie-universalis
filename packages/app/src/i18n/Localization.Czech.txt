@@ -438,3 +438,4 @@ TV_FAILED,Do televize se neodeslalo: {0}
 TV_BLOCKED,Prohlížeč okno zablokoval. Povol této stránce vyskakovací okna.
 TV_SOUND,Zvuk v televizi
 TV_PRESS_SOUND,Stiskni pro zvuk
+REMEMBER_GAME,Spouštět rovnou naposledy zvolenou hru

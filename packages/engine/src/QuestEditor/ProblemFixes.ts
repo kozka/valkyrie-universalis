@@ -66,4 +66,12 @@ export const ProblemFixes = {
         return null;
     }
   },
+
+  /** The problems mended all at once: not a pack asked for, which changes who can play the scenario. */
+  together(problems: readonly Problem[]): Problem[] {
+    return problems.filter((p) => {
+      const fix = ProblemFixes.fixOf(p);
+      return fix !== null && fix.kind !== 'add-pack';
+    });
+  },
 };

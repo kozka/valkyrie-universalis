@@ -187,7 +187,7 @@ test('sizes the text and the tokens, and keeps the advanced switches', async ({ 
   await expect(page.locator('html')).toHaveAttribute('data-hide-cursor', '');
   if (testInfo.project.name === 'desktop') {
     // Two columns on a wide screen: the look beside the language
-    const language = await page.getByRole('combobox', { name: 'Idioma' }).boundingBox();
+    const language = await page.getByRole('combobox', { name: 'Idioma', exact: true }).boundingBox();
     const theme = await page.getByRole('combobox', { name: 'Tema' }).boundingBox();
     expect(theme!.x).toBeGreaterThan(language!.x + 200);
     expect(Math.abs(theme!.y - language!.y)).toBeLessThan(20);
@@ -228,7 +228,7 @@ test('names the languages in the one being read, and its own texts follow it', a
   page.on('pageerror', (e) => errors.push(e.message));
   await page.goto('/?schematic');
   await openOptions(page);
-  const languages = page.getByRole('combobox', { name: 'Idioma' });
+  const languages = page.getByRole('combobox', { name: 'Idioma', exact: true });
   // Each in Spanish, and in its own language too
   await expect(languages.locator('option:checked')).toHaveText('Español');
   await expect(languages.locator('option', { hasText: 'Alemán · Deutsch' })).toHaveCount(1);
@@ -236,14 +236,14 @@ test('names the languages in the one being read, and its own texts follow it', a
 
   // Valkyrie's texts and the app's change together, in every language Valkyrie has
   await pick(languages, /^Francés/);
-  await expect(page.getByRole('combobox', { name: 'Langue' })).toBeVisible();
+  await expect(page.getByRole('combobox', { name: 'Langue', exact: true })).toBeVisible();
   await expect(page.getByRole('combobox', { name: 'Tapis du plateau' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Télécharger une sauvegarde' })).toBeVisible();
-  await expect(page.getByRole('combobox', { name: 'Langue' }).locator('option:checked')).toHaveText('Français');
-  await pick(page.getByRole('combobox', { name: 'Langue' }), /^Allemand/);
-  await expect(page.getByRole('combobox', { name: 'Sprache' })).toBeVisible();
+  await expect(page.getByRole('combobox', { name: 'Langue', exact: true }).locator('option:checked')).toHaveText('Français');
+  await pick(page.getByRole('combobox', { name: 'Langue', exact: true }), /^Allemand/);
+  await expect(page.getByRole('combobox', { name: 'Sprache', exact: true })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Sicherung' })).toBeVisible();
-  await pick(page.getByRole('combobox', { name: 'Sprache' }), /^Spanisch/);
+  await pick(page.getByRole('combobox', { name: 'Sprache', exact: true }), /^Spanisch/);
   await expect(page.getByRole('heading', { name: 'Copia de seguridad' })).toBeVisible();
   // The page says its language, and asks browsers not to translate it: a translator changing React's texts under it
   // broke the page at the next change of language (Firefox, 19 October 2026)
@@ -377,4 +377,25 @@ test('ElevenLabs reads with the player\'s key, the model and the voice chosen', 
   await expect(page.getByRole('combobox', { name: 'Modelo' }).locator('option:checked')).toHaveText('eleven_multilingual_v2');
   await pick(voice, 'La del navegador');
   expect(errors).toEqual([]);
+});
+
+test('starts in the last game chosen once asked to, and in the game selection otherwise', async ({ page }) => {
+  await page.goto('/?schematic');
+  const remember = page.getByRole('checkbox', { name: 'Empezar en el último juego que elegí' });
+  await expect(remember).not.toBeChecked();
+  await remember.check();
+  // DooM is Descent, but remembered as itself
+  await page.getByRole('button', { name: /DooM/i }).click();
+  await expect(page.locator('.main-menu .doom-title')).toBeVisible();
+  await expect.poll(() => keptSize(page, 'AppData/Valkyrie/config.ini')).toBeGreaterThan(0);
+  await page.waitForTimeout(500);
+  await page.reload();
+  await expect(page.locator('.main-menu .doom-title')).toBeVisible();
+  // The way to the game selection is still there, and turning it off is too
+  await page.getByRole('button', { name: 'Seleccionar tipo de juego' }).click();
+  await expect(remember).toBeChecked();
+  await remember.uncheck();
+  await page.waitForTimeout(500);
+  await page.reload();
+  await expect(remember).not.toBeChecked();
 });

@@ -11,7 +11,7 @@ import { installUiSounds } from './audio/uiSounds.ts';
 import { boot } from './host/boot.ts';
 import { devLog, forwardConsoleToDevLog } from './host/devLog.ts';
 import { startPwa } from './host/pwa.ts';
-import { drawGameSelection } from './screens/GameSelectionScreen.tsx';
+import { drawStart } from './screens/GameSelectionScreen.tsx';
 import { applyPreferences, resetThemeOnce } from './ui/preferences.ts';
 import { ReactUI } from './ui/ReactUI.ts';
 import { update } from './ui/store.ts';
@@ -43,7 +43,7 @@ boot(new ReactUI())
     // The colour, felt and board's lean the player chose (config.ini), before the first screen
     resetThemeOnce();
     applyPreferences();
-    drawGameSelection();
+    drawStart();
     if (host.storage === null) update({ notice: uni('STORAGE_OFF') });
     else if (host.backupProblem !== null) update({ notice: uni('BACKUP_NOT_FINISHED', host.backupProblem) });
   })

@@ -1050,3 +1050,8 @@ ANALYSIS_KILLER,El {0} % de las caídas las causa {1}: aparece en muchas figuras
 ANALYSIS_NO_DANGER,Casi nadie cae ({0} caídas por partida): puede ser fácil. Más figuras, refuerzos o peligros darían tensión.
 ANALYSIS_BOSS_LONG,Con {0} %H, {1} aguanta {2} rondas de media en el tablero: si es un combate, puede hacerse largo; bájale la Vida añadida por héroe o da otra forma de vencerlo.
 ANALYSIS_MARCHING,En el {0} % de los turnos solo se anda: acerca las fichas y los grupos o acorta el mapa.
+EDITOR_FIX_ALL,Arreglar todo ({0})
+EDITOR_FIX_ALL_HOW,Arregla de una vez los que tienen su propio arreglo. Las expansiones que haya que pedir las decides tú.
+EDITOR_ITEM_DRAWN,Objetos que pueden salir, con lo que pide el escenario: {0}
+EDITOR_ITEM_DRAWN_NONE,Ningún objeto de lo que pide el escenario tiene estos atributos: no se saca nada.
+EDITOR_TEST_RESTART,Empezar de nuevo

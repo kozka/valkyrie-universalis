@@ -57,6 +57,25 @@ export const EditorComponentItem = {
     return [...new Set(Game.get().cd.values(ItemData).flatMap((data) => data.traits))];
   },
 
+  /**
+   * Not in Valkyrie: how many items its traits can draw (Quest.attemptItemMatch), of the base game and the packs the
+   * scenario asks for, which every player has: with all of the required, one of the pool, and without the items it
+   * names, which are left out; or null when it draws by no trait.
+   */
+  drawnFrom(item: QuestData.QItem): number | null {
+    if (item.traits.length + item.traitpool.length === 0) return null;
+    const game = Game.get();
+    const asked = new Set([game.gameType.baseContentPackId(), ...game.currentQuest!.qd.quest.packs]);
+    for (const pack of game.cd.allPacks) if (pack.id !== null && asked.has(pack.id)) for (const clone of pack.clone ?? []) asked.add(clone);
+    return game.cd.values(ItemData).filter(
+      (data) =>
+        data.sets.some((s) => asked.has(s)) &&
+        item.traits.every((t) => data.containsTrait(t)) &&
+        (item.traitpool.length === 0 || item.traitpool.some((t) => data.containsTrait(t))) &&
+        !item.itemName.includes(data.sectionName),
+    ).length;
+  },
+
   // Valkyrie: EditorComponentItem.cs EditorComponentItem.SelectAddTrait
   selectAddTrait(item: QuestData.QItem, pool: boolean, trait: string): void {
     if (pool) item.traitpool = [...item.traitpool, trait];

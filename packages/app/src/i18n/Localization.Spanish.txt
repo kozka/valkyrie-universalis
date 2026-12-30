@@ -437,3 +437,4 @@ TV_FAILED,No se ha podido enviar a la tele: {0}
 TV_BLOCKED,El navegador ha bloqueado la ventana. Permite las ventanas emergentes de esta página.
 TV_SOUND,Sonido en la tele
 TV_PRESS_SOUND,Pulsa para que suene
+REMEMBER_GAME,Empezar en el último juego que elegí

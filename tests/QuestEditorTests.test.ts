@@ -32,6 +32,7 @@ import {
   HeadlessUI,
   type GameObject,
   type Problem,
+  ItemData,
   LocalizationRead,
   ProblemFixes,
   QUEST_SELECTION,
@@ -837,6 +838,26 @@ describe('QuestEditorTests', () => {
     expect(item.toString().split(NL)).toEqual(expect.arrayContaining(['itemname=' + given, 'starting=True', 'inspect=Event0']));
   });
 
+  it('ItemPanel_DrawnFrom_CountsWhatTheGameWouldDraw', () => {
+    const qd = edit();
+    const item = qd.components.get(Game.get().qed!.newItem()) as QuestData.QItem;
+    const weapons = EditorComponentItem.drawnFrom(item)!;
+    expect(weapons).toBeGreaterThan(1);
+    // An item it names beside its traits is left out of the draw
+    const weapon = Game.get().cd.values(ItemData).find((d) => d.containsTrait('weapon') && d.sets.includes('MoMBase'))!;
+    item.itemName = [weapon.sectionName];
+    expect(EditorComponentItem.drawnFrom(item)).toBe(weapons - 1);
+    item.itemName = [];
+    // Those of a pack count once the scenario asks for it
+    const pack = Game.get().cd.values(ItemData).find((d) => d.containsTrait('weapon') && !d.sets.includes('MoMBase'))!.sets[0]!;
+    qd.quest.packs = [pack];
+    expect(EditorComponentItem.drawnFrom(item)).toBeGreaterThan(weapons);
+    item.traits = ['weapon', 'nosuchtrait'];
+    expect(EditorComponentItem.drawnFrom(item)).toBe(0);
+    item.traits = [];
+    expect(EditorComponentItem.drawnFrom(item)).toBeNull();
+  });
+
   it('PuzzlePanel_KindSkillLevelsSolutionAndPicture_AsValkyriesPuzzlePanelSetsThem', () => {
     const qd = edit();
     const puzzle = qd.components.get(Game.get().qed!.newPuzzle()) as QuestData.Puzzle;
@@ -996,6 +1017,19 @@ describe('QuestEditorTests', () => {
     expect(ProblemFixes.fixOf(low)).toBeNull();
     // What only the author can decide has none
     expect(ProblemFixes.fixOf({ level: 'wrong', code: 'event-missing', where: 'EventA', params: { target: 'EventX' }, key: 'event1' })).toBeNull();
+  });
+
+  it('ProblemFixes_Together_LeavesThePacksToTheAuthor', () => {
+    const qd = edit();
+    (qd.components.get('TileHall') as QuestData.Tile).customImage = 'img\\hall.png';
+    qd.quest.hidden = true;
+    const problems: Problem[] = [
+      { level: 'breaks', code: 'custom-image-backslash-tile', where: 'TileHall', key: 'customImage' },
+      { level: 'wrong', code: 'hidden', where: '[Quest]', key: 'hidden' },
+      { level: 'wrong', code: 'pack-undeclared-content', where: 'TileHall', params: { name: 'TileSideX', pack: 'SoA' } },
+      { level: 'wrong', code: 'never-run', where: 'EventA' },
+    ];
+    expect(ProblemFixes.together(problems).map((p) => p.code)).toEqual(['custom-image-backslash-tile', 'hidden']);
   });
 
   it('IgnoredProblems_AreKeptBesideTheVersionsAndGoWithThem', () => {
