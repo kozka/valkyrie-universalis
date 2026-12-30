@@ -3,6 +3,7 @@
 // text goes to Google, which streams back raw PCM (16-bit, 24 kHz, mono), played as it comes so the first words sound
 // before the whole text is done. The key stays in this browser (not in config.ini, which goes into backups).
 import { Game } from '@universalis/engine';
+import { fromBase64 } from '../host/importSource.ts';
 import { PcmPlayer, failure, setVoiceTiming, storeKey, storedKey } from './pcmPlayer.ts';
 import { update } from './store.ts';
 
@@ -67,13 +68,6 @@ export function setGeminiStyle(value: string): void {
 /** Whether Gemini can read here: a key, and a browser that plays audio. */
 export function geminiReady(): boolean {
   return geminiKey() !== '' && typeof window !== 'undefined' && 'AudioContext' in window;
-}
-
-function fromBase64(text: string): Uint8Array {
-  const binary = atob(text);
-  const bytes = new Uint8Array(binary.length);
-  for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
-  return bytes;
 }
 
 /**
