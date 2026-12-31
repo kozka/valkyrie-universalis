@@ -1,6 +1,6 @@
 // Ported from Valkyrie (Apache-2.0), modified: unity/Assets/UnitTests/Editor/QuestComponentTests.cs
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { QuestData, TextAlignment, ValkyrieDebug } from '../src/index.ts';
+import { EventManager, QuestData, TextAlignment, ValkyrieDebug } from '../src/index.ts';
 
 describe('QuestComponentTests', () => {
   beforeEach(() => {
@@ -1213,6 +1213,13 @@ describe('QuestComponentTests', () => {
     // Note: only renames if oldName doesn't start with "Monster"
     spawn.changeReference('OldMonster', 'RenamedMonster');
     expect(spawn.mTypes[0]).toBe('RenamedMonster');
+  });
+
+  it('Event_Once_ParseSerializeAndOnceVarName', () => {
+    const ev = new QuestData.Event('EventIntro', new Map([['once', 'true']]), 'test.ini', 0);
+    expect(ev.once).toBe(true);
+    expect(EventManager.Event.onceVarName(ev.sectionName)).toBe('$used_EventIntro');
+    expect(ev.toString()).toContain('once=true');
   });
 
 });

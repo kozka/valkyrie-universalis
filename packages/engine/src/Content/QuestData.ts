@@ -229,6 +229,7 @@ class Event extends QuestComponent {
   removeComponents: string[] = [];
   cancelable = false;
   highlight = false;
+  once = false;
   randomEvents = false;
   minCam = false;
   maxCam = false;
@@ -272,6 +273,9 @@ class Event extends QuestComponent {
     // Should the target location by highlighted?
     if (data.has('highlight')) {
       this.highlight = boolTryParse(data.get('highlight')).value;
+    }
+    if (data.has('once')) {
+      this.once = boolTryParse(data.get('once')).value;
     }
 
     this.buttons = [];
@@ -433,6 +437,9 @@ class Event extends QuestComponent {
 
     if (this.highlight) {
       r += 'highlight=true' + nl;
+    }
+    if (this.once) {
+      r += 'once=true' + nl;
     }
 
     r += 'buttons=' + this.buttons.length + nl;
