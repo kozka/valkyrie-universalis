@@ -452,3 +452,5 @@ TV_CODE_BROWSER,Tento prohlížeč se kódem připojit nemůže: nemá WebRTC, n
 TV_PAIR_HINT,Na zařízení, na kterém hraješ, otevři „Poslat do televize“ a napiš tento kód:
 TV_PAIR_WAIT,Získává se kód…
 REMEMBER_GAME,Spouštět rovnou naposledy zvolenou hru
+MINIMAP_BUTTON,Mapa
+MINIMAP_LABEL,Mapa desky

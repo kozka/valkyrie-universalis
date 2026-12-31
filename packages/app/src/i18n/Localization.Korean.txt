@@ -452,3 +452,5 @@ TV_CODE_BROWSER,이 브라우저는 코드로 연결할 수 없습니다. WebRTC
 TV_PAIR_HINT,플레이하는 기기에서 “TV로 보내기”를 열고 이 코드를 입력하세요:
 TV_PAIR_WAIT,코드를 받는 중…
 REMEMBER_GAME,마지막으로 선택한 게임으로 시작
+MINIMAP_BUTTON,지도
+MINIMAP_LABEL,보드 지도
