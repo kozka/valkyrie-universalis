@@ -1182,6 +1182,11 @@ export class Quest {
     this.vars.setValue('$restock', 0);
   }
 
+  /** Returns true if data contains any trait listed in excludedTraits. */
+  static hasExcludedTrait(data: { containsTrait(t: string): boolean }, excludedTraits: readonly string[]): boolean {
+    return excludedTraits.some((t) => data.containsTrait(t));
+  }
+
   // Valkyrie: Quest.cs Quest.AttemptItemMatch
   attemptItemMatch(qItem: QuestData.QItem, fame: number, force = true): boolean {
     if (this.itemSelect.has(qItem.sectionName)) {
@@ -1226,6 +1231,7 @@ export class Quest {
       // Start a list of matches
       const list: string[] = [];
       for (const [key, value] of this.game.cd.getAll(ItemData)) {
+        if (Quest.hasExcludedTrait(value, qItem.traitExclude)) continue;
         let next = false;
 
         for (const t of qItem.traits) {
@@ -1354,6 +1360,7 @@ export class Quest {
       // Start a list of matches
       const list: string[] = [];
       for (const [key, value] of game.cd.getAll(MonsterData)) {
+        if (Quest.hasExcludedTrait(value, spawn.mTraitsExclude)) continue;
         let allFound = true;
         for (const t of spawn.mTraitsRequired) {
           // Does the monster have this trait?
