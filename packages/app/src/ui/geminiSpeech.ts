@@ -82,7 +82,7 @@ export async function geminiSpeak(text: string): Promise<void> {
   try {
     const response = await fetch(`${ENDPOINT}${model}:streamGenerateContent?alt=sse`, {
       method: 'POST',
-      signal: player.stop.signal,
+      signal: AbortSignal.any([player.stop.signal, AbortSignal.timeout(30_000)]),
       headers: { 'Content-Type': 'application/json', 'x-goog-api-key': geminiKey() },
       body: JSON.stringify({
         contents: [{ parts: [{ text: style === '' ? text : `${style}: ${text}` }] }],
