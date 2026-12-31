@@ -413,6 +413,19 @@ describe('QuestEditorTests', () => {
     expect(event.buttons).toHaveLength(1);
   });
 
+  it('EventDisplay_SetByHand_KeepsTheTextAndGivesAShownDialogAButton', () => {
+    // Not in Valkyrie, where only the text shows or hides the dialog
+    edit();
+    const event = Game.get().currentQuest!.qd.components.get(Game.get().qed!.newEvent())! as QuestData.Event;
+    EditorComponentEvent.setDisplay(event, true);
+    expect(event.display).toBe(true);
+    expect(texts('English').get('Event0.button1')).toBe('Continue');
+    EditorComponentEvent.updateText(event, 'Hola');
+    EditorComponentEvent.setDisplay(event, false);
+    expect(event.toString().split(NL)).toEqual(expect.arrayContaining(['display=false', 'buttons=1']));
+    expect(EditorComponentEvent.dialogText(event)).toBe('Hola');
+  });
+
   it('EventButtons_LabelColourNextEventsAndTheLastOneGoes', () => {
     const qd = edit();
     const event = qd.components.get('EventA') as QuestData.Event;
@@ -1112,6 +1125,20 @@ describe('QuestEditorTests', () => {
     expect(history.undo()).toBe(true);
     expect(texts().get('English')!.has('EventA.text')).toBe(false);
     expect(texts().get('Spanish')!.get('EventA.text')).toBe('Una');
+  });
+
+  it('Texts_ADialogsLastTextGone_HidesIt', () => {
+    const event = edit().components.get('EventStart') as QuestData.Event;
+    QuestEditorTexts.setText('EventStart.text', 'Spanish', '');
+    expect(event.display).toBe(true);
+    QuestEditorTexts.setText('EventStart.text', 'English', '');
+    expect(event.display).toBe(false);
+    QuestEditorTexts.setText('EventStart.text', 'Spanish', 'Hola');
+    expect(event.display).toBe(true);
+    // Written in one more language, a dialog hidden by hand stays hidden
+    EditorComponentEvent.setDisplay(event, false);
+    QuestEditorTexts.setText('EventStart.text', 'English', 'Hello');
+    expect(event.display).toBe(false);
   });
 
   it('Texts_AnotherLanguageChosenWhileEditing_KeepsTheEdits', () => {

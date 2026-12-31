@@ -3,8 +3,9 @@
 // player whose language the scenario lacks reads. Not in Valkyrie, whose editor writes the player's language only,
 // takes an emptied text away from every language, and keeps the default language its new quest was given.
 import { LocalizationRead } from '../Content/LocalizationRead.ts';
-import type { QuestData } from '../Content/QuestData.ts';
+import { QuestData } from '../Content/QuestData.ts';
 import { Game } from '../Game.ts';
+import { EditorComponentEvent } from './EditorComponentEvent.ts';
 import { QUEST_SELECTION } from './QuestEditorData.ts';
 
 /** The texts of a scenario by language, as Save writes them (ScenarioFiles.texts, DictionaryI18n.allEntries). */
@@ -66,8 +67,15 @@ export const QuestEditorTexts = {
   /** Writes a text in one language; an empty one goes from that language only. */
   setText(key: string, language: string, text: string): void {
     const dict = LocalizationRead.selectDictionary('qst')!;
+    const written = () => [...dict.allEntries().values()].some((entries) => !blank(entries.get(key)));
+    const before = written();
     if (text.length === 0) dict.removeEntry(key, language);
     else dict.addEntry(key, text, language);
+    // A dialog's last text gone hides it, and its first one shows it, as the dialog's box does (updateText)
+    const after = written();
+    if (before === after || !key.endsWith('.text')) return;
+    const event = Game.get().currentQuest!.qd.components.get(key.slice(0, -'.text'.length));
+    if (event instanceof QuestData.Event && !(event instanceof QuestData.Puzzle)) EditorComponentEvent.setDisplay(event, after);
   },
 
   /** The language a player whose language the scenario lacks reads it in (defaultlanguage). */

@@ -584,6 +584,20 @@ select {
   width: max-content;
 }
 
+/* Why the reading aloud is not heard (ui/VoiceTip.tsx) */
+.notice.voice-tip {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem 1rem;
+  width: max-content;
+}
+
+.voice-tip p {
+  flex: 1 0 100%;
+  margin: 0;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

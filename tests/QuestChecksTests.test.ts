@@ -437,6 +437,15 @@ describe('QuestChecksTests (Descent)', () => {
     ]);
   });
 
+  it('Texts_ALanguageThatLacksSome_IsSaidInDescentToo', () => {
+    const path = write({ 'events.ini': START }, ['EventStart.text,Go', 'EventStart.button1,On'], [], 'D2E');
+    File.writeAllText(path, File.readAllText(path).replace('Localization.English.txt', ['Localization.English.txt', 'Localization.Spanish.txt'].join(NL)));
+    File.writeAllText(path.replace('quest.ini', 'Localization.Spanish.txt'), ['.,Spanish', 'EventStart.text,Va', ''].join(NL));
+    const found = problems(path).filter((p) => p.code === 'texts-missing-language');
+    expect(found).toHaveLength(1);
+    expect(found[0]).toMatchObject({ level: 'hint', where: 'texts Spanish', params: { language: 'English' } });
+  });
+
   it('Package_WhatAChangeOfQuestReachesAndTheFameOfItems', () => {
     const package_ = (start: string[]) => {
       const events = ['[EventStart]', 'trigger=EventStart', 'buttons=1', 'event1=Second/quest.ini', ...start, '', '[QItemShop]', 'traits=act1', 'starting=False', ''];

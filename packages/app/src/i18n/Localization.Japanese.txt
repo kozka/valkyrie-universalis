@@ -201,6 +201,11 @@ VOICE_OFF,オフ
 VOICE_SAMPLE,扉がきしみながら開く。闇の中で何かが待っている。
 VOICE_TRY,声を試す
 VOICE_NONE,このブラウザーには音声がありません。
+VOICE_TIP_TV,この音声はテレビではなくこの端末から流れます。テレビのブラウザーは読み上げができません。テレビで聞くには、音声にDeepgramを選んでください。登録すると無料クレジットがもらえます。
+VOICE_TIP_SILENT,ブラウザーで読み上げられませんでした。この言語の音声がないのかもしれません。音声にDeepgramを試してください。登録すると無料クレジットがもらえます。
+VOICE_TIP,聞こえない、またはテレビで聞きたい場合は、Deepgramを試してください。登録すると無料クレジットがもらえます。
+VOICE_TIP_CHANGE,音声を変更
+VOICE_TIP_OK,わかりました
 VOICE_WHICH,声
 VOICE_BEST,言語に最適な声
 VOICE_GEMINI,Gemini（Google）

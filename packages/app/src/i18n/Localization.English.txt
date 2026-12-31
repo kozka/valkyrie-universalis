@@ -200,6 +200,11 @@ VOICE_OFF,Off
 VOICE_SAMPLE,The door creaks open. Something waits in the dark.
 VOICE_TRY,Try the voice
 VOICE_NONE,This browser has no voices of its own.
+VOICE_TIP_TV,This voice is heard here, not on the TV: the TV's browser cannot read. To hear it there, choose Deepgram as the voice: it gives free credit when you sign up.
+VOICE_TIP_SILENT,The browser could not read it: it may have no voice for this language. Try Deepgram as the voice: it gives free credit when you sign up.
+VOICE_TIP,No sound, or want to hear it on the TV? Try Deepgram: it gives free credit when you sign up.
+VOICE_TIP_CHANGE,Change the voice
+VOICE_TIP_OK,Got it
 VOICE_WHICH,Voice
 VOICE_BEST,The best for the language
 VOICE_GEMINI,Gemini (Google)

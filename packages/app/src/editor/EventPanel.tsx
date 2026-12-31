@@ -4,7 +4,7 @@
 // the others override the event's). What each field does to the quest is the engine's (EditorComponentEvent,
 // EditorComponentVarTestsUtil). Not ported from Valkyrie's panel, which is drawn with Unity; nor are a button's changes
 // of quest to the campaign's other quests, which Valkyrie's next-event window does not offer (campaign.ts).
-import { useState, type ReactNode } from 'react';
+import { useRef, useState, type ReactNode } from 'react';
 import {
   ASSIGN_OPERATIONS,
   CommonStringKeys,
@@ -438,6 +438,26 @@ function Sounds({ event }: { event: QuestData.Event }) {
   );
 }
 
+/** Whether the event shows its dialog (display). */
+function ShowDialog({ event }: { event: QuestData.Event }) {
+  // What the press wants, from before it takes the focus from the text, whose change may show or hide the dialog too
+  const wanted = useRef<boolean | null>(null);
+  return (
+    <label className="editor-inline editor-check" title={edi('EDITOR_SHOW_DIALOG_HINT')} onPointerDown={() => (wanted.current = !event.display)}>
+      <input
+        type="checkbox"
+        checked={event.display}
+        onChange={() => {
+          const display = wanted.current ?? !event.display;
+          wanted.current = null;
+          if (display !== event.display) edit(event.sectionName, () => EditorComponentEvent.setDisplay(event, display));
+        }}
+      />
+      {edi('EDITOR_SHOW_DIALOG')}
+    </label>
+  );
+}
+
 /** Which of the event's parts a component shows, as Valkyrie's panels override them. */
 function parts(event: QuestData.Event) {
   const token = event instanceof QuestData.Token;
@@ -472,6 +492,7 @@ export function EventPanel({ event }: { event: QuestData.Event }) {
           title={val('DIALOG')}
           actions={event.display && <Tool icon="eye" label={edi('EDITOR_SHOW_IN_GAME')} onClick={() => useEditor.setState({ showing: true, stage: false })} />}
         >
+          <ShowDialog event={event} />
           <TypedText
             label={val('DIALOG')}
             multiline

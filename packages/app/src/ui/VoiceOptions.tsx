@@ -106,19 +106,22 @@ function BrowserVoice({ code }: { code: string }) {
     speechSynthesis.addEventListener('voiceschanged', refresh);
     return () => speechSynthesis.removeEventListener('voiceschanged', refresh);
   }, [code]);
-  if (!canSpeak()) return <p className="voice-note">{uni('VOICE_NONE')}</p>;
+  if (!canSpeak()) return <p className="voice-note">{`${uni('VOICE_NONE')} ${uni('VOICE_TIP')}`}</p>;
   return (
-    <label className="voice-select">
-      <span>{uni('VOICE_WHICH')}</span>
-      <select value={browserVoice()} onChange={(e) => setBrowserVoice(e.currentTarget.value)}>
-        <option value="">{uni('VOICE_BEST')}</option>
-        {voices.map((v) => (
-          <option key={v.name} value={v.name}>
-            {v.name}
-          </option>
-        ))}
-      </select>
-    </label>
+    <>
+      <label className="voice-select">
+        <span>{uni('VOICE_WHICH')}</span>
+        <select value={browserVoice()} onChange={(e) => setBrowserVoice(e.currentTarget.value)}>
+          <option value="">{uni('VOICE_BEST')}</option>
+          {voices.map((v) => (
+            <option key={v.name} value={v.name}>
+              {v.name}
+            </option>
+          ))}
+        </select>
+      </label>
+      <p className="option-note">{uni('VOICE_TIP')}</p>
+    </>
   );
 }
 

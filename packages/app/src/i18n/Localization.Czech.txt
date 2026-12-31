@@ -201,6 +201,11 @@ VOICE_OFF,Vypnuto
 VOICE_SAMPLE,Dveře se se skřípotem otevřou. Ve tmě něco čeká.
 VOICE_TRY,Vyzkoušet hlas
 VOICE_NONE,Tento prohlížeč nemá vlastní hlasy.
+VOICE_TIP_TV,Tento hlas je slyšet tady, ne v televizi: její prohlížeč neumí číst. Chceš-li ho slyšet tam, vyber jako hlas Deepgram: při registraci dává kredit zdarma.
+VOICE_TIP_SILENT,Prohlížeč to nedokázal přečíst: možná nemá hlas pro tento jazyk. Zkus jako hlas Deepgram: při registraci dává kredit zdarma.
+VOICE_TIP,Nic není slyšet, nebo ho chceš slyšet v televizi? Zkus Deepgram: při registraci dává kredit zdarma.
+VOICE_TIP_CHANGE,Změnit hlas
+VOICE_TIP_OK,Rozumím
 VOICE_WHICH,Hlas
 VOICE_BEST,Nejlepší pro jazyk
 VOICE_GEMINI,Gemini (Google)

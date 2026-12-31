@@ -4,6 +4,7 @@
 // Deepgram's (ui/deepgramSpeech.ts) or ElevenLabs' (ui/elevenlabsSpeech.ts); if it fails, the browser's voice reads the text.
 import { useSyncExternalStore } from 'react';
 import { Game } from '@universalis/engine';
+import { soundListener } from '../audio/speakers.ts';
 import { languageCode } from './languages.ts';
 import { deepgramReady, deepgramSpeak, deepgramVoice } from './deepgramSpeech.ts';
 import { elevenlabsModel, elevenlabsReady, elevenlabsSpeak, elevenlabsVoice } from './elevenlabsSpeech.ts';
@@ -12,6 +13,7 @@ import { keepReading, playKept, stopPcm } from './pcmPlayer.ts';
 import { browserVoice, voiceEngine } from './preferences.ts';
 import { speechifyModel, speechifyReady, speechifySpeak, speechifyVoice } from './speechifySpeech.ts';
 import { spokenParts, spokenText } from './spokenText.ts';
+import { tellVoiceTip } from './voiceTip.ts';
 
 /** Which text is being read, by the id its window gave, or null. */
 let reading: string | null = null;
@@ -29,14 +31,11 @@ export function canSpeak(): boolean {
   return typeof window !== 'undefined' && 'speechSynthesis' in window && 'SpeechSynthesisUtterance' in window;
 }
 
-/** Whether texts can be read aloud now: the browser has voices and Options has not turned them off. */
+/** Whether texts have a speaker: Options has not turned it off. */
 export function readingAloud(): boolean {
   const engine = voiceEngine();
-  if (engine === 'gemini') return geminiReady() || canSpeak();
-  if (engine === 'speechify') return speechifyReady() || canSpeak();
-  if (engine === 'deepgram') return deepgramReady() || canSpeak();
-  if (engine === 'elevenlabs') return elevenlabsReady() || canSpeak();
-  return canSpeak() && engine === 'browser';
+  // Also in a browser without voices: the speaker then says why nothing is heard
+  return engine !== 'off';
 }
 
 /** The browser's voices for a language, the natural-sounding ones (online, neural) first. */
@@ -82,9 +81,13 @@ function soundKey(engine: string, code: string, said: string): string {
   return JSON.stringify([engine, ...how, code, said]);
 }
 
-/** Reads a text aloud in the game's language, stopping whatever was being read. */
-export function speak(id: string, text: string): void {
+/** Whether the player asked for the text being read: one that then is not heard is explained. */
+let asked = false;
+
+/** Reads a text aloud in the game's language, stopping whatever was being read; `pressed`, because the player asked for it. */
+export function speak(id: string, text: string, pressed = false): void {
   stopSpeaking();
+  asked = pressed;
   const said = spokenText(text);
   if (said.length === 0) return;
   const code = languageCode(Game.get().currentLang);
@@ -111,13 +114,26 @@ export function speak(id: string, text: string): void {
     if (again === null && key !== null) keepReading(key);
     setReading(id);
     online.then(done, () => {
-      if (session === mine && reading === id) browserSpeak(id, said, code, mine, done);
+      if (session === mine && reading === id) ownSpeak(id, said, code, mine, done);
     });
     return;
   }
-  if (!canSpeak()) return;
   setReading(id);
-  browserSpeak(id, said, code, mine, done);
+  ownSpeak(id, said, code, mine, done);
+}
+
+/** Reads with a browser's own voice: the television's when the game sounds there and it has one, else this one's. */
+function ownSpeak(id: string, said: string, code: string, mine: number, done: () => void): void {
+  const there = soundListener()?.read(said, code) ?? null;
+  if (there === null) {
+    if (canSpeak() && soundListener()?.silentIn(code) === true) tellVoiceTip('TV');
+    browserSpeak(id, said, code, mine, done);
+    return;
+  }
+  void there.then((read) => {
+    if (read) done();
+    else if (session === mine && reading === id) browserSpeak(id, said, code, mine, done);
+  });
 }
 
 /** The voice to fall back on when the chosen one says nothing: one that lives on this computer, not on a server. */
@@ -174,6 +190,7 @@ function onNextGesture(id: string, run: () => void): void {
  */
 function browserSpeak(id: string, said: string, code: string, mine: number, done: () => void, fallback = false): void {
   if (!canSpeak()) {
+    if (asked) tellVoiceTip('SILENT');
     done();
     return;
   }
@@ -202,6 +219,7 @@ function browserSpeak(id: string, said: string, code: string, mine: number, done
           note(`${why} con ${voice?.name ?? 'la voz por defecto'}`);
           console.warn(`Read aloud: ${why} with ${voice?.name ?? 'the default voice'}`);
           stopSpeaking(id);
+          if (asked) tellVoiceTip('SILENT');
         }
       };
       const watchdog = setTimeout(() => {
@@ -221,7 +239,10 @@ function browserSpeak(id: string, said: string, code: string, mine: number, done
             if (over) return;
             over = true;
             clearTimeout(watchdog);
-            if (session === mine) note(started ? 'leída' : 'termina sin empezar');
+            if (session === mine) {
+              note(started ? 'leída' : 'termina sin empezar');
+              if (!started && asked) tellVoiceTip('SILENT');
+            }
             done();
           };
         utterance.onerror = (event) => {
@@ -257,6 +278,7 @@ export function stopSpeaking(id?: string): void {
   if (id !== undefined && reading !== id) return;
   session++;
   stopPcm();
+  soundListener()?.stopRead();
   if (canSpeak()) {
     if (speechSynthesis.speaking || speechSynthesis.pending) cancelledAt = performance.now();
     speechSynthesis.cancel();

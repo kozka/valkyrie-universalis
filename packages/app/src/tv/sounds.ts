@@ -1,6 +1,6 @@
 // The game's sound on a television: each effect as it plays here, the music with its place and volume, what an online
 // voice reads, and before they are needed, the sounds of the scenario. The browser's own voices cannot be sent, as they
-// do not give their sound: they are heard here. Not in Valkyrie.
+// do not give their sound: the television reads with its own (host.ts), or they are heard here. Not in Valkyrie.
 import { AudioData, Game, Path, Quest, QuestData } from '@universalis/engine';
 import type { SoundListener } from '../audio/speakers.ts';
 import { musicList, musicNow, soundFile } from '../audio/webAudio.ts';
@@ -18,7 +18,7 @@ function base64(bytes: Uint8Array): string {
 }
 
 /** Tells the screens of each sound, by `say`. */
-export function soundTeller(say: (message: ToScreen) => void): SoundListener {
+export function soundTeller(say: (message: ToScreen) => void): Omit<SoundListener, 'read' | 'stopRead' | 'silentIn'> {
   return {
     effect: (sound, volume) => say({ type: 'effect', id: soundAsset(sound.file, () => Promise.resolve(blobOf(sound)), 'effect'), volume }),
     stopEffects: () => say({ type: 'stop-effects' }),

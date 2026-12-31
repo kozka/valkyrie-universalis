@@ -56,6 +56,9 @@ export type ToScreen =
   /** Samples of a voice, 16-bit and mono, in base64, to play after those before; and its end before time. */
   | { type: 'voice'; rate: number; samples: string }
   | { type: 'stop-voice' }
+  /** A text for the television's own voice, in sentences; and its end before time. */
+  | { type: 'read'; id: number; code: string; parts: string[] }
+  | { type: 'stop-read' }
   /** Sounds that may come later, to ask for when there is nothing else to ask for. */
   | { type: 'later'; ids: string[] }
   /** A picture or a sound asked for, as a data: address, or null when there is none. */
@@ -65,7 +68,9 @@ export type FromScreen =
   /** Asks for everything: at the start, and when a message was missed. */
   | { type: 'hello'; role: Role; width: number; height: number; webgl: boolean }
   | { type: 'need'; ids: string[] }
-  | { type: 'stats'; fps: number; missing: number; sound: boolean };
+  | { type: 'stats'; fps: number; missing: number; sound: boolean; /** The languages it has voices for. */ voices?: string[] }
+  /** How the text with this id goes. */
+  | { type: 'reading'; id: number; state: 'started' | 'ended' | 'failed' };
 
 export interface Envelope<M> {
   v: number;

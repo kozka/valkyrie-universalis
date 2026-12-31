@@ -201,6 +201,11 @@ VOICE_OFF,關閉
 VOICE_SAMPLE,門吱呀一聲打開了。有東西在黑暗中等待。
 VOICE_TRY,試聽
 VOICE_NONE,此瀏覽器沒有內建語音。
+VOICE_TIP_TV,這個語音在這裡播放，而不是在電視上：電視的瀏覽器無法朗讀。若要在電視上聽到，請選擇 Deepgram 語音：註冊即送免費額度。
+VOICE_TIP_SILENT,瀏覽器無法朗讀：可能沒有這個語言的語音。請試試 Deepgram 語音：註冊即送免費額度。
+VOICE_TIP,沒有聲音，或想在電視上聽到？試試 Deepgram：註冊即送免費額度。
+VOICE_TIP_CHANGE,更換語音
+VOICE_TIP_OK,知道了
 VOICE_WHICH,聲音
 VOICE_BEST,最適合該語言的
 VOICE_GEMINI,Gemini（Google）

@@ -2,7 +2,7 @@
 import { useEffect, useState, useSyncExternalStore } from 'react';
 import { CommonStringKeys } from '@universalis/engine';
 import { OnOff } from '../screens/OptionsScreen.tsx';
-import { setSwitch, switchOn } from '../ui/preferences.ts';
+import { setSwitch, switchOn, voiceEngine } from '../ui/preferences.ts';
 import { useUI } from '../ui/store.ts';
 import { uni } from '../ui/text.ts';
 import { CAST_APP_ID } from './castApp.ts';
@@ -118,6 +118,7 @@ function TvPanel() {
             placeSound();
           }}
         />
+        {switchOn('tvSound') && voiceEngine() === 'browser' && connected.some((screen) => screen.mute) && <p>{uni('VOICE_TIP_TV')}</p>}
         {CAST_APP_ID !== '' && (
           <button type="button" className="button primary" disabled={cast !== true} onClick={find}>
             {uni('TV_FIND')}

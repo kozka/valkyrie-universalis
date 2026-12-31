@@ -201,6 +201,11 @@ VOICE_OFF,Wyłączony
 VOICE_SAMPLE,Drzwi otwierają się ze skrzypieniem. Coś czeka w ciemności.
 VOICE_TRY,Wypróbuj głos
 VOICE_NONE,Ta przeglądarka nie ma własnych głosów.
+VOICE_TIP_TV,Ten głos słychać tutaj, a nie na telewizorze: jego przeglądarka nie potrafi czytać. Aby słyszeć go tam, wybierz głos Deepgram: przy rejestracji daje darmowe środki.
+VOICE_TIP_SILENT,Przeglądarka nie mogła tego przeczytać: może nie mieć głosu dla tego języka. Wypróbuj głos Deepgram: przy rejestracji daje darmowe środki.
+VOICE_TIP,Nie słychać albo chcesz słyszeć na telewizorze? Wypróbuj Deepgram: przy rejestracji daje darmowe środki.
+VOICE_TIP_CHANGE,Zmień głos
+VOICE_TIP_OK,Rozumiem
 VOICE_WHICH,Głos
 VOICE_BEST,Najlepszy dla języka
 VOICE_GEMINI,Gemini (Google)

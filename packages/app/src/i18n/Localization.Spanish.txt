@@ -200,6 +200,11 @@ VOICE_OFF,Desactivada
 VOICE_SAMPLE,La puerta se abre con un crujido. Algo espera en la oscuridad.
 VOICE_TRY,Probar la voz
 VOICE_NONE,Este navegador no tiene voces propias.
+VOICE_TIP_TV,Esta voz suena aquí y no en la tele: el navegador de la tele no puede leer. Para oírla allí, elige Deepgram como voz: da crédito gratis al registrarse.
+VOICE_TIP_SILENT,El navegador no ha podido leerlo: puede que no tenga voz en este idioma. Prueba Deepgram como voz: da crédito gratis al registrarse.
+VOICE_TIP,¿No suena, o quieres oírla en la tele? Prueba Deepgram: da crédito gratis al registrarse.
+VOICE_TIP_CHANGE,Cambiar la voz
+VOICE_TIP_OK,Entendido
 VOICE_WHICH,Voz
 VOICE_BEST,La mejor para el idioma
 VOICE_GEMINI,Gemini (Google)

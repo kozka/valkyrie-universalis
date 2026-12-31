@@ -201,6 +201,11 @@ VOICE_OFF,Aus
 VOICE_SAMPLE,Die Tür öffnet sich knarrend. Etwas wartet in der Dunkelheit.
 VOICE_TRY,Stimme testen
 VOICE_NONE,Dieser Browser hat keine eigenen Stimmen.
+VOICE_TIP_TV,Diese Stimme ist hier zu hören, nicht am Fernseher: Dessen Browser kann nicht vorlesen. Um sie dort zu hören, wähle Deepgram als Stimme: Bei der Anmeldung gibt es ein Gratisguthaben.
+VOICE_TIP_SILENT,Der Browser konnte es nicht vorlesen: Vielleicht hat er keine Stimme für diese Sprache. Versuche Deepgram als Stimme: Bei der Anmeldung gibt es ein Gratisguthaben.
+VOICE_TIP,Kein Ton, oder lieber am Fernseher hören? Versuche Deepgram: Bei der Anmeldung gibt es ein Gratisguthaben.
+VOICE_TIP_CHANGE,Stimme ändern
+VOICE_TIP_OK,Verstanden
 VOICE_WHICH,Stimme
 VOICE_BEST,Die beste für die Sprache
 VOICE_GEMINI,Gemini (Google)

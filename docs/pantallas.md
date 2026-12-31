@@ -50,7 +50,7 @@ El identificador va con esa dirección: si la app se muda, hay que cambiarla en 
 
 - Cast desde la web funciona en Chrome de ordenador y de Android; no en iPhone ni iPad.
 - Por código hace falta que la tele tenga navegador con WebRTC, y `tv.html` se compila para Chrome 79 o posterior: más o menos, Samsung desde 2022 y LG desde 2021. Un Chromecast no tiene navegador.
-- La voz del navegador sigue en el aparato, porque no da su audio; las voces en línea sí van a la tele. El clic de los botones y la música de los menús también se quedan en el aparato.
+- La voz del navegador no se puede mandar, porque no da su audio. Si el navegador de la tele tiene voces para el idioma, lee ella (`view/reader.ts`); si no, o si no empieza en 5 s, lee el aparato, y se avisa la primera vez que pasa (`ui/voiceTip.ts`) y en «Enviar a la tele», con Deepgram como salida: tiene voces para los 13 idiomas y da crédito al registrarse. El de LG no da ninguna, y en Samsung no se intenta: hay páginas que se cierran al usarlas. Las voces en línea sí van a la tele. El clic de los botones y la música de los menús también se quedan en el aparato.
 - En otra ventana y en el navegador de la tele hay que pulsar una vez para que suene.
 - La selección de héroes no se ve en la tele: dice que espera la partida.
 - Con un puzle, la tele enseña el dibujo pero se resuelve en el aparato.

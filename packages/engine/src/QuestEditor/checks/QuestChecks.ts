@@ -1483,7 +1483,6 @@ class QuestCheck {
         if (orphans.length > 0) this.problems.hint('texts-orphans', 'texts ' + language, { count: orphans.length, example: orphans[0]! });
       }
     }
-    if (!this.mom) return;
     const base = this.files.texts.get(this.files.defaultLanguage);
     if (base === undefined) return;
     for (const [language, entries] of this.files.texts) {

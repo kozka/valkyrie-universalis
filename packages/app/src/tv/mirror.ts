@@ -22,6 +22,7 @@ const PRIVATE = [
   '.notes-layer',
   '.feedback-layer',
   '.tv-layer',
+  '.voice-tip',
   '.bar-buttons',
   '.log-window',
   '.test-panel',

@@ -91,11 +91,16 @@ export const EditorComponentEvent = {
       return;
     }
     LocalizationRead.updateScenarioText(event.text_key, text);
-    if (event.buttons.length === 0) {
+    EditorComponentEvent.setDisplay(event, true);
+  },
+
+  /** Not in Valkyrie, where only the text does it: shows or hides the dialog, its text and buttons kept; a shown one needs a button. */
+  setDisplay(event: QuestData.Event, display: boolean): void {
+    if (display && event.buttons.length === 0) {
       event.buttons.push(new QuestButtonData(event.genQuery('button1')));
       LocalizationRead.updateScenarioText(event.genKey('button1'), CONTINUE.translate());
     }
-    if (!event.display) event.display = true;
+    event.display = display;
   },
 
   /**

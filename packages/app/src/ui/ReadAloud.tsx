@@ -36,7 +36,7 @@ export function ReadAloud({ text, auto = false, stopBoard = false, className = '
       aria-pressed={reading}
       aria-label={uni(reading ? 'STOP_READING' : 'READ_ALOUD')}
       title={uni(reading ? 'STOP_READING' : 'READ_ALOUD')}
-      onClick={() => (reading ? stopSpeaking(id) : speak(id, text))}
+      onClick={() => (reading ? stopSpeaking(id) : speak(id, text, true))}
     >
       <svg viewBox="0 0 16 16" aria-hidden="true">
         <path d="M2 6h2.5L8 3v10L4.5 10H2Z" />

@@ -249,6 +249,8 @@ EDITOR_ADD_ATTACK,Añadir un ataque: {0}
 EDITOR_ATTACK_KIND,Ataques de un tipo
 EDITOR_SYMBOLS,Insertar un símbolo
 EDITOR_SHOW_IN_GAME,Verlo como en la partida
+EDITOR_SHOW_DIALOG,Mostrar ventana
+EDITOR_SHOW_DIALOG_HINT,"Apagada, el evento hace lo suyo sin enseñar nada (display=false). El texto y los botones se conservan."
 EDITOR_FORMAT_TOOLS,Formato del texto
 EDITOR_BOLD,Negrita
 EDITOR_ITALIC,Cursiva

@@ -19,6 +19,7 @@ import { Joiner, PROTOCOL, split, type CameraState, type Envelope, type FromScre
 import { openLink } from './link.ts';
 import { showPairing } from './pairingPage.ts';
 import { layOut, pictureCame, setChild, type Pictures } from './page.ts';
+import { Reader } from './reader.ts';
 import { Sound } from './sound.ts';
 import { pagePainter, webglPainter, type Drawn, type Painter } from './painter.ts';
 
@@ -52,6 +53,7 @@ const link = openLink(receive, hello, (now) => {
   target = null;
   view = null;
   sound.silence();
+  reader.stop();
 });
 
 function say(m: FromScreen): void {
@@ -82,6 +84,7 @@ const pictures: Pictures = {
 };
 
 const sound = new Sound(pictures);
+const reader = new Reader((id, state) => say({ type: 'reading', id, state }));
 /** The sounds that may come, asked for one at a time while nothing else is awaited. */
 let later: string[] = [];
 
@@ -144,6 +147,7 @@ function forget(newEpoch: string): void {
   asking = [];
   later = [];
   sound.silence();
+  reader.stop();
   if (epoch === newEpoch) return;
   epoch = newEpoch;
   for (const [id, url] of urls) {
@@ -209,6 +213,12 @@ function take(m: ToScreen): void {
       return;
     case 'stop-voice':
       sound.stopVoice();
+      return;
+    case 'read':
+      reader.read(m.id, m.code, m.parts);
+      return;
+    case 'stop-read':
+      reader.stop();
       return;
     case 'later':
       later = m.ids.filter((id) => !urls.has(id));
@@ -320,7 +330,7 @@ setInterval(() => {
     hello();
     return;
   }
-  say({ type: 'stats', fps: Math.round(frames / 3), missing: asked.size, sound: sound.on });
+  say({ type: 'stats', fps: Math.round(frames / 3), missing: asked.size, sound: sound.on, voices: reader.languages() });
   frames = 0;
 }, 3000);
 

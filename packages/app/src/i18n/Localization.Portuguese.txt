@@ -201,6 +201,11 @@ VOICE_OFF,Desativada
 VOICE_SAMPLE,A porta abre-se a ranger. Algo espera na escuridão.
 VOICE_TRY,Experimentar a voz
 VOICE_NONE,Este navegador não tem vozes próprias.
+VOICE_TIP_TV,Esta voz sai aqui e não na TV: o navegador da TV não consegue ler. Para ouvi-la lá, escolha Deepgram como voz: dá crédito grátis no cadastro.
+VOICE_TIP_SILENT,O navegador não conseguiu ler: talvez não tenha voz para este idioma. Experimente Deepgram como voz: dá crédito grátis no cadastro.
+VOICE_TIP,Sem som, ou quer ouvir na TV? Experimente Deepgram: dá crédito grátis no cadastro.
+VOICE_TIP_CHANGE,Mudar a voz
+VOICE_TIP_OK,Entendi
 VOICE_WHICH,Voz
 VOICE_BEST,A melhor para o idioma
 VOICE_GEMINI,Gemini (Google)

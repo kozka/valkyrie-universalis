@@ -201,6 +201,11 @@ VOICE_OFF,Disattivata
 VOICE_SAMPLE,La porta si apre cigolando. Qualcosa attende nel buio.
 VOICE_TRY,Prova la voce
 VOICE_NONE,Questo browser non ha voci proprie.
+VOICE_TIP_TV,Questa voce si sente qui e non sulla TV: il browser della TV non può leggere. Per sentirla lì, scegli Deepgram come voce: offre credito gratuito alla registrazione.
+VOICE_TIP_SILENT,Il browser non è riuscito a leggerlo: forse non ha una voce per questa lingua. Prova Deepgram come voce: offre credito gratuito alla registrazione.
+VOICE_TIP,Non si sente, o vuoi sentirla sulla TV? Prova Deepgram: offre credito gratuito alla registrazione.
+VOICE_TIP_CHANGE,Cambia la voce
+VOICE_TIP_OK,Ho capito
 VOICE_WHICH,Voce
 VOICE_BEST,La migliore per la lingua
 VOICE_GEMINI,Gemini (Google)

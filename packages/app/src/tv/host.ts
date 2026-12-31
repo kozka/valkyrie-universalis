@@ -3,10 +3,12 @@
 import type { GameObject } from '@universalis/engine';
 import { Game } from '@universalis/engine';
 import { getBoardPieceScale, getBoardTilt, shownBoard } from '../board/Board.ts';
-import { listenToSounds, setSoundAway } from '../audio/speakers.ts';
+import { listenToSounds, setSoundAway, type SoundListener } from '../audio/speakers.ts';
 import { board } from '../board/registry.ts';
 import { gameFontAddresses } from '../host/gameFonts.ts';
+import { languageCode } from '../ui/languages.ts';
 import { switchOn } from '../ui/preferences.ts';
+import { spokenParts } from '../ui/spokenText.ts';
 import { useUI } from '../ui/store.ts';
 import { uni } from '../ui/text.ts';
 import { assetData, kindOf, pieceAsset, type Kind } from './assets.ts';
@@ -87,6 +89,8 @@ class Session {
   stats = '';
   /** Whether its browser lets it sound. */
   sounds = false;
+  /** The languages it can read aloud. */
+  voices: string[] = [];
 
   readonly link: Link;
 
@@ -110,8 +114,12 @@ class Session {
       case 'stats':
         this.stats = this.stats.replace(/ · \d+ fps.*/, '') + ` · ${m.fps} fps${m.missing > 0 ? ` · ${m.missing} …` : ''}`;
         this.sounds = m.sound;
+        this.voices = m.voices ?? [];
         placeSound();
         break;
+      case 'reading':
+        readingThere(this, m.id, m.state);
+        return;
     }
     changed();
   }
@@ -137,6 +145,7 @@ class Session {
     this.ready = false;
     this.stats = '';
     this.soon.length = 0;
+    leftReading(this);
     placeSound();
     changed();
   }
@@ -272,11 +281,63 @@ export function placeSound(): void {
   setSoundAway(switchOn('tvSound') && sessions.some((s) => s.ready && s.sounds));
 }
 
-/** A sound goes to the screens as it plays. */
-const teller = soundTeller((message) => {
-  if (!switchOn('tvSound')) return;
-  for (const s of sessions) if (s.ready) s.say(message);
-});
+/** A television that has not begun to read by then will not. */
+const READ_WAIT_MS = 5000;
+
+/** The text a television reads. */
+let reading: { id: number; there: Session; end: (read: boolean) => void; late: ReturnType<typeof setTimeout> } | null = null;
+let readings = 0;
+
+const canRead = (s: Session, code: string) => s.ready && s.sounds && s.voices.includes(code);
+
+function endReading(read: boolean): void {
+  const ended = reading;
+  reading = null;
+  clearTimeout(ended?.late);
+  ended?.end(read);
+}
+
+function readingThere(there: Session, id: number, state: 'started' | 'ended' | 'failed'): void {
+  if (reading?.id !== id || reading.there !== there) return;
+  if (state === 'started') clearTimeout(reading.late);
+  else endReading(state === 'ended');
+}
+
+/** It went while it read. */
+function leftReading(there: Session): void {
+  if (reading?.there === there) endReading(false);
+}
+
+function stopRead(): void {
+  if (reading === null) return;
+  clearTimeout(reading.late);
+  reading.there.say({ type: 'stop-read' });
+  reading = null;
+}
+
+/** A sound goes to the screens as it plays; a text, to one that can read it. */
+const teller: SoundListener = {
+  ...soundTeller((message) => {
+    if (!switchOn('tvSound')) return;
+    for (const s of sessions) if (s.ready) s.say(message);
+  }),
+  read: (said, code) => {
+    const there = switchOn('tvSound') ? sessions.find((s) => canRead(s, code)) : undefined;
+    if (there === undefined) return null;
+    stopRead();
+    return new Promise((end) => {
+      const id = ++readings;
+      const late = setTimeout(() => {
+        there.say({ type: 'stop-read' });
+        endReading(false);
+      }, READ_WAIT_MS);
+      reading = { id, there, end, late };
+      there.say({ type: 'read', id, code, parts: spokenParts(said) });
+    });
+  },
+  stopRead,
+  silentIn: (code) => switchOn('tvSound') && sessions.some((s) => s.ready && s.sounds) && !sessions.some((s) => canRead(s, code)),
+};
 
 /** Connects a screen by one of the links (links.ts), from a press: whether it opened. */
 export async function connect(open: (events: LinkEvents) => Link | null | Promise<Link | null>): Promise<boolean> {
@@ -304,6 +365,7 @@ export async function connect(open: (events: LinkEvents) => Link | null | Promis
 function remove(session: Session): void {
   if (!sessions.includes(session)) return;
   session.close();
+  leftReading(session);
   sessions = sessions.filter((s) => s !== session);
   placeSound();
   if (sessions.length === 0) {
@@ -322,6 +384,8 @@ export interface Screen {
   ready: boolean;
   /** Its size, how it draws and how fast, for a report. */
   stats: string;
+  /** Whether the game sounds there, and a text would be read by this device all the same. */
+  mute: boolean;
   disconnect(): void;
 }
 
@@ -329,7 +393,7 @@ let list: readonly Screen[] = [];
 const listeners = new Set<() => void>();
 
 function changed(): void {
-  list = sessions.map((s) => ({ name: s.link.name, ready: s.ready, stats: s.stats, disconnect: () => remove(s) }));
+  list = sessions.map((s) => ({ name: s.link.name, ready: s.ready, stats: s.stats, mute: s.ready && s.sounds && !canRead(s, languageCode(Game.get().currentLang)), disconnect: () => remove(s) }));
   for (const listener of listeners) listener();
 }
 

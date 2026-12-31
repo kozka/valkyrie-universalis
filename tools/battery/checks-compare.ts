@@ -290,6 +290,7 @@ const MAP_ONLY_D2E = new Set(['tile-side-twice', 'tile-both-sides']);
 /** Differences looked at one by one, and why they stay; those of the validators were mended in the skills (24 October 2026). */
 const EXPLAINED: Record<string, string> = {
   'spawn-placement-heroes': 'ours says no more of a spawn with no monster, which already breaks',
+  'texts-missing-language': "ours says it in Descent too, where its validator does not",
 };
 
 /** Codes of the TypeScript checks that are named differently by level (crashes that nothing reaches). */

@@ -142,3 +142,105 @@ test('a television whose code is taken shows another', async ({ browser, server 
   await second.goto('/tv.html');
   expect(await codeOf(second)).not.toBe(code);
 });
+
+/** A browser with a Spanish voice that says when it begins and ends, or with none; what it reads is in window.said. */
+const voices = (some: boolean) => `{
+  window.said = [];
+  const list = ${some} ? [{ name: 'Voz', lang: 'es-ES', default: true, localService: true, voiceURI: 'voz' }] : [];
+  window.SpeechSynthesisUtterance = class { constructor(text) { this.text = text; } };
+  Object.defineProperty(window, 'speechSynthesis', { value: {
+    speaking: false, pending: false, paused: false, getVoices: () => list, addEventListener() {}, removeEventListener() {}, resume() {},
+    cancel() { window.cancelled = true; },
+    speak(u) { window.said.push(u.text); setTimeout(() => { u.onstart?.({}); setTimeout(() => u.onend?.({}), window.long ? 60000 : 300); }, 50); },
+  } });
+}`;
+const said = (page: Page) => page.evaluate<string[]>('window.said');
+
+test('a text is read aloud on the television when it has voices, and on the device when it has not', async ({ page, browser, server }, testInfo) => {
+  test.setTimeout(150_000);
+  await page.addInitScript(voices(true));
+  const context = await browser.newContext({ viewport: { width: 1280, height: 720 }, locale: 'es-ES' });
+  await context.addInitScript(voices(true));
+  await server.serve(context);
+  const tv = await context.newPage();
+  await tv.goto('/tv.html');
+  const code = await codeOf(tv);
+  await tv.locator('body').click();
+  await menu(page);
+  await openWindow(page);
+  await join(page, code);
+  await connected(page);
+  await expect(page.locator('.tv-window')).not.toContainText('Deepgram');
+  await closeWindow(page);
+  await start(page);
+  const read = page.locator('.event-window .read-aloud');
+  // It may have read the window by itself; pressed, it does again
+  await tv.evaluate('window.said = []; window.long = true');
+  if ((await read.getAttribute('aria-pressed')) === 'true') await read.click();
+  await read.click();
+  await expect.poll(() => said(tv)).not.toEqual([]);
+  expect(await said(page)).toEqual([]);
+  await tv.evaluate('window.cancelled = false');
+  await read.click();
+  await expect.poll(() => tv.evaluate<boolean>('window.cancelled')).toBe(true);
+
+  // It goes while it reads: the device takes over
+  await read.click();
+  await expect.poll(async () => (await said(tv)).length).toBeGreaterThan(1);
+  await context.close();
+  await expect.poll(() => said(page), { timeout: 40_000 }).not.toEqual([]);
+
+  // One without voices: it is said, and the device reads
+  const mute = await browser.newContext({ viewport: { width: 1280, height: 720 }, locale: 'es-ES' });
+  await mute.addInitScript(voices(false));
+  await server.serve(mute);
+  const second = await mute.newPage();
+  await second.goto('/tv.html');
+  const other = await codeOf(second);
+  await second.locator('body').click();
+  await openWindow(page);
+  await join(page, other);
+  await expect(page.locator('.tv-window')).toContainText('Deepgram', { timeout: 30_000 });
+  await closeWindow(page);
+
+  // Told also where it happens, and not again once understood
+  const tip = page.locator('.voice-tip');
+  if ((await read.getAttribute('aria-pressed')) === 'true') await read.click();
+  await read.click();
+  await expect(tip).toContainText('Esta voz suena aquí y no en la tele');
+  await expect(second.locator('.voice-tip')).toHaveCount(0);
+  await page.screenshot({ path: testInfo.outputPath('tip.png') });
+  await tip.getByRole('button', { name: 'Cambiar la voz' }).click();
+  await expect(tip).toHaveCount(0);
+  await expect(page.locator('#voice')).toBeInViewport();
+  await expect(page.locator('.voice-options')).toContainText('¿No suena');
+});
+
+test('an online voice is heard on the television', async ({ page, browser, server }) => {
+  const tv = await television(browser, server);
+  const code = await codeOf(tv);
+  await tv.locator('body').click();
+  await tv.evaluate(`{
+    window.played = 0;
+    const start = AudioBufferSourceNode.prototype.start;
+    AudioBufferSourceNode.prototype.start = function (...args) { window.played += this.buffer.duration; start.apply(this, args); };
+  }`);
+  await menu(page);
+  await openWindow(page);
+  await join(page, code);
+  await connected(page);
+  await page.evaluate(`import('/src/ui/pcmPlayer.ts').then(({ PcmPlayer }) => new PcmPlayer(24000).push(new Uint8Array(24000 * 2 * 3)))`);
+  await expect.poll(() => tv.evaluate<number>('window.played')).toBeCloseTo(3, 1);
+});
+
+test('a browser that cannot read says so when it is asked to', async ({ page }, testInfo) => {
+  await page.addInitScript('delete window.speechSynthesis; delete Window.prototype.speechSynthesis');
+  await menu(page);
+  await start(page);
+  await expect(page.locator('.voice-tip')).toHaveCount(0);
+  await page.locator('.event-window .read-aloud').click();
+  await expect(page.locator('.voice-tip')).toContainText('El navegador no ha podido leerlo');
+  await page.screenshot({ path: testInfo.outputPath('silent.png') });
+  await page.getByRole('button', { name: 'Entendido' }).click();
+  await expect(page.locator('.voice-tip')).toHaveCount(0);
+});

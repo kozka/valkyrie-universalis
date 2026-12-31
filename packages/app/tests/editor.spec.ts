@@ -2265,3 +2265,32 @@ test('names the scenario\'s folder without spaces, linked or not, with its versi
   await expect(page.locator('.editor-row', { hasText: 'Trash of a goblin' })).toContainText('Carpeta: TrashOfAGoblin');
   await expect(page.locator('.editor-row', { hasText: 'Trash of a goblin' })).toContainText('En tu PC: Otro nombre');
 });
+
+test('shows or hides a dialog by hand, and hides it when its last text goes', async ({ page }) => {
+  await openEditor(page);
+  await page.locator('input[type=file][accept=".valkyrie,.zip"]').setInputFiles({ name: 'Translated.valkyrie', mimeType: 'application/zip', buffer: translated() });
+  await page.getByRole('button', { name: /Translated/ }).click();
+  await page.locator('.editor-components').getByRole('button', { name: '{Nuevo Evento}' }).click();
+  const shown = page.getByRole('checkbox', { name: 'Mostrar ventana' });
+  const dialog = page.getByRole('textbox', { name: 'Diálogo', exact: true });
+  const label = page.getByRole('textbox', { name: 'Texto del botón 1' });
+  await expect(shown).not.toBeChecked();
+  // Pressed with the text still being written: both ask for the same, and the press does not undo it
+  await dialog.fill('Hola');
+  await shown.click();
+  await expect(shown).toBeChecked();
+  await expect(label).toHaveText('Continuar');
+  // Hidden by hand, it keeps its text and its button
+  await shown.click();
+  await expect(shown).not.toBeChecked();
+  await expect(dialog).toHaveText('Hola');
+  await expect(label).toHaveText('Continuar');
+  await shown.press('Space');
+  await expect(shown).toBeChecked();
+  // In the table of texts, its only language emptied hides it
+  await page.locator('.editor-bottom').getByRole('tab', { name: 'Textos' }).click();
+  await page.locator('.editor-texts-cell', { hasText: 'Hola' }).click();
+  await page.locator('.editor-texts-input').fill('');
+  await page.locator('.editor-texts-input').blur();
+  await expect(shown).not.toBeChecked();
+});

@@ -9,6 +9,14 @@ export interface SoundListener {
   /** A piece of what an online voice reads: 16-bit mono samples at this rate. */
   voice(samples: Uint8Array, rate: number): void;
   stopVoice(): void;
+  /**
+   * Has a screen read this with a voice of its own, or null when none can in that language: whether it was read to its
+   * end, and never answered once stopped.
+   */
+  read(said: string, code: string): Promise<boolean> | null;
+  stopRead(): void;
+  /** Whether the game sounds on a screen that cannot read this language. */
+  silentIn(code: string): boolean;
 }
 
 let listener: SoundListener | null = null;

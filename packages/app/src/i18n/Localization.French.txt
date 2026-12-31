@@ -201,6 +201,11 @@ VOICE_OFF,Désactivée
 VOICE_SAMPLE,La porte s'ouvre en grinçant. Quelque chose attend dans le noir.
 VOICE_TRY,Essayer la voix
 VOICE_NONE,Ce navigateur n'a pas de voix.
+VOICE_TIP_TV,Cette voix s’entend ici et pas sur la télé : le navigateur de la télé ne peut pas lire. Pour l’y entendre, choisissez Deepgram comme voix : il offre du crédit gratuit à l’inscription.
+VOICE_TIP_SILENT,Le navigateur n’a pas pu le lire : il n’a peut-être pas de voix pour cette langue. Essayez Deepgram comme voix : il offre du crédit gratuit à l’inscription.
+VOICE_TIP,Pas de son, ou envie de l’entendre sur la télé ? Essayez Deepgram : il offre du crédit gratuit à l’inscription.
+VOICE_TIP_CHANGE,Changer la voix
+VOICE_TIP_OK,Compris
 VOICE_WHICH,Voix
 VOICE_BEST,La meilleure pour la langue
 VOICE_GEMINI,Gemini (Google)
