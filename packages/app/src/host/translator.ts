@@ -123,6 +123,8 @@ export async function translate(texts: readonly string[], cancel?: AbortSignal):
   return texts.map((t) => done.get(doneKey(model, to, t)) ?? t);
 }
 
+const MAX_TRANSLATION_TOKENS = 4096;
+
 /** One request with the texts not translated yet, which go into `done`. */
 async function ask(model: string, missing: string[], to: string, from: string, signal: AbortSignal): Promise<void> {
   const response = await fetch(ENDPOINT, {
@@ -132,6 +134,7 @@ async function ask(model: string, missing: string[], to: string, from: string, s
     body: JSON.stringify({
       model,
       temperature: 0.2,
+      max_tokens: MAX_TRANSLATION_TOKENS,
       messages: [
         { role: 'system', content: translationPrompt(languageName(from, 'English'), languageName(to, 'English')) },
         { role: 'user', content: JSON.stringify(missing) },
@@ -147,7 +150,7 @@ async function ask(model: string, missing: string[], to: string, from: string, s
 
 /** OpenRouter's free models (nothing to pay per token), DeepSeek's first: the ones to offer in Options. */
 export async function freeModels(): Promise<string[]> {
-  const response = await fetch(MODELS);
+  const response = await fetch(MODELS, { signal: AbortSignal.timeout(TRANSLATE_TIMEOUT_SECONDS * 1000) });
   if (!response.ok) throw new Error(`HTTP ${response.status}`);
   const { data } = (await response.json()) as { data: { id: string; pricing?: { prompt?: string; completion?: string } }[] };
   const free = data.filter((m) => Number(m.pricing?.prompt ?? 1) === 0 && Number(m.pricing?.completion ?? 1) === 0).map((m) => m.id);
