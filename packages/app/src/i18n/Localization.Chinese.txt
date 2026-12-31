@@ -438,4 +438,17 @@ TV_FAILED,未能傳送到電視：{0}
 TV_BLOCKED,瀏覽器封鎖了視窗。請允許此頁面的彈出式視窗。
 TV_SOUND,在電視上播放聲音
 TV_PRESS_SOUND,按一下即可播放聲音
+TV_CODE_HINT,在電視的瀏覽器開啟 {0}，然後在這裡輸入顯示的代碼。
+TV_CODE,電視代碼
+TV_CODE_JOIN,連線
+TV_CODE_JOINING,正在連線…
+TV_CODE_PRIVACY,遊戲會以加密方式從這部裝置直接傳到您的電視。公共服務 PeerJS 只負責讓兩者找到對方。
+TV_WITH_CODE,電視 {0}
+TV_CODE_WRONG,沒有電視顯示這個代碼。請檢查代碼，並確認電視上的頁面仍然開啟。
+TV_CODE_SERVER,負責讓兩部裝置找到對方的服務沒有回應。請稍後再試。
+TV_CODE_NETWORK,已找到電視，但無法連到它。請讓兩者使用同一個 Wi-Fi（不要用訪客網路），並關閉 VPN。
+TV_CODE_BUSY,這台電視正在顯示另一部裝置的遊戲。請先在那部裝置停止傳送。
+TV_CODE_BROWSER,這個瀏覽器無法用代碼連線：沒有 WebRTC，或已停用。
+TV_PAIR_HINT,在您遊玩的裝置上開啟「傳送到電視」，然後輸入這個代碼：
+TV_PAIR_WAIT,正在取得代碼…
 REMEMBER_GAME,启动时直接进入上次选择的游戏

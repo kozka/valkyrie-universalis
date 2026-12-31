@@ -17,6 +17,7 @@ import { freeCentreOf, positionShowingAt } from '../../board/focus.ts';
 import { boardToScreenMatrix, type BoardPoint } from '../../board/lens.ts';
 import { Joiner, PROTOCOL, split, type CameraState, type Envelope, type FromScreen, type PieceState, type ToScreen, type Tree } from '../messages.ts';
 import { openLink } from './link.ts';
+import { showPairing } from './pairingPage.ts';
 import { layOut, pictureCame, setChild, type Pictures } from './page.ts';
 import { Sound } from './sound.ts';
 import { pagePainter, webglPainter, type Drawn, type Painter } from './painter.ts';
@@ -42,7 +43,16 @@ const joiner = new Joiner();
 let session = '';
 let epoch = '';
 let next = 0;
-const link = openLink(receive, hello);
+const link = openLink(receive, hello, (now) => {
+  showPairing(now);
+  // The device went: its game is not left on the screen, and what still comes of it is not for the next
+  if (now.state === 'connected' || session === '') return;
+  session = '';
+  document.body.dataset.playing = 'no';
+  target = null;
+  view = null;
+  sound.silence();
+});
 
 function say(m: FromScreen): void {
   for (const text of split({ v: PROTOCOL, to: 'host', s: session, m } satisfies Envelope<FromScreen>)) link.send(text);

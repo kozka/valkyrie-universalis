@@ -27,3 +27,27 @@
   font-size: var(--step-small);
   opacity: 0.75;
 }
+
+.tv-code-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+.tv-code-form label {
+  flex: 1 0 100%;
+  overflow-wrap: anywhere;
+}
+
+.tv-code-form input {
+  flex: 1 1 8rem;
+  min-width: 0;
+  padding: 0 0.7rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.tv-code-form input::placeholder {
+  letter-spacing: normal;
+  text-transform: none;
+}

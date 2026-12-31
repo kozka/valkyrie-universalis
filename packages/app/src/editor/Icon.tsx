@@ -20,6 +20,10 @@ const PATHS = {
   zoomIn: 'M10.5 17a6.5 6.5 0 1 0 0-13 6.5 6.5 0 0 0 0 13zM20 20l-4.8-4.8M10.5 8v5M8 10.5h5',
   zoomOut: 'M10.5 17a6.5 6.5 0 1 0 0-13 6.5 6.5 0 0 0 0 13zM20 20l-4.8-4.8M8 10.5h5',
   focus: 'M12 19a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM12 2v4M12 18v4M2 12h4M18 12h4',
+  // How much the map darkens what is not chosen: less light round the piece each time
+  lightOff: 'M8 8h8v8H8zM12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M5 5l1.6 1.6M17.4 17.4 19 19M19 5l-1.6 1.6M6.6 17.4 5 19',
+  lightSoft: 'M8 8h8v8H8zM3.5 3.5l3 3M17.5 17.5l3 3M20.5 3.5l-3 3M6.5 17.5l-3 3',
+  lightStrong: 'M8 8h8v8H8zM3 3h18v18H3zM3 7l4-4M3 12l5-5M21 12l-5 5M21 17l-4 4',
   rotate: 'M20 12a8 8 0 1 1-2.34-5.66M20 4v5h-5',
   rotateBack: 'M4 12a8 8 0 1 0 2.34-5.66M4 4v5h5',
   lock: 'M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3',

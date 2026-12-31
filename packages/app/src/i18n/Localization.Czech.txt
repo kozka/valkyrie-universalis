@@ -438,4 +438,17 @@ TV_FAILED,Do televize se neodeslalo: {0}
 TV_BLOCKED,Prohlížeč okno zablokoval. Povol této stránce vyskakovací okna.
 TV_SOUND,Zvuk v televizi
 TV_PRESS_SOUND,Stiskni pro zvuk
+TV_CODE_HINT,V prohlížeči televize otevři {0} a sem napiš kód, který se ukáže.
+TV_CODE,Kód televize
+TV_CODE_JOIN,Připojit
+TV_CODE_JOINING,Připojování…
+TV_CODE_PRIVACY,Hra jde zašifrovaná z tohoto zařízení do tvé televize. Veřejná služba PeerJS je jen seznámí.
+TV_WITH_CODE,televize {0}
+TV_CODE_WRONG,Žádná televize tento kód neukazuje. Zkontroluj ho a také, zda je stránka v televizi otevřená.
+TV_CODE_SERVER,Služba, která obě zařízení seznamuje, neodpovídá. Zkus to za chvíli znovu.
+TV_CODE_NETWORK,Televize se našla, ale nedá se k ní dostat. Obě zařízení musí být na stejné Wi-Fi, ne pro hosty, a bez VPN.
+TV_CODE_BUSY,Tato televize ukazuje hru z jiného zařízení. Nejdřív na něm ukonči odesílání.
+TV_CODE_BROWSER,Tento prohlížeč se kódem připojit nemůže: nemá WebRTC, nebo je vypnuté.
+TV_PAIR_HINT,Na zařízení, na kterém hraješ, otevři „Poslat do televize“ a napiš tento kód:
+TV_PAIR_WAIT,Získává se kód…
 REMEMBER_GAME,Spouštět rovnou naposledy zvolenou hru

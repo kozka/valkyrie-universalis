@@ -184,7 +184,8 @@ export class Board {
   private readonly effects = new BoardEffects();
   /** Whether the board has drawn once: what is there when a game starts or is loaded does not shine. */
   private synced = false;
-  private readonly drawn = new Map<GameObject, Drawn>();
+  /** Protected for the scenario editor's map, which draws outlines round its pieces. */
+  protected readonly drawn = new Map<GameObject, Drawn>();
   private readonly perspective = new Float32Array(16);
   private revision = -1;
   private time = 0;

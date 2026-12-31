@@ -658,6 +658,10 @@ PROBLEM_VAR_TRIGGER_NOT_SET,{trigger} waits for a variable that no operation set
 EDITOR_MAP_TOOLS,The map's tools
 EDITOR_GRID,Grid
 EDITOR_SNAP,Snap to the grid
+EDITOR_FOCUS_OFF,Focus: off
+EDITOR_FOCUS_SOFT,Focus: soft
+EDITOR_FOCUS_STRONG,Focus: strong
+EDITOR_FOCUS_KEYS,Focus: how much the map darkens what is not selected (off · soft · strong)
 EDITOR_ZOOM_IN,Zoom in
 EDITOR_ZOOM_OUT,Zoom out
 EDITOR_SHOW_ALL,Show every piece

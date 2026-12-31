@@ -4,10 +4,11 @@
 // with Shift held, where it is dropped). Dragging anything else, or the empty table, moves the camera, as in a game.
 // A grid shows those steps, and a line in a corner where the pointer is and what is under it. Over it, a column of
 // tools: the grid and the snapping (off, a piece goes where it is dropped, as with Shift), the zoom, everything in
-// view, and the turn of the selected piece, which Ctrl or Alt with the wheel also turns. Not ported from Valkyrie, whose
+// view, and the turn of the selected piece, which Ctrl or Alt with the wheel also turns. The selected piece has an
+// outline, what it adds or removes another, and the one under the pointer a thin one (mapLight.ts). Not ported from Valkyrie, whose
 // editor places a piece with a Position button and a click.
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { EditorComponentDoor, EditorComponentTile, EditorComponentToken, Game, Mathf, QUEST_SELECTION, QuestData, Vector3, type GameObject } from '@universalis/engine';
+import { Color, EditorComponentDoor, EditorComponentTile, EditorComponentToken, Game, Mathf, QUEST_SELECTION, QuestData, Vector3, type GameObject } from '@universalis/engine';
 import { getBoardTilt, setBoardTilt } from '../board/Board.ts';
 import '../board/board.css';
 import { probe } from '../board/BoardView.tsx';
@@ -18,7 +19,9 @@ import { MapMenu, type MapPress } from './MapMenu.tsx';
 import { MediaDropMenu } from './Media.tsx';
 import { EditorBoard } from './EditorBoard.ts';
 import { leaveField, useEditor } from './editorState.ts';
-import { toggle, useLayout } from './layout.ts';
+import { nextFocus, toggle, useLayout, type MapFocus } from './layout.ts';
+import { lightQuest } from './mapLight.ts';
+import type { IconName } from './Icon.tsx';
 import { UIStage } from './UIStage.tsx';
 import { DialogShow } from './DialogShow.tsx';
 import { change, isLocked, select } from './session.ts';
@@ -103,10 +106,18 @@ function movable(component: QuestData.QuestComponent | undefined): component is 
 /** Draws a board component again where it now is, as EditorComponent.MouseDown does after a move. */
 export function redrawOnBoard(name: string): void {
   const quest = Game.get().currentQuest!;
+  // Not in Valkyrie: a piece already there does not fade in again
+  const shown = quest.boardItems.get(name)?.getColor().a;
   quest.remove(name);
   quest.add(name);
+  const item = quest.boardItems.get(name);
+  if (shown !== undefined && item !== undefined) {
+    const { r, g, b } = item.getColor();
+    item.setColor(new Color(r, g, b, shown));
+  }
   quest.changeAlphaAll();
   quest.changeAlpha(name, 1);
+  lightMap();
 }
 
 /** The selected component, when it is a piece the map turns: a locked one is not. */
@@ -146,6 +157,12 @@ function piecePoints(): { x: number; y: number }[] {
 
 /** The map's board, while it is drawn, for its tools. */
 let shownBoard: EditorBoard | null = null;
+
+/** Lights the map for what is chosen, with its outlines (mapLight.ts). */
+export function lightMap(): void {
+  const marks = lightQuest(Game.get(), useLayout.getState().focus);
+  shownBoard?.setMarks(marks);
+}
 
 /** Brings the scenario's pieces into view (the map's tool, and when a scenario opens). */
 export function showAllPieces(): void {
@@ -196,8 +213,17 @@ export function EditorMap() {
     void board.start().then(() => {
       if (shownBoard === board) board.showAll(piecePoints());
     });
-    window.universalisBoard = probe(board, host);
-    const unwatch = useLayout.subscribe((s) => board.showGrid(s.grid));
+    window.universalisBoard = { ...probe(board, host), outlined: () => board.outlined() };
+    lightMap();
+    const unwatchLayout = useLayout.subscribe((s, before) => {
+      board.showGrid(s.grid);
+      if (s.focus !== before.focus) lightMap();
+      // Once the workbench has the new theme's attribute
+      if (s.theme !== before.theme) requestAnimationFrame(() => board.readColours());
+    });
+    const unwatchFound = useEditor.subscribe((s, before) => {
+      if (s.found !== before.found) board.flash();
+    });
     /** Whether a dragged piece goes where it is dropped: snapping off, or Shift held while it is on. */
     const free = (e: PointerEvent) => e.shiftKey === useLayout.getState().snap;
 
@@ -252,15 +278,20 @@ export function EditorMap() {
       if (drag !== null) return;
       const point = board.pointAt(e.clientX, e.clientY);
       const names = componentsAt(board, point);
+      // What a click there chooses, but not what lies under the chosen piece; a finger does not hover, and a press that places something chooses nothing
+      const still = e.pointerType === 'touch' || e.buttons !== 0 || useEditor.getState().placing !== null || names[0] === Game.get().qed?.selection;
+      board.setHover(still ? null : componentClicked(board, point));
       show(e, point, names.length === 0 ? null : names.map((name) => name + (isLocked(name) ? ' 🔒' : '')).join(' / '));
     };
     const leave = () => {
+      board.setHover(null);
       if (drag === null && status.current !== null) status.current.textContent = '';
     };
     const move = (e: PointerEvent) => {
       if (drag === null || e.pointerId !== drag.pointer) return;
       if (!drag.moved && press !== null && Math.hypot(e.clientX - press.x, e.clientY - press.y) <= CLICK_DISTANCE) return;
       drag.moved = true;
+      board.setHover(null);
       const point = board.pointAt(e.clientX, e.clientY);
       const to = snapped(drag.component, drag.location.x + point.x - drag.start.x, drag.location.y + point.y - drag.start.y, free(e));
       // A preview: the object moves; the component moves when it is dropped
@@ -374,7 +405,8 @@ export function EditorMap() {
     window.addEventListener('pointerup', up);
     window.addEventListener('pointercancel', up);
     return () => {
-      unwatch();
+      unwatchLayout();
+      unwatchFound();
       if (shownBoard === board) shownBoard = null;
       host.removeEventListener('dragover', dragOver);
       host.removeEventListener('drop', drop);
@@ -406,16 +438,24 @@ export function EditorMap() {
   );
 }
 
+const FOCUS: Record<MapFocus, { icon: IconName; label: string }> = {
+  off: { icon: 'lightOff', label: 'EDITOR_FOCUS_OFF' },
+  soft: { icon: 'lightSoft', label: 'EDITOR_FOCUS_SOFT' },
+  strong: { icon: 'lightStrong', label: 'EDITOR_FOCUS_STRONG' },
+};
+
 /** The map's tools, beside it rather than on the board, so that pressing one is never a press on the board. */
 function MapTools() {
   const grid = useLayout((s) => s.grid);
   const snap = useLayout((s) => s.snap);
+  const focus = useLayout((s) => s.focus);
   useEditor((s) => s.revision);
   const piece = selectedPiece() !== null;
   return (
     <div className="editor-map-tools" role="toolbar" aria-label={edi('EDITOR_MAP_TOOLS')} aria-orientation="vertical">
       <Tool icon="grid" label={edi('EDITOR_GRID')} keys="G" pressed={grid} onClick={() => toggle('grid')} />
       <Tool icon="magnet" label={edi('EDITOR_SNAP')} keys="M" pressed={snap} onClick={() => toggle('snap')} />
+      <Tool icon={FOCUS[focus].icon} label={edi(FOCUS[focus].label)} keys="L" pressed={focus !== 'off'} onClick={nextFocus} />
       <span className="editor-tools-gap" />
       <Tool icon="zoomIn" label={edi('EDITOR_ZOOM_IN')} keys="+" onClick={() => shownBoard?.zoom(1)} />
       <Tool icon="zoomOut" label={edi('EDITOR_ZOOM_OUT')} keys="−" onClick={() => shownBoard?.zoom(-1)} />

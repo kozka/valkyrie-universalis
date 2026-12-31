@@ -141,11 +141,12 @@ export function back(): void {
   redraw();
 }
 
-/** The camera goes where the component's panel puts it in Valkyrie (EditorComponent.highlightOf). */
+/** The camera goes where the component's panel puts it in Valkyrie (EditorComponent.highlightOf), and its outline flashes. */
 function centreOn(name: string): void {
   const component = Game.get().currentQuest?.qd.components.get(name);
   const place = component === undefined ? null : EditorComponent.highlightOf(component);
   if (place !== null) CameraController.setCamera(place.location);
+  useEditor.setState((s) => ({ found: s.found + 1 }));
 }
 
 /** Makes a change the history can take back, named for Undo's tooltip, then checks the scenario again. */

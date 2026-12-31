@@ -6,9 +6,31 @@ import { setSwitch, switchOn } from '../ui/preferences.ts';
 import { useUI } from '../ui/store.ts';
 import { uni } from '../ui/text.ts';
 import { CAST_APP_ID } from './castApp.ts';
+import { CodeError, openCode } from './codeLink.ts';
 import { connect, onScreens, placeSound, screens } from './host.ts';
 import { castReady, openCast, openWindow } from './links.ts';
+import { readCode, showCode, tvAddress } from './pairing.ts';
 import './tvWindow.css';
+
+/** The last television's code, which it keeps: the next time there is nothing to type. */
+const CODE_KEY = 'universalis.tvCode';
+
+function lastCode(): string {
+  try {
+    const code = readCode(localStorage.getItem(CODE_KEY) ?? '');
+    return code === null ? '' : showCode(code);
+  } catch {
+    return '';
+  }
+}
+
+function keepCode(code: string): void {
+  try {
+    localStorage.setItem(CODE_KEY, code);
+  } catch {
+    // Typed again the next time
+  }
+}
 
 let open = false;
 const listeners = new Set<() => void>();
@@ -35,6 +57,8 @@ function TvPanel() {
   /** Whether this browser can send to a television; null while Google's part loads. */
   const [cast, setCast] = useState<boolean | null>(null);
   const [problem, setProblem] = useState('');
+  const [typed, setTyped] = useState(lastCode);
+  const [joining, setJoining] = useState(false);
   useEffect(() => {
     let live = true;
     void castReady().then((ready) => live && setCast(ready));
@@ -45,6 +69,20 @@ function TvPanel() {
   const find = () => {
     setProblem('');
     connect(openCast).catch((e: unknown) => setProblem(uni('TV_FAILED', e instanceof Error ? e.message : String(e))));
+  };
+  const code = readCode(typed);
+  const already = code !== null && connected.some((screen) => screen.name === uni('TV_WITH_CODE', showCode(code)));
+  const join = () => {
+    if (code === null) {
+      setProblem(uni('TV_CODE_WRONG'));
+      return;
+    }
+    setProblem('');
+    setJoining(true);
+    connect((events) => openCode(code, events))
+      .then(() => keepCode(code))
+      .catch((e: unknown) => setProblem(e instanceof CodeError ? uni(`TV_CODE_${e.problem}`) : uni('TV_FAILED', String(e))))
+      .finally(() => setJoining(false));
   };
   const another = () => {
     setProblem('');
@@ -86,6 +124,31 @@ function TvPanel() {
           </button>
         )}
         {CAST_APP_ID !== '' && cast === false && <p className="quiet">{uni('TV_NO_CAST')}</p>}
+        <form
+          className="tv-code-form"
+          onSubmit={(e) => {
+            e.preventDefault();
+            if (!joining && !already) join();
+          }}
+        >
+          <label htmlFor="tv-code">{uni('TV_CODE_HINT', tvAddress(location, import.meta.env.BASE_URL))}</label>
+          <input
+            id="tv-code"
+            type="text"
+            value={typed}
+            onChange={(e) => setTyped(e.target.value)}
+            placeholder={uni('TV_CODE')}
+            maxLength={12}
+            autoCapitalize="characters"
+            autoComplete="off"
+            autoCorrect="off"
+            spellCheck={false}
+          />
+          <button type="submit" className="button primary" disabled={joining || already}>
+            {uni(joining ? 'TV_CODE_JOINING' : 'TV_CODE_JOIN')}
+          </button>
+        </form>
+        <p className="quiet">{uni('TV_CODE_PRIVACY')}</p>
         <button type="button" className="button" onClick={another}>
           {uni('TV_WINDOW')}
         </button>

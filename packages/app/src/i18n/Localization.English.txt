@@ -437,4 +437,17 @@ TV_FAILED,Not sent to the TV: {0}
 TV_BLOCKED,The browser blocked the window. Allow pop-ups for this page.
 TV_SOUND,Sound on the TV
 TV_PRESS_SOUND,Press for sound
+TV_CODE_HINT,In the TV's web browser open {0} and type here the code it shows.
+TV_CODE,TV code
+TV_CODE_JOIN,Connect
+TV_CODE_JOINING,Connecting…
+TV_CODE_PRIVACY,The game goes encrypted from this device to your TV. A public service, PeerJS, only introduces them.
+TV_WITH_CODE,the TV {0}
+TV_CODE_WRONG,No TV shows that code. Check it, and that the page is open on the TV.
+TV_CODE_SERVER,The service that introduces the two devices does not answer. Try again in a while.
+TV_CODE_NETWORK,The TV was found, but there is no way to it. Put both on the same Wi-Fi, not a guest one, and without a VPN.
+TV_CODE_BUSY,That TV is showing another device's game. Stop sending from it first.
+TV_CODE_BROWSER,This browser cannot connect with a code: it has no WebRTC, or it is turned off.
+TV_PAIR_HINT,On the device you play on, open “Send to the TV” and type this code:
+TV_PAIR_WAIT,Getting a code…
 REMEMBER_GAME,Start in the last game I chose

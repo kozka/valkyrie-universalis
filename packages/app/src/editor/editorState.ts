@@ -42,6 +42,8 @@ interface EditorState {
   showing: boolean;
   /** The component whose place the next press on the map sets (an event's or a monster place's). */
   placing: string | null;
+  /** Counts what was chosen away from the map, whose outline then flashes on it. */
+  found: number;
 }
 
 export const useEditor = create<EditorState>(() => ({
@@ -59,6 +61,7 @@ export const useEditor = create<EditorState>(() => ({
   stage: false,
   showing: false,
   placing: null,
+  found: 0,
 }));
 
 /** Shows a tab of the panel below the workbench, opening it; the texts' one, with only what is missing, or found by a search. */

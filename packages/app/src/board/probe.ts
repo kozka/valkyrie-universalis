@@ -18,4 +18,6 @@ export interface BoardProbe {
   pointOnPage: (x: number, y: number) => { x: number; y: number };
   /** Leans the board's camera this many degrees (Valkyrie: 10), to compare how the board looks. */
   tilt: (degrees: number) => void;
+  /** On the editor's map only: the components with an outline, and why (EditorBoard.outlined). */
+  outlined?: () => Record<string, string>;
 }

@@ -70,11 +70,12 @@ function filesBelow(dir: string): string[] {
  * the .woff fonts, since every browser with service workers reads .woff2; the font's alphabets other than Latin
  * (Cyrillic, Greek, Vietnamese), which the browser only asks for when a text needs them (their @font-face unicode-range)
  * and the service worker keeps then; the app's music (.mp3, several MB), kept the first time it plays; and the Ogg
- * decoder (audio/oggDecoder.ts), which only browsers that cannot read Ogg load, kept then.
+ * decoder (audio/oggDecoder.ts), which only browsers that cannot read Ogg load, kept then. Nor the texts of the
+ * television's page (tv/view/pairingPage.ts), which is of no use without a connection.
  */
 function precached(file: string): boolean {
   if (file === 'sw.js' || file.endsWith('.woff') || file.endsWith('.mp3')) return false;
-  if (/^assets\/oggDecoder-/.test(file)) return false;
+  if (/^assets\/(oggDecoder-|Localization\.)/.test(file)) return false;
   return !file.endsWith('.woff2') || /-latin(-ext)?-/.test(file);
 }
 

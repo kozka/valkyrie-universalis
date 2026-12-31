@@ -438,4 +438,17 @@ TV_FAILED,Non inviato alla TV: {0}
 TV_BLOCKED,Il browser ha bloccato la finestra. Consenti i pop-up per questa pagina.
 TV_SOUND,Audio sulla TV
 TV_PRESS_SOUND,Premi per l’audio
+TV_CODE_HINT,Nel browser della TV apri {0} e scrivi qui il codice che appare.
+TV_CODE,Codice della TV
+TV_CODE_JOIN,Connetti
+TV_CODE_JOINING,Connessione…
+TV_CODE_PRIVACY,La partita va cifrata da questo dispositivo alla tua TV. Un servizio pubblico, PeerJS, si limita a presentarli.
+TV_WITH_CODE,la TV {0}
+TV_CODE_WRONG,Nessuna TV mostra quel codice. Controllalo, e che la pagina sia aperta sulla TV.
+TV_CODE_SERVER,Il servizio che presenta i due dispositivi non risponde. Riprova tra un po’.
+TV_CODE_NETWORK,La TV è stata trovata, ma non è raggiungibile. Metti entrambi sullo stesso Wi-Fi, non quello per gli ospiti, e senza VPN.
+TV_CODE_BUSY,Quella TV mostra la partita di un altro dispositivo. Prima interrompi l’invio da quello.
+TV_CODE_BROWSER,Questo browser non può connettersi con un codice: non ha WebRTC o è disattivato.
+TV_PAIR_HINT,Sul dispositivo con cui giochi, apri «Invia alla TV» e scrivi questo codice:
+TV_PAIR_WAIT,Richiesta di un codice…
 REMEMBER_GAME,Avvia con l'ultimo gioco scelto

@@ -438,4 +438,17 @@ TV_FAILED,Nicht an den Fernseher gesendet: {0}
 TV_BLOCKED,Der Browser hat das Fenster blockiert. Erlaube Pop-ups für diese Seite.
 TV_SOUND,Ton am Fernseher
 TV_PRESS_SOUND,Für den Ton drücken
+TV_CODE_HINT,Öffne im Browser des Fernsehers {0} und gib hier den angezeigten Code ein.
+TV_CODE,Code des Fernsehers
+TV_CODE_JOIN,Verbinden
+TV_CODE_JOINING,Wird verbunden…
+TV_CODE_PRIVACY,Das Spiel geht verschlüsselt von diesem Gerät an deinen Fernseher. Ein öffentlicher Dienst, PeerJS, macht sie nur miteinander bekannt.
+TV_WITH_CODE,den Fernseher {0}
+TV_CODE_WRONG,Kein Fernseher zeigt diesen Code. Prüfe ihn und ob die Seite auf dem Fernseher offen ist.
+TV_CODE_SERVER,Der Dienst, der die beiden Geräte bekannt macht, antwortet nicht. Versuche es später noch einmal.
+TV_CODE_NETWORK,Der Fernseher wurde gefunden, ist aber nicht erreichbar. Beide müssen im selben WLAN sein, nicht im Gast-WLAN, und ohne VPN.
+TV_CODE_BUSY,Dieser Fernseher zeigt das Spiel eines anderen Geräts. Beende dort zuerst das Senden.
+TV_CODE_BROWSER,Dieser Browser kann sich nicht mit einem Code verbinden: WebRTC fehlt oder ist ausgeschaltet.
+TV_PAIR_HINT,Öffne auf dem Gerät, auf dem du spielst, „An den Fernseher senden“ und gib diesen Code ein:
+TV_PAIR_WAIT,Code wird angefordert…
 REMEMBER_GAME,Mit dem zuletzt gewählten Spiel starten

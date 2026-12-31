@@ -1,6 +1,7 @@
-// How the television's page hears the device that plays: Google Cast when it runs on a receiver, or the window that
-// opened it (tv/links.ts). Not in Valkyrie.
+// How the television's page hears the device that plays: Google Cast when it runs on a receiver, the window that opened
+// it (tv/links.ts), or, opened by itself in a television's browser, the device where its code is typed (codeLink.ts). Not in Valkyrie.
 import { CAST_CHANNEL } from '../castApp.ts';
+import { codeLink, type Pairing } from './codeLink.ts';
 
 export interface ViewLink {
   send(text: string): void;
@@ -24,10 +25,12 @@ interface CastReceiver {
 const SDK = 'https://www.gstatic.com/cast/sdk/libs/caf_receiver/v3/cast_receiver_framework.js';
 
 /** `open` runs when there is someone to talk to, and again when another comes. */
-export function openLink(message: (text: string) => void, open: () => void): ViewLink {
+export function openLink(message: (text: string) => void, open: () => void, pairing: (now: Pairing) => void): ViewLink {
   // Every Cast receiver says so
   if (/\bCrKey\b/.test(navigator.userAgent)) return castLink(message, open);
-  const channel = new BroadcastChannel(`universalis-tv-${location.hash.substring(1)}`);
+  const id = location.hash.substring(1);
+  if (id === '' || id === '&plain') return codeLink(message, open, pairing);
+  const channel = new BroadcastChannel(`universalis-tv-${id}`);
   channel.onmessage = (e: MessageEvent<string>) => message(e.data);
   setTimeout(open);
   return { send: (text) => channel.postMessage(text) };

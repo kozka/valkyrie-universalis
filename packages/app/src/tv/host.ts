@@ -132,6 +132,15 @@ class Session {
     lastPage = 0;
   }
 
+  /** Cut for a while: it is told nothing until it says hello again. */
+  lost(): void {
+    this.ready = false;
+    this.stats = '';
+    this.soon.length = 0;
+    placeSound();
+    changed();
+  }
+
   private async asset(id: string): Promise<void> {
     const session = this.id;
     const data = await assetData(id, this.height);
@@ -275,6 +284,7 @@ export async function connect(open: (events: LinkEvents) => Link | null | Promis
   const early: string[] = [];
   const link = await open({
     message: (text) => (session === null ? early.push(text) : session.receive(text)),
+    lost: () => session?.lost(),
     closed: () => session !== null && remove(session),
   });
   if (link === null) return false;

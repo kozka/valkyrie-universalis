@@ -19,7 +19,7 @@ import { AnalysisPanel } from './AnalysisPanel.tsx';
 import { BookPanel } from './BookPanel.tsx';
 import { pathFrom, samePath } from './campaign.ts';
 import { Menu, Splitter, Tool, type MenuEntry } from './chrome.tsx';
-import { EditorMap, duplicatePiece, showAllPieces, turnSelected } from './EditorMap.tsx';
+import { EditorMap, duplicatePiece, lightMap, showAllPieces, turnSelected } from './EditorMap.tsx';
 import { openQuest } from './EditorScreen.tsx';
 import { go, leaveField, openInCampaign, say, showTab, useEditor, type BottomTab, selectName } from './editorState.ts';
 import { downloadPackage, exportScenario } from './files.ts';
@@ -32,7 +32,7 @@ import { EventTree } from './EventTree.tsx';
 import { GraphPanel } from './graph/GraphPanel.tsx';
 import { Icon, typeIcon } from './Icon.tsx';
 import { writeIn } from './language.ts';
-import { EDITOR_THEMES, LIMITS, setLayout, toggle, useLayout } from './layout.ts';
+import { EDITOR_THEMES, LIMITS, nextFocus, setLayout, toggle, useLayout } from './layout.ts';
 import { ProblemsPanel } from './ProblemsPanel.tsx';
 import { VariablesPanel } from './VariablesPanel.tsx';
 import { Properties } from './Properties.tsx';
@@ -343,6 +343,7 @@ function keys(): [string, string][] {
     [edi('EDITOR_KEY_WHEEL_TURN'), edi('EDITOR_TURN_KEYS')],
     [edi('EDITOR_KEY_DRAG_FREE', shift), edi('EDITOR_SNAP_OFF_KEYS')],
     ['G · M', edi('EDITOR_GRID') + ' · ' + edi('EDITOR_SNAP')],
+    ['L', edi('EDITOR_FOCUS_KEYS')],
     ['+ · − · F', edi('EDITOR_ZOOM_KEYS')],
     [edi('EDITOR_KEY_ARROWS'), edi('EDITOR_PAN_KEYS')],
     ['Alt+1 · Alt+2 · Alt+3', edi('EDITOR_PANEL_KEYS')],
@@ -428,9 +429,12 @@ export function Workbench({ path }: { path: string }) {
   const [keysShown, setKeysShown] = useState(false);
   const full = useFullscreen();
 
-  // As each panel of Valkyrie's editor is drawn: the map cleaned and dimmed, the selected piece solid and its place marked
+  // As each panel of Valkyrie's editor is drawn: the map cleaned and the selected component's place marked; lit our own way
   useEffect(() => {
-    run(() => EditorComponent.drawOnMap(selection));
+    run(() => {
+      EditorComponent.drawOnMap(selection);
+      lightMap();
+    });
   }, [quest, selection, revision]);
 
   useEffect(() => {
@@ -481,6 +485,8 @@ export function Workbench({ path }: { path: string }) {
         toggle('grid');
       } else if (lower === 'm') {
         toggle('snap');
+      } else if (lower === 'l') {
+        nextFocus();
       } else if (lower === 'f') {
         showAllPieces();
       } else if (e.key === 'Delete') {

@@ -18,6 +18,8 @@ export interface Layout {
   /** The map's grid, and whether a dragged piece snaps to it (Shift does the other). */
   grid: boolean;
   snap: boolean;
+  /** How much the map darkens what is not chosen (mapLight.ts). */
+  focus: MapFocus;
   /** What is made from a component takes its name (ChildNames). */
   inheritNames: boolean;
   /** The size of the pictures in the selection windows, a place in PICTURE_SIZES. */
@@ -35,6 +37,10 @@ export interface Layout {
 }
 
 export type RightTab = 'components' | 'templates' | 'history' | 'selections';
+
+/** Not at all, a little, or as much as Valkyrie's editor. */
+export const MAP_FOCUS = ['off', 'soft', 'strong'] as const;
+export type MapFocus = (typeof MAP_FOCUS)[number];
 
 export const EDITOR_THEMES = ['dusk', 'graphite', 'paper', 'contrast'] as const;
 export type EditorTheme = (typeof EDITOR_THEMES)[number];
@@ -56,6 +62,7 @@ const DEFAULTS: Layout = {
   tall: false,
   grid: true,
   snap: true,
+  focus: 'soft',
   inheritNames: true,
   pictureSize: 1,
   flat: false,
@@ -81,6 +88,7 @@ function read(): Layout {
       tall: flag('tall'),
       grid: flag('grid'),
       snap: flag('snap'),
+      focus: MAP_FOCUS.find((f) => f === kept.focus) ?? DEFAULTS.focus,
       inheritNames: flag('inheritNames'),
       pictureSize: Math.round(clamp(kept.pictureSize, [0, PICTURE_SIZES.length - 1], DEFAULTS.pictureSize)),
       flat: flag('flat'),
@@ -116,6 +124,11 @@ export function setLayout(change: Partial<Layout>): void {
 
 export function toggle(name: 'left' | 'right' | 'bottom' | 'tall' | 'grid' | 'snap'): void {
   useLayout.setState((s) => ({ [name]: !s[name] }));
+}
+
+/** The next way the map darkens what is not chosen: not at all, a little, as Valkyrie, and round again. */
+export function nextFocus(): void {
+  useLayout.setState((s) => ({ focus: MAP_FOCUS[(MAP_FOCUS.indexOf(s.focus) + 1) % MAP_FOCUS.length]! }));
 }
 
 /** Whether a part of a panel is unfolded: as it was left, or its default. */

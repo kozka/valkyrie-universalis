@@ -76,6 +76,23 @@ body {
   font-size: var(--step-title);
 }
 
+body[data-pairing='yes'] #waiting-text {
+  display: none;
+}
+
+.tv-pairing p {
+  max-width: 34rem;
+  margin: 1.5rem auto 0;
+}
+
+.tv-pairing .tv-code {
+  font-size: 5.5rem;
+  line-height: 1.1;
+  letter-spacing: 0.08em;
+  font-variant-numeric: lining-nums;
+  white-space: nowrap;
+}
+
 body[data-playing='yes'] .tv-waiting {
   opacity: 0;
 }

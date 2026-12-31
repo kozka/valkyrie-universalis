@@ -657,6 +657,10 @@ PROBLEM_VAR_TRIGGER_NOT_SET,{trigger} espera a una variable que ninguna operaci�
 EDITOR_MAP_TOOLS,Herramientas del mapa
 EDITOR_GRID,Rejilla
 EDITOR_SNAP,Ajustar a la rejilla
+EDITOR_FOCUS_OFF,Foco: sin apagar
+EDITOR_FOCUS_SOFT,Foco: suave
+EDITOR_FOCUS_STRONG,Foco: fuerte
+EDITOR_FOCUS_KEYS,Foco: cuánto se apaga en el mapa lo que no está elegido (nada · suave · fuerte)
 EDITOR_ZOOM_IN,Acercar
 EDITOR_ZOOM_OUT,Alejar
 EDITOR_SHOW_ALL,Ver todas las piezas

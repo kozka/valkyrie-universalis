@@ -438,4 +438,17 @@ TV_FAILED,Nie wysłano na telewizor: {0}
 TV_BLOCKED,Przeglądarka zablokowała okno. Zezwól tej stronie na wyskakujące okna.
 TV_SOUND,Dźwięk na telewizorze
 TV_PRESS_SOUND,Naciśnij, aby włączyć dźwięk
+TV_CODE_HINT,W przeglądarce telewizora otwórz {0} i wpisz tutaj kod, który się pojawi.
+TV_CODE,Kod telewizora
+TV_CODE_JOIN,Połącz
+TV_CODE_JOINING,Łączenie…
+TV_CODE_PRIVACY,Gra trafia zaszyfrowana z tego urządzenia na telewizor. Publiczna usługa PeerJS tylko je ze sobą zapoznaje.
+TV_WITH_CODE,telewizor {0}
+TV_CODE_WRONG,Żaden telewizor nie pokazuje tego kodu. Sprawdź go i to, czy strona jest otwarta na telewizorze.
+TV_CODE_SERVER,Usługa, która zapoznaje oba urządzenia, nie odpowiada. Spróbuj ponownie za jakiś czas.
+TV_CODE_NETWORK,Znaleziono telewizor, ale nie da się z nim połączyć. Oba urządzenia muszą być w tej samej sieci Wi-Fi, nie dla gości, i bez VPN.
+TV_CODE_BUSY,Ten telewizor pokazuje grę z innego urządzenia. Najpierw zatrzymaj wysyłanie z niego.
+TV_CODE_BROWSER,Ta przeglądarka nie może połączyć się za pomocą kodu: nie ma WebRTC albo jest wyłączone.
+TV_PAIR_HINT,Na urządzeniu, na którym grasz, otwórz „Wyślij na telewizor” i wpisz ten kod:
+TV_PAIR_WAIT,Pobieranie kodu…
 REMEMBER_GAME,Zaczynaj od ostatnio wybranej gry

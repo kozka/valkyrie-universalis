@@ -1,5 +1,5 @@
-// The ways to a screen, from the device that plays: Google Cast, or another window of the same browser. Each only
-// carries texts; what they say is messages.ts. Not in Valkyrie.
+// The ways to a screen, from the device that plays: Google Cast, or another window of the same browser; and, in
+// codeLink.ts, a television's browser by the code it shows. Each only carries texts; what they say is messages.ts. Not in Valkyrie.
 import { CAST_APP_ID, CAST_CHANNEL } from './castApp.ts';
 
 export interface Link {
@@ -12,6 +12,8 @@ export interface Link {
 
 export interface LinkEvents {
   message(text: string): void;
+  /** Cut, but trying to come back: the screen then says hello again. */
+  lost?(): void;
   closed(): void;
 }
 

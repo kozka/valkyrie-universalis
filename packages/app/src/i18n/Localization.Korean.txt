@@ -438,4 +438,17 @@ TV_FAILED,TV로 보내지 못했습니다: {0}
 TV_BLOCKED,브라우저가 창을 차단했습니다. 이 페이지의 팝업을 허용하세요.
 TV_SOUND,TV에서 소리 내기
 TV_PRESS_SOUND,누르면 소리가 납니다
+TV_CODE_HINT,TV 브라우저에서 {0} 을(를) 열고 표시되는 코드를 여기에 입력하세요.
+TV_CODE,TV 코드
+TV_CODE_JOIN,연결
+TV_CODE_JOINING,연결 중…
+TV_CODE_PRIVACY,게임은 암호화되어 이 기기에서 TV로 바로 전송됩니다. 공개 서비스인 PeerJS는 두 기기를 서로 찾아 주기만 합니다.
+TV_WITH_CODE,TV {0}
+TV_CODE_WRONG,그 코드를 표시하는 TV가 없습니다. 코드를 확인하고 TV에 페이지가 열려 있는지 확인하세요.
+TV_CODE_SERVER,두 기기를 서로 찾아 주는 서비스가 응답하지 않습니다. 잠시 후 다시 시도하세요.
+TV_CODE_NETWORK,TV를 찾았지만 연결할 수 없습니다. 두 기기를 같은 Wi-Fi(게스트용 제외)에 연결하고 VPN을 끄세요.
+TV_CODE_BUSY,그 TV는 다른 기기의 게임을 표시하고 있습니다. 먼저 그 기기에서 보내기를 멈추세요.
+TV_CODE_BROWSER,이 브라우저는 코드로 연결할 수 없습니다. WebRTC가 없거나 꺼져 있습니다.
+TV_PAIR_HINT,플레이하는 기기에서 “TV로 보내기”를 열고 이 코드를 입력하세요:
+TV_PAIR_WAIT,코드를 받는 중…
 REMEMBER_GAME,마지막으로 선택한 게임으로 시작
