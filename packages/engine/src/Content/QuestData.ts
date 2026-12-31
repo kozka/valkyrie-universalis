@@ -236,6 +236,9 @@ class Event extends QuestComponent {
   quotaVar = '';
   audio = '';
   music: string[] = [];
+  moveTile = '';
+  defeatAllMonsters = false;
+  cooldownChange = 0;
 
   get text_key(): string {
     return this.genKey('text');
@@ -357,6 +360,15 @@ class Event extends QuestComponent {
       for (let i = 0; i < this.music.length; i++) {
         this.music[i] = this.music[i]!.replace(/\\/g, '/');
       }
+    }
+    if (data.has('movetile')) {
+      this.moveTile = data.get('movetile')!;
+    }
+    if (data.has('defeatallmonsters')) {
+      this.defeatAllMonsters = boolTryParse(data.get('defeatallmonsters')).value;
+    }
+    if (data.has('cooldownchange')) {
+      this.cooldownChange = intTryParse(data.get('cooldownchange')).value;
     }
   }
 
@@ -486,6 +498,18 @@ class Event extends QuestComponent {
 
     if (this.music.length > 0) {
       r += 'music=' + joinWithSpaces(this.music) + nl;
+    }
+
+    if (this.moveTile.length > 0) {
+      r += 'movetile=' + this.moveTile + nl;
+    }
+
+    if (this.defeatAllMonsters) {
+      r += 'defeatallmonsters=true' + nl;
+    }
+
+    if (this.cooldownChange !== 0) {
+      r += 'cooldownchange=' + this.cooldownChange + nl;
     }
 
     return r;
