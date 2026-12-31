@@ -37,6 +37,7 @@ export function QuickOptions() {
           {document.fullscreenEnabled && <OnOff id="quick-fullscreen" title={uni('FULLSCREEN')} on={full} choose={() => toggleFullscreen()} />}
           <TextSizeChoice />
           <OnOff id="quick-tv-mode" title={uni('TV_MODE')} on={switchOn('tvMode')} choose={(on) => setSwitch('tvMode', on)} />
+          <OnOff id="quick-high-contrast" title={uni('HIGH_CONTRAST')} on={switchOn('highContrast')} choose={(on) => setSwitch('highContrast', on)} />
           <ItemSizeChoice />
           <MonsterPlaceChoice />
           <PieceSizeChoice />

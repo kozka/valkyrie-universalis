@@ -451,3 +451,4 @@ TV_CODE_BROWSER,This browser cannot connect with a code: it has no WebRTC, or it
 TV_PAIR_HINT,On the device you play on, open “Send to the TV” and type this code:
 TV_PAIR_WAIT,Getting a code…
 REMEMBER_GAME,Start in the last game I chose
+HIGH_CONTRAST,High contrast
