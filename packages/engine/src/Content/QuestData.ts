@@ -1703,15 +1703,19 @@ class QuestData_Quest {
 
   // Valkyrie: QuestData.cs Quest.CreateDefaultContext
   private createDefaultContext(): void {
-    if (Game.game === null) return; // Should not happen in main thread usage
     this.context = new QuestLoaderContext();
-    this.context.gameType = Game.get().gameType.typeName();
-    this.context.maxHeroes = Game.get().gameType.maxHeroes();
-    this.context.defaultHeroes = Game.get().gameType.defaultHeroes();
-    this.context.currentLang = Game.get().currentLang;
+    const game = Game.game;
+    if (game === null) {
+      this.context.currentLang = ValkyrieConstants.DefaultLanguage;
+      return;
+    }
+    this.context.gameType = game.gameType?.typeName() ?? '';
+    this.context.maxHeroes = game.gameType?.maxHeroes() ?? 0;
+    this.context.defaultHeroes = game.gameType?.defaultHeroes() ?? 0;
+    this.context.currentLang = game.currentLang ?? ValkyrieConstants.DefaultLanguage;
     // Valkyrie: Game.Get().gameType is MoMGameType
-    this.context.isMoM = Game.get().gameType.typeName() === ValkyrieConstants.typeMom;
-    this.context.questListMode = Game.get().questsList.quest_list_mode;
+    this.context.isMoM = this.context.gameType === ValkyrieConstants.typeMom;
+    this.context.questListMode = game.questsList?.quest_list_mode ?? QuestListMode.ONLINE;
   }
 
   // Valkyrie: QuestData.cs Quest.Load
@@ -1731,7 +1735,7 @@ class QuestData_Quest {
     }
 
     // do not parse the content of a quest from another game type
-    if (iniData.has('type') && iniData.get('type') !== this.context!.gameType) {
+    if (this.context!.gameType !== '' && iniData.has('type') && iniData.get('type') !== this.context!.gameType) {
       ValkyrieDebug.log(
         'Quest ' + this.identifier + ' is not compatible with the current game type: ' + this.context!.gameType + ', it is for ' + iniData.get('type'),
       );
@@ -1901,7 +1905,7 @@ class QuestData_Quest {
     r += 'format=' + QuestData_Quest.currentFormat + nl;
     r += 'hidden=' + boolToString(this.hidden) + nl;
     // This is mostly editor side, so Game.Get() is fine, or we use context if available
-    const typeName = this.context !== null ? this.context.gameType : Game.get().gameType.typeName();
+    const typeName = this.context !== null ? this.context.gameType : (Game.game?.gameType?.typeName() ?? this.type);
     r += 'type=' + typeName + nl;
     r += 'defaultlanguage=' + this.defaultLanguage + nl;
     r += 'defaultmusicon=' + boolToString(this.defaultMusicOn) + nl;
@@ -1912,7 +1916,7 @@ class QuestData_Quest {
     if (this.minHero !== 2) {
       r += 'minhero=' + this.minHero + nl;
     }
-    const defaultHeroes = this.context !== null ? this.context.defaultHeroes : Game.get().gameType.defaultHeroes();
+    const defaultHeroes = this.context !== null ? this.context.defaultHeroes : (Game.game?.gameType?.defaultHeroes() ?? 0);
     if (this.maxHero !== defaultHeroes) {
       r += 'maxhero=' + this.maxHero + nl;
     }
@@ -1969,8 +1973,8 @@ class QuestData_Quest {
   getShortAuthor(): string {
     let authors_short_translation = '';
 
-    const qlm = this.context !== null ? this.context.questListMode : Game.get().questsList.quest_list_mode;
-    const clang = this.context !== null ? this.context.currentLang : Game.get().currentLang;
+    const qlm = this.context !== null ? this.context.questListMode : (Game.game?.questsList?.quest_list_mode ?? QuestListMode.ONLINE);
+    const clang = this.context !== null ? this.context.currentLang : (Game.game?.currentLang ?? ValkyrieConstants.DefaultLanguage);
 
     // if languages_authors_short is available, we are online in scenarios explorer and don't have access to .txt files yet
     if (qlm === QuestListMode.ONLINE) {

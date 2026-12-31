@@ -136,12 +136,13 @@ export class TileSideData extends GenericData {
       const pps = content.get('pps')!;
       if (pps.startsWith('*')) {
         this.pxPerSquare = floatTryParse(pps.substring(1)).value;
-        this.pxPerSquare = Math.fround(this.pxPerSquare * Game.get().gameType.tilePixelPerSquare(this.image));
+        const basePps = Game.game?.gameType?.tilePixelPerSquare(this.image) ?? 0;
+        this.pxPerSquare = Math.fround(this.pxPerSquare * basePps);
       } else {
         this.pxPerSquare = floatTryParse(pps).value;
       }
     } else {
-      this.pxPerSquare = Game.get().gameType.tilePixelPerSquare(this.image);
+      this.pxPerSquare = Game.game?.gameType?.tilePixelPerSquare(this.image) ?? 0;
     }
 
     // Some MoM tiles have crazy aspect

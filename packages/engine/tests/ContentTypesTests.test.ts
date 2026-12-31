@@ -7,6 +7,7 @@ import {
   AudioData,
   ClassData,
   EvadeData,
+  Game,
   HeroData,
   HorrorData,
   ImageData,
@@ -1017,5 +1018,16 @@ describe('ContentTypesTests', () => {
 
   it('TileSideData_TypeField_IsTileSide', () => {
     expect(TileSideData.type).toBe('TileSide');
+  });
+
+  it('TileSideData defaults pxPerSquare to 0 when Game.game is null', () => {
+    const prevGame = Game.game;
+    Game.game = null;
+    try {
+      expect(new TileSideData('TileSideNoPps', new Map(), TestPath).pxPerSquare).toBe(0);
+      expect(new TileSideData('TileSideRelPps', new Map([['pps', '*2']]), TestPath).pxPerSquare).toBe(0);
+    } finally {
+      Game.game = prevGame;
+    }
   });
 });
