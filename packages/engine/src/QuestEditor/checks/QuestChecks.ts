@@ -19,316 +19,46 @@ import { Problems, type Problem } from './Problem.ts';
 import { endsGame, QuestGraph } from './QuestGraph.ts';
 import { componentType, EVENT_TYPES, type RawComponent, ScenarioFiles } from './ScenarioFiles.ts';
 
-const LANGUAGES = ['English', 'Spanish', 'German', 'French', 'Italian', 'Polish', 'Portuguese', 'Russian', 'Chinese', 'Czech', 'Japanese', 'Korean', 'Ukrainian'];
+import {
+  ATTACK_TYPES,
+  COLOR_NAMES,
+  D2E_READ,
+  D2E_TRIGGERS,
+  D2E_WRITTEN,
+  EVENT_KEYS,
+  EVENT_PATTERNS,
+  FIGURES,
+  KEY_FIXES,
+  LANGUAGES,
+  MOM_PACK_SYMBOLS,
+  MOM_SYMBOLS,
+  MOM_TRIGGERS,
+  MONSTER_CATEGORIES,
+  NUMBER,
+  QC_KEYS,
+  SPECIAL_REMOVE,
+  TOKEN_SIZES,
+  TYPE_KEYS,
+  isColor,
+  isTrue,
+  words,
+} from './checkConstants.ts';
+import {
+  APP_SHOWN,
+  CLUES_SAID,
+  PHASE_BAR,
+  PHASE_NAME,
+  QST_SIMPLE,
+  lookups,
+  richTagProblems,
+  uiBox,
+  uiNumber,
+  uiYPositionFor,
+  type RichTagProblem,
+} from './checkTextAndUI.ts';
 
-// The keys each type reads (QuestData.cs); any other is ignored by Valkyrie and dropped by its editor on save
-const QC_KEYS = ['xposition', 'yposition', 'comment', 'operations', 'vartests', 'conditions'];
-const EVENT_KEYS = [...QC_KEYS, 'display', 'highlight', 'buttons', 'hero', 'quota', 'minhero', 'maxhero', 'add', 'remove', 'trigger', 'randomevents', 'mincam', 'maxcam', 'audio', 'music'];
-const TYPE_KEYS: Record<string, readonly string[]> = {
-  Event: EVENT_KEYS,
-  Tile: [...QC_KEYS, 'side', 'rotation', 'customImage', 'top', 'left'],
-  Door: [...EVENT_KEYS, 'rotation', 'color'],
-  Token: [...EVENT_KEYS, 'type', 'rotation', 'tokensize', 'clickeffect', 'customImage'],
-  UI: [...EVENT_KEYS, 'image', 'fadespeed', 'vunits', 'size', 'textsize', 'textaspect', 'textcolor', 'textbackgroundcolor', 'halign', 'valign', 'textAlignment', 'richText', 'border', 'clickeffect'],
-  Spawn: [...EVENT_KEYS, 'monster', 'traits', 'traitpool', 'unique', 'activated', 'uniquehealth', 'uniquehealthhero'],
-  MPlace: [...QC_KEYS, 'master', 'rotate', 'tokensize'],
-  Puzzle: [...EVENT_KEYS, 'class', 'image', 'fadespeed', 'skill', 'puzzlelevel', 'puzzlealtlevel', 'puzzlesolution'],
-  CustomMonster: [...QC_KEYS, 'base', 'traits', 'image', 'imageplace', 'activation', 'health', 'healthperhero', 'evadeevent', 'horrorevent', 'horror', 'awareness', 'attacks'],
-  Activation: [...QC_KEYS, 'minionfirst', 'masterfirst'],
-  QItem: [...QC_KEYS, 'itemname', 'starting', 'traits', 'traitpool', 'inspect'],
-};
-const EVENT_PATTERNS = [/^event\d+$/, /^event\d+Condition$/, /^event\d+ConditionAction$/, /^buttoncolor\d+$/, /^button\d+$/];
-const KEY_FIXES: Record<string, string> = {
-  tokenSize: 'tokensize',
-  TokenSize: 'tokensize',
-  customimage: 'customImage',
-  CustomImage: 'customImage',
-  textalignment: 'textAlignment',
-  richtext: 'richText',
-  RichText: 'richText',
-  clickEffect: 'clickeffect',
-  fadeSpeed: 'fadespeed',
-  puzzleLevel: 'puzzlelevel',
-  puzzleAltLevel: 'puzzlealtlevel',
-  varTests: 'vartests',
-  Operations: 'operations',
-  Trigger: 'trigger',
-  Display: 'display',
-  Buttons: 'buttons',
-  imagePlace: 'imageplace',
-  evadeEvent: 'evadeevent',
-  horrorEvent: 'horrorevent',
-  healthPerHero: 'healthperhero',
-  uniqueHealth: 'uniquehealth',
-  uniqueHealthHero: 'uniquehealthhero',
-  randomEvents: 'randomevents',
-  minHero: 'minhero',
-  maxHero: 'maxhero',
-  xPosition: 'xposition',
-  yPosition: 'yposition',
-  Rotation: 'rotation',
-  Type: 'type',
-  Color: 'color',
-  colour: 'color',
-  Master: 'master',
-  Rotate: 'rotate',
-  minionFirst: 'minionfirst',
-  masterFirst: 'masterfirst',
-  Placement2: 'placement2',
-};
-const SPECIAL_REMOVE = new Set(['#monsters', '#boardcomponents', '#shop', '#uicomponents', '#doors', '#tiles', '#tokens', '#qitems']);
-const MOM_TRIGGERS = new Set(['EventStart', 'StartRound', 'EndRound', 'EndInvestigatorTurn', 'Mythos', 'BeforeMonsterActivation', 'StartFinalRound', 'Eliminated', 'NoMorale']);
-const D2E_TRIGGERS = new Set(['EventStart', 'StartRound', 'EndRound', 'NoMorale']);
-const COLOR_NAMES = new Set([
-  'black',
-  'white',
-  'red',
-  'lime',
-  'blue',
-  'yellow',
-  'aqua',
-  'cyan',
-  'magenta',
-  'fuchsia',
-  'silver',
-  'gray',
-  'grey',
-  'maroon',
-  'olive',
-  'green',
-  'purple',
-  'teal',
-  'navy',
-  'transparent',
-]);
-const TOKEN_SIZES = new Set(['small', 'medium', 'huge', 'massive', 'Original']);
-const ATTACK_TYPES = new Set(['heavy', 'bladed', 'firearm', 'spell', 'unarmed']);
-const MONSTER_CATEGORIES = new Set(['humanoid', 'beast', 'spirit', 'fleshless', 'snakeperson', 'horror']);
-const MOM_SYMBOLS = new Set(['will', 'strength', 'agility', 'lore', 'influence', 'observation', 'success', 'clue', 'action']);
-const MOM_PACK_SYMBOLS = new Set(['MAD01', 'MAD06', 'MAD09', 'MAD20', 'MAD21', 'MAD22', 'MAD23', 'MAD25', 'MAD26', 'MAD27', 'MAD28']);
-const D2E_WRITTEN = new Set([
-  '$end',
-  '$restock',
-  '$perilMinor',
-  '$perilMajor',
-  '$perilDeadly',
-  '$%morale',
-  '$%xp',
-  '$%gold',
-  '$%sellratio',
-  '$%fame',
-  '$%famenoteworthy',
-  '$%fameimpressive',
-  '$%famecelebrated',
-  '$%fameheroic',
-  '$%famelegendary',
-  '$@travelevent',
-]);
-const D2E_READ = new Set(['#round', '#heroes', '#monsters']);
-const NUMBER = /^-?\d+(\.\d+)?$/;
-/** Monsters of each kind in their box (the skill's expansiones.md §14): more spawns than figures need care. */
-const FIGURES: Record<string, number> = {
-  MonsterCultist: 6,
-  MonsterDeepOne: 4,
-  MonsterDeepOneHybrid: 4,
-  MonsterGhost: 2,
-  MonsterHuntingHorror: 2,
-  MonsterRiot: 2,
-  MonsterStarSpawn: 2,
-  MonsterChildOfDagon: 1,
-  MonsterPriestOfDagon: 1,
-  MonsterZombie: 4,
-  MonsterCthonian: 2,
-  MonsterHoundOfTindalos: 2,
-  MonsterManiac: 2,
-  MonsterMiGo: 2,
-  MonsterShoggoth: 2,
-  MonsterWitch: 2,
-  MonsterCultLeader: 2,
-  MonsterByakhee: 2,
-  MonsterCrawlingOne: 2,
-  MonsterChildOfTheGoat: 2,
-  MonsterDarkDruid: 2,
-  MonsterDarkYoung: 1,
-  MonsterGoatSpawn: 2,
-  MonsterNightgaunt: 2,
-  MonsterDunwichHorror: 1,
-  MonsterWizard: 1,
-  MonsterThrall: 4,
-  MonsterSkeleton: 2,
-  MonsterHiredGun: 2,
-  MonsterLloigor: 1,
-  MonsterStarVampire: 2,
-  MonsterWraith: 2,
-  MonsterWarlock: 2,
-  MonsterDimensionalShambler: 2,
-  MonsterHuntingDeepOne: 2,
-  MonsterFormlessSpawn: 1,
-  MonsterFeatheredSerpent: 2,
-  MonsterTempleGuardian: 2,
-  MonsterSerpentPerson: 3,
-  MonsterAncientBasilisk: 1,
-};
+export { lookups, richTagProblems, uiBox, uiYPositionFor, type RichTagProblem };
 
-function isColor(value: string): boolean {
-  const v = value.trim().replace(/^"+|"+$/g, '');
-  return COLOR_NAMES.has(v.toLowerCase()) || /^#[0-9A-Fa-f]{6}([0-9A-Fa-f]{2})?$/.test(v);
-}
-
-const isTrue = (value: string | undefined) => (value ?? '').trim().toLowerCase() === 'true';
-const words = (value: string | undefined) => (value ?? '').split(' ').filter((w) => w !== '');
-
-/**
- * The lookups of a text as LocalizationRead.DictLookup finds them: "{dict:" for any dictionary loaded, then on to the
- * bracket that closes it. The key is all of it, or what comes before the first ':' outside brackets when it holds
- * brackets (DictQuery). A key of null is a lookup that is never closed, where DictLookup reads past the end and throws.
- */
-export function lookups(text: string, dictionaries: readonly string[]): { dict: string; key: string | null }[] {
-  const found: { dict: string; key: string | null }[] = [];
-  const pattern = new RegExp('\\{(' + dictionaries.map((d) => d.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|') + '):', 'g');
-  for (const m of text.matchAll(pattern)) {
-    // DictLookup takes every dictionary's name to have three letters, and looks for the end from the second character on
-    const start = m.index + 5;
-    const dict = text.substring(m.index + 1, m.index + 4);
-    let level = 1;
-    let end = start;
-    while (level > 0 && end < text.length) {
-      end++;
-      if (text[end] === '{') level++;
-      if (text[end] === '}') level--;
-    }
-    if (level > 0) {
-      found.push({ dict, key: null });
-      continue;
-    }
-    const input = text.substring(start, end);
-    let key = input;
-    if (input.includes('{')) {
-      let depth = 0;
-      for (let i = 0; i < input.length; i++) {
-        if (input[i] === '{') depth++;
-        if (input[i] === '}') depth--;
-        if (input[i] === ':' && depth === 0) {
-          key = input.substring(0, i);
-          break;
-        }
-      }
-    }
-    found.push({ dict, key });
-  }
-  return found;
-}
-
-/** The tags of Unity's rich text, which Valkyrie's texts use (the app's RichText reads the same ones). */
-const RICH_TAG = /<(\/?)(b|i|color|size)(?:=([^>]*))?>/gi;
-/** The colour names of Unity's rich text; any other colour is #RGB, #RGBA, #RRGGBB or #RRGGBBAA. */
-const RICH_COLOURS = new Set(['aqua', 'black', 'blue', 'brown', 'cyan', 'darkblue', 'fuchsia', 'gray', 'green', 'grey', 'lightblue', 'lime', 'magenta', 'maroon', 'navy', 'olive', 'orange', 'purple', 'red', 'silver', 'teal', 'white', 'yellow']);
-const richColour = (colour: string) => /^#(?:[0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$/i.test(colour) || RICH_COLOURS.has(colour.toLowerCase());
-
-/** A rich text tag out of place: what is wrong, the tag, and the tag it closes before (crossed) or the colour. */
-export interface RichTagProblem {
-  kind: 'stray' | 'crossed' | 'unclosed' | 'quoted' | 'colour';
-  tag: string;
-  detail: string;
-}
-
-/**
- * The rich text tags out of place in a text, as the skill's validator reads them (rich_text_problems): a closing tag
- * with nothing open to close (stray); one that closes before a tag opened inside it, which it closes too (crossed);
- * tags never closed (unclosed, their format goes on to the end); a colour Unity does not know, or a good one in quotes.
- */
-export function richTagProblems(text: string): RichTagProblem[] {
-  const found: RichTagProblem[] = [];
-  const open: string[] = [];
-  for (const m of text.matchAll(RICH_TAG)) {
-    const tag = m[2]!.toLowerCase();
-    if (!m[1]) {
-      open.push(tag);
-      if (tag !== 'color') continue;
-      const colour = (m[3] ?? '').trim();
-      if (colour.length > 2 && colour.startsWith('"') && colour.endsWith('"') && richColour(colour.slice(1, -1).replace(/^"+|"+$/g, ''))) found.push({ kind: 'quoted', tag, detail: colour });
-      else if (!richColour(colour)) found.push({ kind: 'colour', tag, detail: colour });
-    } else if (!open.includes(tag)) {
-      found.push({ kind: 'stray', tag, detail: '' });
-    } else {
-      if (open.at(-1) !== tag) found.push({ kind: 'crossed', tag, detail: open.at(-1)! });
-      while (open.pop() !== tag);
-    }
-  }
-  for (const tag of open) found.push({ kind: 'unclosed', tag, detail: '' });
-  return found;
-}
-
-/**
- * The clues the investigators begin with, said as the skill's validator finds them (CLUES_SAID): the symbol {clue}, or
- * a number (or "no", "sin") before the word in the languages of the store, "Each investigator begins with one Clue".
- */
-const CLUES_SAID = new RegExp(
-  '\\{clue\\}|\\b(?:\\d+|un[ao]?|dos|tres|cuatro|cinco|one|two|three|four|five|zero|cero|um|uma|dois|duas|três|deux|trois|quatre|due|tre|quattro|sin|sem|sans|senza|without|no)' +
-    '\\s+(?:fichas?\\s+de\\s+|marcador(?:es)?\\s+de\\s+|<[^>]*>\\s*)*(?:pistas?|clues?|indices?|indizi|wskazów\\w*|улик\\w*)',
-  'i',
-);
-/** A {qst:} lookup and its key, before any parameter (the validator's QST_SIMPLE). */
-const QST_SIMPLE = /\{qst:([^{}:]+)[^{}]*\}/g;
-
-/**
- * A phrase that sends the table to what the app shows to say where something goes, which the app already shows (the
- * skill's formato-textos.md §3; the validator's APP_SHOWN): "como se ve en la app", "as shown in the app".
- */
-const APP_SHOWN = new RegExp(
-  '\\b(?:tal\\s+(?:y\\s+)?)?como\\s+(?:se\\s+)?(?:ve|ves|veis|vemos|muestra|indica|aparece|sale|ense[ñn]a)n?\\s+en\\s+(?:la\\s+)?(?:app|aplicaci[óo]n|pantalla)\\b' +
-    '|\\bseg[úu]n\\s+(?:se\\s+)?(?:ve|muestra|indica)n?\\s+en\\s+(?:la\\s+)?(?:app|aplicaci[óo]n|pantalla)\\b' +
-    '|\\bas\\s+(?:shown|seen|displayed|indicated|pictured)\\s+(?:in|on)\\s+the\\s+(?:app|application|screen)\\b',
-  'i',
-);
-
-/**
- * Mansions' phase bar (NextStageButton): from the first tile on, its buttons and the phase's name take the bottom 2.5 of
- * the screen's 30 units of height, the name from 28.2. As fractions of the height, from the top:
- */
-const PHASE_BAR = 27.5 / 30;
-const PHASE_NAME = 28.2 / 30;
-
-/** A number of a UI element as Valkyrie's float.TryParse reads it, or the fallback when there is none. */
-function uiNumber(data: ReadonlyMap<string, string>, key: string, fallback: number): number {
-  const raw = data.get(key)?.trim() ?? '';
-  const value = raw === '' ? Number.NaN : Number(raw);
-  return Number.isFinite(value) ? value : fallback;
-}
-
-/**
- * How high a UI element sits on the screen, from 0 (top) to 1 (bottom), as Quest.UI places it: with vunits=true it is
- * measured in screen heights; otherwise in widths (16:9), and then only a text's is known (an image's depends on its
- * size in pixels). Null when it is not known. The skill's validator measures it the same (ui_box).
- */
-export function uiBox(data: ReadonlyMap<string, string>, ratio = 16 / 9): [number, number] | null {
-  const text = (data.get('image') ?? '') === '';
-  let height: number;
-  let offset: number;
-  if ((data.get('vunits') ?? '').trim().toLowerCase() === 'true') {
-    height = uiNumber(data, 'size', 1);
-    offset = uiNumber(data, 'yposition', 0);
-  } else if (text) {
-    height = (uiNumber(data, 'size', 1) * ratio) / (uiNumber(data, 'textaspect', 1) || 1);
-    offset = uiNumber(data, 'yposition', 0) * ratio;
-  } else {
-    return null;
-  }
-  const valign = data.get('valign') ?? '';
-  const top = valign === 'top' ? offset : valign === 'bottom' ? 1 - offset - height : offset + (1 - height) / 2;
-  return [top, top + height];
-}
-
-/** The yposition that leaves a UI element's bottom edge at `bottom` (a fraction of the screen's height), raised. */
-export function uiYPositionFor(data: ReadonlyMap<string, string>, bottom: number, box: [number, number], ratio = 16 / 9): number {
-  const height = box[1] - box[0];
-  const valign = data.get('valign') ?? '';
-  let y = valign === 'bottom' ? 1 - bottom : valign === 'top' ? bottom - height : bottom - 0.5 - height / 2;
-  if ((data.get('vunits') ?? '').trim().toLowerCase() !== 'true') y /= ratio;
-  return valign === 'bottom' ? Math.ceil(y * 1000) / 1000 : Math.floor(y * 1000) / 1000;
-}
-
-/** What the checks of one quest look at. */
 export interface QuestCheckInput {
   game: Game;
   files: ScenarioFiles;
