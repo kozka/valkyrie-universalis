@@ -236,6 +236,10 @@ class Event extends QuestComponent {
   quotaVar = '';
   audio = '';
   music: string[] = [];
+  targetTile = '';
+  targetToken = '';
+  hasRelativeOffset = false;
+  relativeOffset = Vector2.zero;
 
   get text_key(): string {
     return this.genKey('text');
@@ -272,6 +276,16 @@ class Event extends QuestComponent {
     // Should the target location by highlighted?
     if (data.has('highlight')) {
       this.highlight = boolTryParse(data.get('highlight')).value;
+    }
+    if (data.has('targettile')) {
+      this.targetTile = data.get('targettile')!;
+    }
+    if (data.has('targettoken')) {
+      this.targetToken = data.get('targettoken')!;
+    }
+    if ((this.targetTile.length > 0 || this.targetToken.length > 0) && this.locationSpecified) {
+      this.hasRelativeOffset = true;
+      this.relativeOffset = this.location;
     }
 
     this.buttons = [];
@@ -433,6 +447,12 @@ class Event extends QuestComponent {
 
     if (this.highlight) {
       r += 'highlight=true' + nl;
+    }
+    if (this.targetTile.length > 0) {
+      r += 'targettile=' + this.targetTile + nl;
+    }
+    if (this.targetToken.length > 0) {
+      r += 'targettoken=' + this.targetToken + nl;
     }
 
     r += 'buttons=' + this.buttons.length + nl;
@@ -888,6 +908,7 @@ class Spawn extends Event {
   unique = false;
   uniqueHealthBase = 0;
   uniqueHealthHero = 0;
+  activationDelay = 0;
   mTypes: string[] = [];
   mTraitsRequired: string[] = [];
   mTraitsPool: string[] = [];
@@ -982,6 +1003,9 @@ class Spawn extends Event {
     if (data.has('uniquehealthhero')) {
       this.uniqueHealthHero = parseInvariantFloat(data.get('uniquehealthhero'));
     }
+    if (data.has('activationdelay')) {
+      this.activationDelay = intTryParse(data.get('activationdelay')).value;
+    }
   }
 
   // When changing the name placement event need to update in array
@@ -1045,6 +1069,9 @@ class Spawn extends Event {
 
     if (this.activated) {
       r += 'activated=true' + nl;
+    }
+    if (this.activationDelay > 0) {
+      r += 'activationdelay=' + this.activationDelay + nl;
     }
     return r;
   }

@@ -69,7 +69,7 @@ export class RoundControllerMoM extends RoundController {
     const notActivated: number[] = [];
     // Get the index of all monsters that haven't activated
     for (let i = 0; i < quest.monsters.length; i++) {
-      if (!quest.monsters[i]!.activated) {
+      if (quest.monsters[i]!.canActivate()) {
         const monsterData = quest.monsters[i]!.monsterData;
         const qm = monsterData instanceof QuestMonster ? monsterData : null;
         if (
@@ -178,10 +178,7 @@ export class RoundControllerMoM extends RoundController {
 
     //  Clear monster activations
     for (const m of quest.monsters) {
-      m.activated = false;
-      m.minionStarted = false;
-      m.masterStarted = false;
-      m.currentActivation = null;
+      m.resetForNextRound();
     }
 
     // Advance to next round
