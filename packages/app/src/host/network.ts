@@ -4,7 +4,22 @@
 // a server of ours. Not ported from Valkyrie.
 import type { HTTPReply } from '@universalis/engine';
 import { devLog } from './devLog.ts';
-import { readableUrl } from './storeAddress.ts';
+import { readableUrl as toStoreReadableUrl } from './storeAddress.ts';
+
+/**
+ * Validates that a network URL uses `https:`, or `http:` only for `localhost` or `127.0.0.1`,
+ * and rewrites store addresses (such as GitLab raw URLs) into CORS-readable URLs.
+ */
+export function readableUrl(url: string): string {
+  const parsed = new URL(url);
+  if (parsed.protocol === 'https:') {
+    return toStoreReadableUrl(url);
+  }
+  if (parsed.protocol === 'http:' && (parsed.hostname === 'localhost' || parsed.hostname === '127.0.0.1')) {
+    return toStoreReadableUrl(url);
+  }
+  throw new Error(`Disallowed URL scheme: ${parsed.protocol}`);
+}
 
 /** Not in Valkyrie: how long a list or text may take in all, and a download without a byte, before they are given up. */
 const TEXT_TIMEOUT_MS = 30_000;
@@ -38,7 +53,7 @@ export async function sendText(url: string): Promise<HTTPReply> {
  */
 export async function postForm(url: string, fields: [string, string][]): Promise<HTTPReply> {
   try {
-    await fetch(url, { method: 'POST', mode: 'no-cors', body: new URLSearchParams(fields) });
+    await fetch(readableUrl(url), { method: 'POST', mode: 'no-cors', body: new URLSearchParams(fields) });
     devLog('stats', url, 'posted');
     return { text: '' };
   } catch (error) {
