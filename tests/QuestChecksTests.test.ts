@@ -471,4 +471,12 @@ describe('QuestChecksTests (Descent)', () => {
     expect(found('event1=Second/quest.ini')).toContainEqual({ level: 'breaks', code: 'var-one-char', where: '', params: { variable: 'x' } });
     expect(found('event1=')).toContainEqual({ level: 'hint', code: 'var-one-char', where: '', params: { variable: 'x' } });
   });
+
+  it('CheckConstants_IsColorAcceptsNamedAndHexColors', async () => {
+    const { isColor } = await import('../packages/engine/src/QuestEditor/checks/checkConstants.ts');
+    expect(isColor('Red')).toBe(true);
+    expect(isColor('"#ff00aa"')).toBe(true);
+    expect(isColor('#11223344')).toBe(true);
+    expect(isColor('not-a-color')).toBe(false);
+  });
 });
