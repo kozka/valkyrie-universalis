@@ -245,6 +245,20 @@ export function setTilt(value: Tilt): void {
  */
 const THEME_RESET = '2026-10-12';
 
+/** The id of the last news the player has seen (whatsNew/WhatsNew.tsx). */
+export function seenNews(): string {
+  return setting('newsSeen');
+}
+
+export function setSeenNews(id: string): void {
+  save('newsSeen', id);
+}
+
+/** Whether the app has never started here: to be asked before resetThemeOnce, which leaves its mark on every start. */
+export function firstStart(): boolean {
+  return setting('themeReset') === '';
+}
+
 /** Puts the default theme back once per THEME_RESET (see there). */
 export function resetThemeOnce(): void {
   if (setting('themeReset') === THEME_RESET) return;
@@ -261,7 +275,7 @@ export function resetThemeOnce(): void {
  */
 export function resetOptions(): void {
   const game = Game.get();
-  const kept = new Map([['themeReset', setting('themeReset')]]);
+  const kept = new Map(['themeReset', 'newsSeen'].map((key) => [key, setting(key)]));
   game.config.data.remove(SECTION);
   for (const [key, value] of kept) if (value !== '') game.config.data.add(SECTION, key, value);
   for (const key of ['music', 'effects', 'viewLock']) game.config.data.remove('UserConfig', key);

@@ -480,3 +480,5 @@ PACK_ADD,Přidat do mé sbírky
 PACK_HAVE,V mé sbírce
 PACK_COMMUNITY,Vytvořeno fanoušky
 PACK_NOTE,Texty napsané pro tuto aplikaci. Obrázky pocházejí z vašeho importu; bez něj jsou vidět iniciály.
+WHATS_NEW,Novinky
+WHATS_NEW_OK,Rozumím

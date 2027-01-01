@@ -479,3 +479,5 @@ PACK_ADD,Add to my collection
 PACK_HAVE,In my collection
 PACK_COMMUNITY,Made by fans
 PACK_NOTE,Texts written for this app. The pictures come from your own import; without it, initials show instead.
+WHATS_NEW,What’s new
+WHATS_NEW_OK,Got it

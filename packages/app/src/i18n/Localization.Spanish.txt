@@ -479,3 +479,5 @@ PACK_ADD,Añadir a mi colección
 PACK_HAVE,En mi colección
 PACK_COMMUNITY,Hecho por fans
 PACK_NOTE,Textos escritos para esta app. Las imágenes salen de tu propia importación; sin ella, se ven las iniciales.
+WHATS_NEW,Novedades
+WHATS_NEW_OK,Entendido

@@ -55,6 +55,7 @@ Estado: ☐ pendiente · ◐ en marcha · ☑ hecho.
 | ☑ | Mirar los escenarios sin la importación | — | Los tres juegos se abren sin ella; se pide al empezar un escenario o continuar una partida, y después se vuelve al escenario (`screens/ImportGate.tsx`, 6 de noviembre de 2026) |
 | ☑ | Expansiones elegidas bien visibles | — | En la colección, las que tiene el jugador van con borde y fondo encendidos y una marca ✓; las otras, apagadas y con la imagen en gris. En Valkyrie solo cambia el color del texto (6 de noviembre de 2026) |
 | ☑ | Qué trae cada expansión | — | En la colección, una (i) a la izquierda de la marca ✓ abre su ficha, como la página de una tienda: de qué va, qué tiene de nuevo, los componentes de la caja, quién viene en ella y los manuales de la web de la editorial. Los textos son de la app (español e inglés; los demás idiomas leen el inglés) y las imágenes, de la importación de cada jugador. Los packs de la comunidad enseñan su descripción y lo que llevan sus ficheros (1 de enero de 2027; `packages/app/src/packInfo/`) |
+| ☑ | Novedades de cada versión | — | Una ventana breve, sin nada técnico, que sale una sola vez en el menú principal tras actualizar (nunca en una partida ni a quien empieza), y el botón «Novedades» del menú para volver a verla. Los textos, en los 13 idiomas, en `packages/app/src/whatsNew/news.json`; kozka aprueba los de cada versión (1 de enero de 2027) |
 
 ## Música
 

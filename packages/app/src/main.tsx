@@ -12,10 +12,11 @@ import { boot } from './host/boot.ts';
 import { devLog, forwardConsoleToDevLog } from './host/devLog.ts';
 import { startPwa } from './host/pwa.ts';
 import { drawStart } from './screens/GameSelectionScreen.tsx';
-import { applyPreferences, resetThemeOnce } from './ui/preferences.ts';
+import { applyPreferences, firstStart, resetThemeOnce } from './ui/preferences.ts';
 import { ReactUI } from './ui/ReactUI.ts';
 import { update } from './ui/store.ts';
 import { uni } from './ui/text.ts';
+import { markNewsSeen } from './whatsNew/WhatsNew.tsx';
 
 forwardConsoleToDevLog();
 devLog('page', location.href, navigator.userAgent);
@@ -41,6 +42,7 @@ if (root) {
 boot(new ReactUI())
   .then((host) => {
     // The colour, felt and board's lean the player chose (config.ini), before the first screen
+    if (firstStart()) markNewsSeen();
     resetThemeOnce();
     applyPreferences();
     drawStart();

@@ -1,0 +1,96 @@
+{
+ "_about": "Lo que cuenta la ventana «Novedades» (WhatsNew.tsx): 3 a 5 frases para jugadores, sin nada técnico; kozka aprueba el texto. Solo se guarda el último cartel. Para el siguiente, se cambian «id» (la versión que lo estrena) y «lines»: sale una vez a quien no haya visto ese «id». Una versión sin nada que contar no toca este fichero. Cada frase lleva su título y su texto en los 13 idiomas de Valkyrie.",
+ "id": "0.37.0",
+ "lines": [
+  {
+   "icon": "📺",
+   "text": {
+    "English": ["Play on your TV.", "Open “Send to the TV” in Options and follow the steps."],
+    "Spanish": ["Juega en la tele.", "Abre «Enviar a la tele» en Opciones y sigue los pasos."],
+    "French": ["Jouez sur la télé.", "Ouvrez « Envoyer sur la télé » dans Options et suivez les étapes."],
+    "German": ["Spielt auf dem Fernseher.", "Öffne „An den Fernseher senden“ in den Optionen und folge den Schritten."],
+    "Italian": ["Gioca sulla TV.", "Apri «Invia alla TV» in Opzioni e segui i passaggi."],
+    "Portuguese": ["Jogue na TV.", "Abra «Enviar para a TV» em Opções e siga os passos."],
+    "Polish": ["Graj na telewizorze.", "Otwórz „Wyślij na telewizor” w Opcjach i postępuj zgodnie z instrukcjami."],
+    "Czech": ["Hrajte na televizi.", "Otevřete „Poslat do televize“ ve Volbách a postupujte podle pokynů."],
+    "Russian": ["Играйте на телевизоре.", "Откройте «Отправить на телевизор» в настройках и следуйте указаниям."],
+    "Ukrainian": ["Грайте на телевізорі.", "Відкрийте «Надіслати на телевізор» у налаштуваннях і виконайте вказівки."],
+    "Japanese": ["テレビで遊べます。", "オプションの「テレビに送る」を開き、手順に従ってください。"],
+    "Korean": ["TV로 플레이하세요.", "옵션에서 ‘TV로 보내기’를 열고 안내를 따르세요."],
+    "Chinese": ["在電視上遊玩。", "在設置中打開「傳送到電視」，然後按照步驟操作。"]
+   }
+  },
+  {
+   "icon": "📦",
+   "text": {
+    "English": ["Get to know your expansions.", "Press the (i) in Select Content to see what each one brings."],
+    "Spanish": ["Conoce tus expansiones.", "Pulsa la (i) en Mi Colección para ver qué trae cada una."],
+    "French": ["Découvrez vos extensions.", "Appuyez sur le (i) dans « Choisir du contenu » pour voir ce que chacune apporte."],
+    "German": ["Lerne deine Erweiterungen kennen.", "Tippe unter „Inhalt wählen“ auf das (i), um zu sehen, was jede enthält."],
+    "Italian": ["Scopri le tue espansioni.", "Premi la (i) in «Seleziona Contenuto» per vedere cosa contiene ognuna."],
+    "Portuguese": ["Conheça suas expansões.", "Toque no (i) em «Selecionar Conteúdo» para ver o que cada uma traz."],
+    "Polish": ["Poznaj swoje dodatki.", "Naciśnij (i) w „Wybierz Zawartość”, aby zobaczyć, co zawiera każdy z nich."],
+    "Czech": ["Poznejte svá rozšíření.", "Stiskněte (i) ve „Výběr obsahu“ a uvidíte, co které přináší."],
+    "Russian": ["Узнайте свои дополнения.", "Нажмите (i) в разделе «Моя коллекция», чтобы увидеть, что есть в каждом."],
+    "Ukrainian": ["Дізнайтеся більше про свої доповнення.", "Натисніть (i) у розділі «Обрати контент», щоб побачити, що є в кожному."],
+    "Japanese": ["拡張の中身がわかります。", "「コンテンツを選択」の (i) を押すと、それぞれの内容を見られます。"],
+    "Korean": ["확장의 구성을 알아보세요.", "‘보유 게임 선택’에서 (i)를 누르면 각 확장의 내용을 볼 수 있습니다."],
+    "Chinese": ["認識你的擴充。", "在「選擇擴充」中按 (i)，查看每個擴充的內容。"]
+   }
+  },
+  {
+   "icon": "💥",
+   "text": {
+    "English": ["Bosses make an entrance.", "You will feel it at the table."],
+    "Spanish": ["Los jefes llegan a lo grande.", "Lo notarás en la mesa."],
+    "French": ["Les boss soignent leur entrée.", "Vous le sentirez à la table."],
+    "German": ["Bosse haben ihren großen Auftritt.", "Das spürt ihr am Tisch."],
+    "Italian": ["I boss fanno un ingresso in grande stile.", "Lo sentirete al tavolo."],
+    "Portuguese": ["Os chefes chegam em grande estilo.", "Você vai sentir na mesa."],
+    "Polish": ["Bossowie wkraczają z hukiem.", "Poczujecie to przy stole."],
+    "Czech": ["Bossové přicházejí ve velkém stylu.", "U stolu to poznáte."],
+    "Russian": ["Боссы появляются с размахом.", "Вы почувствуете это за столом."],
+    "Ukrainian": ["Боси з’являються з розмахом.", "Ви відчуєте це за столом."],
+    "Japanese": ["ボスの登場が派手になりました。", "テーブルで実感できます。"],
+    "Korean": ["보스가 화려하게 등장합니다.", "테이블에서 느껴질 거예요."],
+    "Chinese": ["首領登場更有氣勢。", "你在桌邊就能感受到。"]
+   }
+  },
+  {
+   "icon": "🔧",
+   "text": {
+    "English": ["Fewer hang-ups.", "We have fixed two faults that could stop a game."],
+    "Spanish": ["Menos bloqueos.", "Hemos arreglado dos fallos que podían parar la partida."],
+    "French": ["Moins de blocages.", "Nous avons corrigé deux erreurs qui pouvaient arrêter la partie."],
+    "German": ["Weniger Hänger.", "Wir haben zwei Fehler behoben, die eine Partie anhalten konnten."],
+    "Italian": ["Meno blocchi.", "Abbiamo corretto due errori che potevano fermare la partita."],
+    "Portuguese": ["Menos travamentos.", "Corrigimos duas falhas que podiam parar a partida."],
+    "Polish": ["Mniej zawieszeń.", "Naprawiliśmy dwa błędy, które mogły zatrzymać grę."],
+    "Czech": ["Méně zaseknutí.", "Opravili jsme dvě chyby, které mohly zastavit hru."],
+    "Russian": ["Меньше зависаний.", "Мы исправили две ошибки, которые могли остановить игру."],
+    "Ukrainian": ["Менше зависань.", "Ми виправили дві помилки, які могли зупинити гру."],
+    "Japanese": ["止まりにくくなりました。", "ゲームが止まることのある不具合を2件修正しました。"],
+    "Korean": ["멈춤이 줄었습니다.", "게임이 멈출 수 있던 오류 두 가지를 고쳤습니다."],
+    "Chinese": ["更少卡住。", "我們修正了兩個可能讓遊戲中斷的錯誤。"]
+   }
+  },
+  {
+   "icon": "✏️",
+   "text": {
+    "English": ["Do you create scenarios?", "The editor now has templates and a gallery of pictures and sounds."],
+    "Spanish": ["¿Creas escenarios?", "El editor estrena plantillas y galería de imágenes y sonidos."],
+    "French": ["Vous créez des scénarios ?", "L’éditeur propose désormais des modèles et une galerie d’images et de sons."],
+    "German": ["Erstellst du Szenarien?", "Der Editor hat jetzt Vorlagen und eine Galerie für Bilder und Klänge."],
+    "Italian": ["Crei scenari?", "L’editor ha ora modelli e una galleria di immagini e suoni."],
+    "Portuguese": ["Você cria cenários?", "O editor agora tem modelos e uma galeria de imagens e sons."],
+    "Polish": ["Tworzysz scenariusze?", "Edytor ma teraz szablony oraz galerię obrazów i dźwięków."],
+    "Czech": ["Tvoříte scénáře?", "Editor má nově šablony a galerii obrázků a zvuků."],
+    "Russian": ["Создаёте сценарии?", "В редакторе появились шаблоны и галерея изображений и звуков."],
+    "Ukrainian": ["Створюєте сценарії?", "У редакторі з’явилися шаблони та галерея зображень і звуків."],
+    "Japanese": ["シナリオを作りますか？", "エディターにテンプレートと、画像と音のギャラリーが加わりました。"],
+    "Korean": ["시나리오를 만드시나요?", "편집기에 템플릿과 그림·소리 갤러리가 생겼습니다."],
+    "Chinese": ["你會創作劇本嗎？", "編輯器新增了範本，以及圖片和聲音庫。"]
+   }
+  }
+ ]
+}

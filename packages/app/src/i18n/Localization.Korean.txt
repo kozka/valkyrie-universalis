@@ -480,3 +480,5 @@ PACK_ADD,내 컬렉션에 추가
 PACK_HAVE,내 컬렉션에 있음
 PACK_COMMUNITY,팬 제작
 PACK_NOTE,이 앱을 위해 쓴 글입니다. 그림은 직접 가져온 데이터에서 나오며, 없으면 머리글자가 표시됩니다.
+WHATS_NEW,새로운 소식
+WHATS_NEW_OK,확인

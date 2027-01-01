@@ -480,3 +480,5 @@ PACK_ADD,加入我的收藏
 PACK_HAVE,已在我的收藏中
 PACK_COMMUNITY,粉丝制作
 PACK_NOTE,文字为本应用撰写。图片来自您自己的导入；没有导入时显示首字母。
+WHATS_NEW,最新消息
+WHATS_NEW_OK,知道了

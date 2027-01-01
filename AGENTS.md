@@ -87,6 +87,7 @@ These are Valkyrie's own principles, kept so that its maintainers feel at home.
 - `iniciar.bat` (`tools/start.mjs`) starts the app on Windows and runs `npm install` whenever the lockfile changed; keep it working there. The dev server keeps port 5173 (`strictPort`), because the browser keeps the player's data per origin, port included.
 - The repository has no Prettier configuration: `npx prettier` alone rewrites a file in double quotes at 80 columns. If a file needs formatting, `--single-quote --print-width 200 --object-wrap collapse` comes closest to the code's style (8 November 2026).
 - The version on the start screen is `packages/app/package.json`'s (`__APP_VERSION__`, set in `vite.config.ts`); change the root `package.json` and `package-lock.json` with it.
+- When a version brings something players notice, its news go in `packages/app/src/whatsNew/news.json` (a new `id`, three to five plain lines in the 13 languages), once kozka has approved the words; the window then opens once for everyone who had the app.
 - Vercel's build server looked for the site in `dist/` at the repository root whatever `vercel.json` and the dashboard said (9 October 2026), while `vercel build` on a machine honoured them: Vite writes the site there (`build.outDir` in `packages/app/vite.config.ts`), and `vercel.json` says the same.
 
 ### Language and git

@@ -480,3 +480,5 @@ PACK_ADD,Dodaj do mojej kolekcji
 PACK_HAVE,W mojej kolekcji
 PACK_COMMUNITY,Stworzone przez fanów
 PACK_NOTE,Teksty napisane dla tej aplikacji. Obrazy pochodzą z twojego importu; bez niego widać inicjały.
+WHATS_NEW,Nowości
+WHATS_NEW_OK,Rozumiem

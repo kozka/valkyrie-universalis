@@ -16,6 +16,7 @@ import { uni, val } from '../ui/text.ts';
 import { openContentSelect } from './ContentSelectScreen.tsx';
 import { openContentSelectDownload } from './ContentSelectDownloadScreen.tsx';
 import { hasDoomPack, playingDoom } from './doom.ts';
+import { WhatsNew, newsSeen } from '../whatsNew/WhatsNew.tsx';
 import { Backdrop } from '../themes/Backdrop.tsx';
 import { IgorButton } from '../igor/Igor.tsx';
 import { openScenarioWhenListed } from './QuestSelectionScreen.tsx';
@@ -119,6 +120,7 @@ function GameTitle({ type }: { type: string }) {
 export function MainMenuScreen() {
   useUI((s) => s.revision);
   const [editorWarning, setEditorWarning] = useState(false);
+  const [whatsNew, setWhatsNew] = useState(() => !newsSeen());
   const game = Game.get();
   return (
     <main className="screen main-menu">
@@ -169,6 +171,10 @@ export function MainMenuScreen() {
         <button type="button" className="menu-entry" onClick={() => openRulesHelp()}>
           {uni('RULES_HELP')}
         </button>
+        {/* Not in Valkyrie: what the last versions brought, which also opens by itself once (whatsNew/WhatsNew.tsx) */}
+        <button type="button" className="menu-entry" onClick={() => setWhatsNew(true)}>
+          {uni('WHATS_NEW')}
+        </button>
         <button type="button" className="menu-entry" onClick={() => run(about)}>
           {val('ABOUT')}
         </button>
@@ -182,6 +188,7 @@ export function MainMenuScreen() {
       </footer>
       <RulesHelp />
       {editorWarning && <EditorWarning enter={enterEditor} back={() => setEditorWarning(false)} />}
+      {whatsNew && <WhatsNew close={() => setWhatsNew(false)} />}
       {/* Not in Valkyrie: Igor, who recommends adventures and tells the news, for Mansions (igor/Igor.tsx) */}
       <IgorButton
         go={(key) => {
