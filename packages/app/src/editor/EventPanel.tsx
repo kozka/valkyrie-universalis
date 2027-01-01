@@ -31,6 +31,7 @@ import { openInCampaign, useEditor } from './editorState.ts';
 import { Swatch } from './Colours.tsx';
 import { TypedText } from './fields.tsx';
 import { AddPick, Pick } from './Pick.tsx';
+import { PlaceOnMap, located } from './PlaceOnMap.tsx';
 import { change, currentSession, select, undoSteps } from './session.ts';
 import { ListenButton } from './sounds.tsx';
 import { edi } from './text.ts';
@@ -95,7 +96,7 @@ export function Minus({ label, onClick }: { label: string; onClick: () => void }
 function Ask({ label, onDone, onCancel }: { label: string; onDone: (text: string) => void; onCancel: () => void }) {
   const [text, setText] = useState('');
   return (
-    <span className="editor-inline">
+    <span className="editor-inline editor-ask">
       <input autoFocus aria-label={label} placeholder={label} value={text} onChange={(e) => setText(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && onDone(text)} />
       <button type="button" className="button" onClick={() => onDone(text)}>
         {CommonStringKeys.OK.translate()}
@@ -183,18 +184,22 @@ export function Tests({ name, testable, after }: { name: string; testable: ITest
           );
           if (tc instanceof VarOperation) {
             return (
-              <li key={i} className="editor-inline">
-                {arrows}
-                <code>{tc.var}</code>
-                <select className="editor-op" aria-label={val('OP')} value={tc.operation} onChange={(e) => act(() => EditorComponentVarTestsUtil.selectSetOp(tc, e.target.value))}>
-                  {[...new Set([tc.operation, ...TEST_OPERATIONS])].map((o) => (
-                    <option key={o} value={o}>
-                      {o}
-                    </option>
-                  ))}
-                </select>
-                <Value name={name} op={tc} />
-                <Minus label={CommonStringKeys.DELETE.translate()} onClick={() => act(() => EditorComponentVarTestsUtil.removeOp(tests, i))} />
+              <li key={i} className="editor-variable">
+                <span className="editor-inline">
+                  {arrows}
+                  <code>{tc.var}</code>
+                </span>
+                <span className="editor-inline editor-variable-set">
+                  <select className="editor-op" aria-label={val('OP')} value={tc.operation} onChange={(e) => act(() => EditorComponentVarTestsUtil.selectSetOp(tc, e.target.value))}>
+                    {[...new Set([tc.operation, ...TEST_OPERATIONS])].map((o) => (
+                      <option key={o} value={o}>
+                        {o}
+                      </option>
+                    ))}
+                  </select>
+                  <Value name={name} op={tc} />
+                  <Minus label={CommonStringKeys.DELETE.translate()} onClick={() => act(() => EditorComponentVarTestsUtil.removeOp(tests, i))} />
+                </span>
               </li>
             );
           }
@@ -241,17 +246,19 @@ function Assignments({ name, testable }: { name: string; testable: ITestable }) 
     <div className="editor-tests">
       <ol>
         {testable.operations!.map((op, i) => (
-          <li key={i} className="editor-inline">
+          <li key={i} className="editor-variable">
             <code>{op.var}</code>
-            <select className="editor-op" aria-label={val('OP')} value={op.operation} onChange={(e) => edit(name, () => EditorComponentVarTestsUtil.selectSetOp(op, e.target.value))}>
-              {[...new Set([op.operation, ...ASSIGN_OPERATIONS])].map((o) => (
-                <option key={o} value={o}>
-                  {o}
-                </option>
-              ))}
-            </select>
-            <Value name={name} op={op} />
-            <Minus label={CommonStringKeys.DELETE.translate()} onClick={() => edit(name, () => EditorComponentVarTestsUtil.removeAssignOp(testable, op))} />
+            <span className="editor-inline editor-variable-set">
+              <select className="editor-op" aria-label={val('OP')} value={op.operation} onChange={(e) => edit(name, () => EditorComponentVarTestsUtil.selectSetOp(op, e.target.value))}>
+                {[...new Set([op.operation, ...ASSIGN_OPERATIONS])].map((o) => (
+                  <option key={o} value={o}>
+                    {o}
+                  </option>
+                ))}
+              </select>
+              <Value name={name} op={op} />
+              <Minus label={CommonStringKeys.DELETE.translate()} onClick={() => edit(name, () => EditorComponentVarTestsUtil.removeAssignOp(testable, op))} />
+            </span>
           </li>
         ))}
       </ol>
@@ -545,6 +552,7 @@ export function EventPanel({ event }: { event: QuestData.Event }) {
             </select>
           </Row>
         )}
+        {located(event) && <PlaceOnMap component={event} />}
         <Row label={val('QUOTA')}>
           <span className="editor-inline editor-quota">
             {event.quotaVar.length === 0 ? (

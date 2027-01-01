@@ -2,7 +2,9 @@
 // moment under a warm halo, with two faint rings growing from it, as the official app outlines what it places (Valkyrie
 // issues 696 and 256), and while the event that placed it is still on screen a fainter halo stays under it, so that it
 // can be found once the window is read (29 October 2026); a token taken
-// away does not vanish at once but swells, reddens and fades. Neither changes the game: only the drawing.
+// away does not vanish at once but swells, reddens and fades. A boss's comes down on the board as if slammed on a table
+// (1 January 2027): it falls, the tokens around it hop, and its halo and rings are red. None changes the game: only the
+// drawing.
 import { Container, Texture } from 'pixi.js';
 import type { GameObject } from '@universalis/engine';
 import { createQuad, destroyQuad, placeQuad, type Quad } from './perspective.ts';
@@ -21,6 +23,18 @@ export const SHOW_PLACED = 'universalis:show-placed';
 /** How long one ring takes to grow and go, and how many follow each other. */
 const RIPPLE = 1.4;
 const RIPPLES = 2;
+
+/** How long a boss's token takes to fall on the board; play.css's epic-shake-3 waits as long. */
+const FALL = 0.28;
+/** How high it falls from, as how much bigger it looks. */
+const HEIGHT = 1.3;
+/** How long it and the other tokens take to lie still again. */
+const SETTLE = 0.45;
+/** How much the other tokens hop, and how far the blow reaches, in board units. */
+const HOP = 0.1;
+const REACH = 9;
+/** The red of a boss's halo and rings. */
+const BOSS = 0xff3a28;
 
 let halo: Texture | null = null;
 let ring: Texture | null = null;
@@ -60,6 +74,11 @@ function haloTexture(): Texture {
   g.fillRect(0, 0, size, size);
   halo = Texture.from(canvas);
   return halo;
+}
+
+interface Landing {
+  of: GameObject;
+  age: number;
 }
 
 interface Shine {
@@ -111,6 +130,8 @@ interface Ripple {
   of: GameObject | null;
   at?: { x: number; y: number; size: number };
   age: number;
+  /** How much it grows, in times its first size. */
+  grow?: number;
 }
 
 interface Vanish {
@@ -129,6 +150,7 @@ export class BoardEffects {
   private vanishes: Vanish[] = [];
   private ripples: Ripple[] = [];
   private tileGlows: TileGlow[] = [];
+  private landings: Landing[] = [];
 
   /** A token has just been placed, while `key`'s window is open: a halo under it, and rings that grow from it. */
   placed(of: GameObject, key: unknown = null): void {
@@ -173,6 +195,55 @@ export class BoardEffects {
     else if (place !== undefined && !lit) this.ring(null, { ...place, size: 1 });
   }
 
+  /**
+   * A boss's token comes down on the board, while `key`'s window is open. Its frame and its picture (`alone` false for
+   * all but one of them) fall together; one halo and its rings are enough.
+   */
+  slammed(of: GameObject, key: unknown, alone: boolean): void {
+    this.landings.push({ of, age: 0 });
+    if (!alone) return;
+    const quad = createQuad(haloTexture());
+    quad.blendMode = 'add';
+    quad.tint = BOSS;
+    quad.alpha = 0;
+    this.under.addChild(quad);
+    this.shines.push({ quad, of, age: -FALL, going: null, from: 0, key });
+    for (let i = 0; i < RIPPLES; i++) {
+      const circle = createQuad(ringTexture());
+      circle.tint = BOSS;
+      circle.alpha = 0;
+      this.over.addChild(circle);
+      this.ripples.push({ quad: circle, of, age: -FALL - i * RIPPLE * 0.3, grow: 2.6 });
+    }
+  }
+
+  /** How a token is drawn while a boss's comes down: how many times its size, and how much of it is seen. */
+  jolt(gameObject: GameObject): { size: number; alpha: number } {
+    let size = 1;
+    let alpha = 1;
+    for (const { of, age } of this.landings) {
+      if (of === gameObject) {
+        if (age < FALL) {
+          const t = age / FALL;
+          // Faster and faster, as what falls
+          size *= 1 + HEIGHT * (1 - t * t);
+          alpha *= Math.min(1, t * 2.5);
+        } else {
+          const t = (age - FALL) / SETTLE;
+          size *= 1 - 0.09 * Math.cos(t * Math.PI * 3) * (1 - t) ** 2;
+        }
+      } else if (age > FALL && !this.landings.some((l) => l.of === gameObject)) {
+        const { position } = gameObject.transform;
+        const from = of.transform.position;
+        const near = 1 - Math.hypot(position.x - from.x, position.y - from.y) / REACH;
+        const t = (age - FALL) / SETTLE;
+        // Up and down once, and a little again
+        if (near > 0) size = Math.max(size, 1 + HOP * near * Math.abs(Math.sin(t * Math.PI * 2)) * (1 - t));
+      }
+    }
+    return { size, alpha };
+  }
+
   private ring(of: GameObject | null, at?: { x: number; y: number; size: number }): void {
     for (let i = 0; i < RIPPLES; i++) {
       const circle = createQuad(ringTexture());
@@ -202,6 +273,9 @@ export class BoardEffects {
       g.quad.alpha = 0.55 * (0.5 - 0.5 * Math.cos((g.age / TILE_GLOW) * Math.PI * 4));
       return true;
     });
+    // A long frame (the boss's picture decoding) does not skip the fall
+    for (const l of this.landings) l.age += Math.min(deltaTime, 0.05);
+    this.landings = this.landings.filter((l) => l.age < FALL + SETTLE && l.of.image !== null);
     this.shines = this.shines.filter((s) => {
       s.age += deltaTime;
       const lingering = key !== null && s.key === key;
@@ -212,7 +286,7 @@ export class BoardEffects {
       }
       // Two slow breaths, then it fades, down to the lingering glow while a window is open, or out
       const fading = Math.max(0, s.age - SHINE * 0.6) / (SHINE * 0.4);
-      let alpha = Math.min(1, s.age * 4) * (1 - Math.min(1, fading) * (1 - (lingering ? LINGER : 0)));
+      let alpha = Math.max(0, Math.min(1, s.age * 4)) * (1 - Math.min(1, fading) * (1 - (lingering ? LINGER : 0)));
       if (s.age >= SHINE) {
         if (lingering && s.going === null) alpha = LINGER * (0.8 + 0.2 * Math.cos((s.age - SHINE) * 1.6));
         else {
@@ -246,7 +320,7 @@ export class BoardEffects {
       const t = r.age / RIPPLE;
       const position = r.of !== null ? r.of.transform.position : r.at!;
       const start = image !== null ? Math.max(image.sizeDelta.x, image.sizeDelta.y) * scale : r.at!.size;
-      const size = start * (0.9 + 1.6 * t);
+      const size = start * (0.9 + (r.grow ?? 1.6) * t);
       placeQuad(r.quad, position.x, position.y, 0, size, size);
       r.quad.alpha = 0.7 * (1 - t) * Math.min(1, t * 6);
       return true;
@@ -279,6 +353,7 @@ export class BoardEffects {
       v.baked?.destroy(true);
     }
     this.shines = [];
+    this.landings = [];
     this.vanishes = [];
     this.under.destroy();
     this.over.destroy();

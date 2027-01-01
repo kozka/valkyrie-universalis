@@ -35,6 +35,8 @@ healthperhero=2
 
 [SpawnBoss]
 monster=CustomMonsterBoss
+xposition=1.75
+yposition=-1.75
 buttons=1
 event1=
 
@@ -78,18 +80,40 @@ async function start(page: Page, apart: boolean): Promise<void> {
   await expect(page.locator('.dialog-layer .event-window')).toContainText('niebla');
 }
 
-test("fills the screen with a boss as it comes, and only marks a cultist's icon", async ({ page }, testInfo) => {
+test("brings a boss's token down on the board with a shake, in view at once, and only marks a cultist's icon", async ({ page }, testInfo) => {
   test.skip(testInfo.project.name !== 'desktop', 'One screen is enough');
   await start(page, false);
+  /** How big and how clear the boss's token is drawn, beside how it lies still (1 and 1). */
+  const token = () =>
+    page.evaluate(`import('/src/board/Board.ts').then(({ shownBoard }) => {
+      const [object, drawn] = [...shownBoard().drawn].find(([o]) => o.name === 'MonsterSpawn') ?? [];
+      return object === undefined ? null : { size: drawn.placed[3] / object.image.sizeDelta.x, alpha: drawn.quad.alpha };
+    })`);
+  // The board's clock stopped, to look at the fall a moment at a time
+  const tick = (times: number) =>
+    page.evaluate(`import('/src/board/Board.ts').then(({ shownBoard }) => {
+      const { ticker } = shownBoard().app;
+      ticker.stop();
+      for (let i = 0; i < ${times}; i++) ticker.update(ticker.lastTime + 40);
+    })`);
+  await tick(0);
   await page.getByRole('button', { name: 'Enfrentarse a lo que viene' }).click();
-  await page.getByRole('button', { name: 'Continuar' }).click();
-  await expect(page.locator('.epic-spawn')).toBeVisible();
+  await tick(1);
+  await expect(page.locator('.dialog-layer .event-window')).toContainText('Aparece el jefe.');
   await expect(page.locator('.board-stage')).toHaveClass(/epic-shake-3/);
   await expect(page.locator('.monster-icon.epic-3')).toBeVisible();
-  // It is never in the way of a press
-  await page.locator('.monster-icon').first().click({ timeout: 1500 });
-  await expect(page.locator('.monster-panel')).toBeVisible();
-  await expect(page.locator('.epic-spawn')).toHaveCount(0, { timeout: 5000 });
+  await tick(2);
+  const falling = (await token()) as { size: number; alpha: number };
+  expect(falling.size).toBeGreaterThan(1.3);
+  for (let i = 1; process.env.SHOTS && i <= 16; i++) {
+    await page.screenshot({ path: `${process.env.SHOTS}/boss-${String(i).padStart(2, '0')}.png` });
+    await tick(1);
+  }
+  await tick(30);
+  expect(await token()).toEqual({ size: 1, alpha: 1 });
+  // Nothing over the screen, where its picture was
+  await expect(page.locator('.epic-spawn')).toHaveCount(0);
+  await page.evaluate("import('/src/board/Board.ts').then(({ shownBoard }) => shownBoard().app.ticker.start())");
   await expect(page.locator('.board-stage')).not.toHaveClass(/epic-shake/);
   await expect(page.locator('.monster-icon.monster-epic')).toHaveCount(0, { timeout: 5000 });
 });
@@ -101,7 +125,6 @@ test('leaves a common monster without the mark', async ({ page }, testInfo) => {
   await page.getByRole('button', { name: 'Continuar' }).click();
   await expect(page.locator('.monster-icon.monster-new')).toBeVisible();
   await expect(page.locator('.monster-icon.monster-epic')).toHaveCount(0);
-  await expect(page.locator('.epic-spawn')).toHaveCount(0);
 });
 
 for (const { name, viewport } of [

@@ -3,13 +3,15 @@
 // its felt, and an outline round the pieces that are chosen, related to it or under the pointer (outline.ts). Here and not in Board.ts, so that the published app has none of it. Not in Valkyrie, whose editor draws no
 // grid.
 import { Container, Texture, type Ticker } from 'pixi.js';
-import { Game } from '@universalis/engine';
+import { Game, type GameObject } from '@universalis/engine';
 import { Board } from '../board/Board.ts';
 import { pixelsPerUnit, positionShowing } from '../board/camera.ts';
 import { createQuad, destroyQuad, placeQuad, type Quad } from '../board/perspective.ts';
 import { TABLE_SIZE } from '../board/table.ts';
 import type { MapMark } from './mapLight.ts';
 import { Outline, type Placement } from './outline.ts';
+import { textureShape } from './pictureShape.ts';
+import { onPiece } from './shape.ts';
 
 /** The steps of the grid, in board units: a tile's (GameType.TileRound) and a piece's (GameType.SelectionRound). */
 export interface GridSteps {
@@ -25,6 +27,8 @@ const GLOW = { chosen: 14, added: 9, removed: 9, hover: 4 };
 /** How long the outline of what was found from a list flashes, in seconds, and how many times. */
 const FLASH = 1.5;
 const FLASHES = 3;
+/** How far from a token or a door, in CSS pixels, a press is still on it. */
+const NEAR = 5;
 
 /** One square of the major step, split by fainter lines into squares of the minor one; each line straddles its edge. */
 function gridTexture(colour: string, steps: GridSteps): Texture {
@@ -92,6 +96,17 @@ export class EditorBoard extends Board {
   /** The piece under the pointer, or none. */
   setHover(name: string | null): void {
     this.hover = name;
+  }
+
+  /** By what is seen of each piece: the empty part of a tile's picture is the tile under it, or the table. */
+  override piecesAt(point: { x: number; y: number }): GameObject[] {
+    const near = NEAR / pixelsPerUnit(Game.get().cc.position.z, this.view());
+    return super.piecesAt(point).filter((gameObject) => {
+      const drawn = this.drawn.get(gameObject);
+      if (drawn === undefined || drawn.quad === null || drawn.placed.length < 5) return true;
+      const shape = textureShape(drawn.quad.texture);
+      return shape === null || onPiece(shape, drawn.placed, point, drawn.token ? near : 0);
+    });
   }
 
   /** The outlines flash, to be found at once; not for who asks for less movement. */

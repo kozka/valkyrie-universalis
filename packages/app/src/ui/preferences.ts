@@ -3,7 +3,7 @@
 // board leans, the size of the text and of the board's pieces, and the advanced switches (docs/peticiones.md). Not
 // ported from Valkyrie.
 import { Game, Quest } from '@universalis/engine';
-import { setBoardCentreFirst, setBoardKeepZoom, setBoardPieceScale, setBoardTilt } from '../board/Board.ts';
+import { setBoardBossLands, setBoardCentreFirst, setBoardKeepZoom, setBoardPieceScale, setBoardTilt } from '../board/Board.ts';
 import { update } from './store.ts';
 
 /** The colours the app and the felt can have. They are theme.css's --tone-… roles. */
@@ -292,4 +292,5 @@ export function applyPreferences(): void {
   setBoardPieceScale(Math.max(PIECE_SIZES[pieceSize()], tv ? PIECE_SIZES.large : 0));
   setBoardKeepZoom(switchOn('keepZoom'));
   setBoardCentreFirst(switchOn('centreFirst'));
+  setBoardBossLands(switchOn('epicSpawns'));
 }

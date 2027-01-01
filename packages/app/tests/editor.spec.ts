@@ -7,7 +7,7 @@
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Locator, type Page } from '@playwright/test';
 import { strToU8, unzipSync, zipSync } from 'fflate';
 import type { BoardProbe } from '../src/board/probe.ts';
 import { EDITOR_PREVIEW } from '../editorPreview.ts';
@@ -620,6 +620,31 @@ test("fills an event as Valkyrie's event panel does, and writes it as Valkyrie w
   await expect(page.getByRole('status')).toHaveText('Guardado.');
 });
 
+test('leaves room for the value of a variable with a long name in a narrow panel, chosen or being typed', async ({ page }) => {
+  await openEditor(page);
+  await page.getByRole('button', { name: 'Nuevo' }).click();
+  await page.getByLabel('Nombre de carpeta del escenario').fill('Estrecho');
+  await page.getByRole('button', { name: 'Crear' }).click();
+  await page.getByRole('button', { name: /Estrecho/ }).click();
+  await page.locator('.editor-components').getByRole('button', { name: '{Nuevo Evento}' }).click();
+  const assign = page.locator('.editor-event-part').filter({ has: page.getByRole('heading', { name: 'Asignar', exact: true }) });
+  await pickFrom(assign.locator('.editor-add'), '{NEW}');
+  await assign.getByLabel('Nombre Variable:').fill('TerceraPuertaDelSotanoAbierta');
+  await assign.getByRole('button', { name: 'Ok' }).click();
+  const narrow = page.locator('.editor-props');
+  await narrow.evaluate((e) => (e.style.width = '260px'));
+  const long = assign.locator('li').first();
+  const inside = async (what: Locator) => {
+    const [box, row] = [(await what.boundingBox())!, (await long.boundingBox())!];
+    expect(box.width).toBeGreaterThan(50);
+    expect(box.x + box.width).toBeLessThanOrEqual(row.x + row.width + 1);
+  };
+  await inside(long.locator('.editor-value'));
+  await pickFrom(long.locator('.editor-value'), '{NUMBER}');
+  await inside(long.getByLabel('Número'));
+  await long.getByRole('button', { name: 'Cancelar' }).click();
+});
+
 test('puts the format of each kind of thing a text says around what is selected, or its example at the caret', async ({ page }) => {
   await openEditor(page);
   await page.getByRole('button', { name: 'Nuevo' }).click();
@@ -1165,6 +1190,15 @@ test("marks on the map where the chosen component is, as Valkyrie's panels do, w
   await expect.poll(marks).toEqual([]);
   await page.locator('.editor-props').getByLabel('Posición').selectOption({ index: 1 });
   await expect.poll(async () => (await marks()).map((mark) => mark.split(' ')[0])).toEqual(['HighlightEventLoc']);
+
+  // The button that places it goes under what the place is for, in When and where, and a press on the map puts it there
+  const when = page.locator('.editor-event-part', { hasText: 'Cuándo y dónde' });
+  await expect(page.locator('.editor-place')).toHaveCount(1);
+  const before = await when.locator('.editor-place code').innerText();
+  await when.getByRole('button', { name: 'Colocar en el mapa' }).click();
+  const spot = await onPage(page, doorX + 2, doorY + 1);
+  await page.mouse.click(spot.x, spot.y);
+  await expect(when.locator('.editor-place code')).not.toHaveText(before);
 
   // The adventure itself: none
   await list.getByRole('button', { name: 'Escenario', exact: true }).click();

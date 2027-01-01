@@ -3,7 +3,8 @@
 // clicks that TokenBoard's buttons take. Each frame does what Game.Update and CameraController do: the quest fades its
 // pieces, the camera moves, and the board shows them. Not ported from Valkyrie, except where noted.
 import { Container, Rectangle, UPDATE_PRIORITY, type Texture, type Ticker, type Application } from 'pixi.js';
-import { Game, Quest, Vector3, type CameraController, type Color, type GameObject, type TokenBoard } from '@universalis/engine';
+import { EventManager, Game, Quest, Vector3, type CameraController, type Color, type GameObject, type TokenBoard } from '@universalis/engine';
+import { tierOf } from '../play/epicSpawn.ts';
 import { run } from '../ui/run.ts';
 import { update, useUI } from '../ui/store.ts';
 import {
@@ -123,6 +124,21 @@ export function setBoardCentreFirst(on: boolean): void {
   centreFirst = on;
 }
 
+/** Not in Valkyrie: whether a boss's token comes down on the board as if slammed on a table (board/effects.ts). */
+let bossLands = true;
+
+export function setBoardBossLands(on: boolean): void {
+  bossLands = on;
+}
+
+/** Whether the event that places monsters now brings a boss (play/epicSpawn.ts). */
+function bossComes(): boolean {
+  if (!bossLands || matchMedia('(prefers-reduced-motion: reduce)').matches) return false;
+  const event = Game.get().currentQuest?.eManager.currentEvent;
+  if (!(event instanceof EventManager.MonsterEvent) || event.cMonster === null) return false;
+  return tierOf(event.cMonster, Game.get().gameType.typeName(), event.qMonster.unique) === 3;
+}
+
 /** Called after every frame of the board, for what follows the quest's fading outside the canvas (quest UI elements). */
 const frameListeners = new Set<() => void>();
 
@@ -154,6 +170,9 @@ export function shownBoard(): Board | null {
 export function boardScreenshot(): Promise<Uint8Array | null> {
   return shown === null ? Promise.resolve(null) : shown.screenshot();
 }
+
+/** A piece that no boss's coming moves. */
+const STILL = { size: 1, alpha: 1 };
 
 /** Unity's Image.color as a tint. */
 function tintOf(c: Color): number {
@@ -538,7 +557,8 @@ export class Board {
           drawn = this.draw(gameObject, components.get(gameObject), layer === this.tokenLayer);
           this.drawn.set(gameObject, drawn);
           if (drawn.quad !== null && this.synced) {
-            if (drawn.marked) this.effects.placed(gameObject, eventOnScreen());
+            if (gameObject.name.startsWith('MonsterSpawn') && bossComes()) this.effects.slammed(gameObject, eventOnScreen(), !gameObject.name.startsWith('MonsterSpawnBorder'));
+            else if (drawn.marked) this.effects.placed(gameObject, eventOnScreen());
             else if (layer === this.tileLayer) {
               const key = eventOnScreen();
               this.newTiles = [...this.newTiles.filter((t) => t.key === key), { of: gameObject, key }];
@@ -612,13 +632,14 @@ export class Board {
       const image = gameObject.image;
       if (quad === null || image === null) continue;
       const { position, rotation } = gameObject.transform;
-      const factor = (gameObject.pulser ? size : 1) * (drawn.token ? pieceScale : 1);
+      const jolt = drawn.token ? this.effects.jolt(gameObject) : STILL;
+      const factor = (gameObject.pulser ? size : 1) * (drawn.token ? pieceScale : 1) * jolt.size;
       const placed = [position.x, position.y, rotation, image.sizeDelta.x * factor, image.sizeDelta.y * factor];
       if (placed.some((v, i) => v !== drawn.placed[i])) {
         placeQuad(quad, placed[0]!, placed[1]!, placed[2]!, placed[3]!, placed[4]!);
         drawn.placed = placed;
       }
-      quad.alpha = image.color.a;
+      quad.alpha = image.color.a * jolt.alpha;
       quad.tint = tintOf(image.color);
     }
   }

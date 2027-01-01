@@ -1,6 +1,7 @@
 // Not in Valkyrie (12 November 2026, kozka): how hard a monster that comes onto the board is, so that a tough one is
 // marked as it comes (Hud.tsx EpicSpawn): 0 for a common one, 1 a tough one (its icon glows longer), 2 a very tough one
-// (the board shakes too) and 3 a boss (its picture fills the screen a moment, in red). Mansions goes by its health for
+// (the board shakes too) and 3 a boss (its token comes down on the board as if slammed on a table, board/effects.ts; until
+// 1 January 2027 its picture filled the screen, blurred and over the place where the token goes). Mansions goes by its health for
 // two investigators, as its cards print it; Descent by its traits (lieutenants and agents, huge monsters); DooM, whose
 // demons have no such traits, by its names. A unique monster (a scenario's own boss) is one higher, up to 3.
 // No DOM, so that its unit test runs in Node.
@@ -44,4 +45,10 @@ export function epicTier(m: EpicMonster): EpicTier {
   }
   if (m.unique) tier += 1;
   return Math.min(3, tier) as EpicTier;
+}
+
+/** epicTier of the engine's MonsterData, in a game by its type's name. */
+export function tierOf(data: Omit<EpicMonster, 'game' | 'unique'>, game: string, unique: boolean): EpicTier {
+  const { sectionName, derivedType, healthBase, healthPerHero, traits } = data;
+  return epicTier({ game, sectionName, derivedType, healthBase, healthPerHero, traits, unique });
 }

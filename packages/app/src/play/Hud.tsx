@@ -19,7 +19,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type 
 import { createPortal } from 'react-dom';
 import { Picture } from '../ui/Picture.tsx';
 import { ButtonRow } from './ButtonRow.tsx';
-import { epicTier, type EpicTier } from './epicSpawn.ts';
+import { tierOf, type EpicTier } from './epicSpawn.ts';
 import { monsterPlace, switchOn } from '../ui/preferences.ts';
 import { run } from '../ui/run.ts';
 import { chosenMonster, useUI } from '../ui/store.ts';
@@ -253,23 +253,9 @@ interface Epic {
 /** How long each tier's mark lasts, in milliseconds (play.css's animations). */
 const EPIC_TIME: Record<EpicTier, number> = { 0: 0, 1: 2600, 2: 2600, 3: 2800 };
 
-function tierOf(monster: Quest.Monster): EpicTier {
-  const data = monster.monsterData;
-  return epicTier({
-    game: Game.get().gameType.typeName(),
-    sectionName: data.sectionName,
-    derivedType: (data as { derivedType?: string }).derivedType,
-    healthBase: data.healthBase,
-    healthPerHero: data.healthPerHero,
-    traits: data.traits,
-    unique: monster.unique,
-  });
-}
-
 /**
  * Not in Valkyrie (12 November 2026): a tough monster's coming. From the second tier the board shakes (the board's
- * stage, so that the windows and buttons stay still); a boss also fills the screen a moment with its picture in a red
- * glow, over everything and never in the way of a press. The player's reduced motion leaves only the glow.
+ * stage, so that the windows and buttons stay still); for a boss, as its token hits the board (board/effects.ts).
  */
 function EpicSpawn({ epic }: { epic: Epic }) {
   useEffect(() => {
@@ -283,13 +269,7 @@ function EpicSpawn({ epic }: { epic: Epic }) {
       stage?.classList.remove(shake);
     };
   }, [epic]);
-  if (epic.tier < 3) return null;
-  return createPortal(
-    <div className="epic-spawn" aria-hidden="true">
-      <Picture file={epic.monster.monsterData.image} name={nameOf(epic.monster.monsterData.name)} className="epic-spawn-picture" decorative />
-    </div>,
-    document.body,
-  );
+  return null;
 }
 
 /**
@@ -327,7 +307,7 @@ function useMonsterChanges(quest: { monsters: readonly Quest.Monster[] } | null)
       setTimeout(() => setFresh((f) => new Set([...f].filter((m) => !came.includes(m)))), 2500);
       // Not in Valkyrie (12 November 2026): the toughest of those that came is marked by how tough it is (epicSpawn.ts)
       if (switchOn('epicSpawns')) {
-        const toughest = came.map((monster) => ({ monster, tier: tierOf(monster), key: Math.random() })).sort((a, b) => b.tier - a.tier)[0]!;
+        const toughest = came.map((monster) => ({ monster, tier: tierOf(monster.monsterData, Game.get().gameType.typeName(), monster.unique), key: Math.random() })).sort((a, b) => b.tier - a.tier)[0]!;
         if (toughest.tier > 0) {
           setEpic(toughest);
           setTimeout(() => setEpic((e) => (e === toughest ? null : e)), EPIC_TIME[toughest.tier]);

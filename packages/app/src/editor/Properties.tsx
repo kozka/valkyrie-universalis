@@ -5,7 +5,7 @@
 // (QuestEditor/EditorComponent.ts, QuestEditorData.ts, ComponentText.ts); the fields of each type come with E.5
 // (docs/plan-editor.md). Not ported from Valkyrie's panels, which are drawn with Unity.
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { CommonStringKeys, EditorComponent, Game, QUEST_SELECTION, QuestData, QuestEditorData, ReorderComponents, StringKey, floatToString, type Problem } from '@universalis/engine';
+import { CommonStringKeys, EditorComponent, Game, QUEST_SELECTION, QuestData, QuestEditorData, ReorderComponents, StringKey, type Problem } from '@universalis/engine';
 import { RichText } from '../ui/RichText.tsx';
 import { run } from '../ui/run.ts';
 import { val } from '../ui/text.ts';
@@ -22,19 +22,12 @@ import { EventPanel } from './EventPanel.tsx';
 import { ItemPanel } from './ItemPanel.tsx';
 import { MonsterPanel } from './MonsterPanel.tsx';
 import { PiecePanel } from './PiecePanel.tsx';
+import { PlaceOnMap } from './PlaceOnMap.tsx';
 import { PuzzlePanel } from './PuzzlePanel.tsx';
 import { QuestPanel } from './QuestPanel.tsx';
 import { SpawnPanel } from './SpawnPanel.tsx';
 import { TextMode } from './TextMode.tsx';
 import { UIPanel } from './UIPanel.tsx';
-
-/** An event with a place on the board (EditorComponentEvent.AddPosition): where the camera goes or what is highlighted. */
-function located(component: QuestData.QuestComponent): component is QuestData.Event {
-  if (!(component instanceof QuestData.Event) || component instanceof QuestData.UI || component instanceof QuestData.Puzzle) return false;
-  // A token and a door are where the map draws them, and are dragged there
-  if (component instanceof QuestData.Token || component instanceof QuestData.Door) return false;
-  return component.locationSpecified || component.minCam || component.maxCam;
-}
 
 function ProblemsOf({ where }: { where: (p: Problem) => boolean }) {
   const found = currentSession().problems.filter((p) => where(p) && !isIgnored(p));
@@ -146,25 +139,6 @@ function Rename({ component }: { component: QuestData.QuestComponent }) {
       </button>
       <InheritNames />
     </form>
-  );
-}
-
-/** Where an event or a monster place is: a press on the map puts it there, as Valkyrie's Position button does. */
-// Valkyrie: EditorComponent.cs EditorComponent.GetPosition
-function PlaceOnMap({ component }: { component: QuestData.Event | QuestData.MPlace }) {
-  const placing = useEditor((s) => s.placing) === component.sectionName;
-  return (
-    <div className="editor-row-field editor-place">
-      <span>{val('POSITION')}</span>
-      <span className="editor-inline">
-        <code>
-          {floatToString(component.location.x)}, {floatToString(component.location.y)}
-        </code>
-        <button type="button" className="button" aria-pressed={placing} disabled={isLocked(component.sectionName)} onClick={() => useEditor.setState({ placing: placing ? null : component.sectionName })}>
-          <Icon name="locate" /> {edi(placing ? 'EDITOR_PLACING' : 'EDITOR_PLACE_ON_MAP')}
-        </button>
-      </span>
-    </div>
   );
 }
 
@@ -403,7 +377,7 @@ export function Properties() {
           <TextMode component={component} />
         ) : (
           <>
-            {(located(component) || component instanceof QuestData.MPlace) && <PlaceOnMap component={component} />}
+            {component instanceof QuestData.MPlace && <PlaceOnMap component={component} label={val('POSITION')} />}
             <PiecePanel component={component} />
             {component instanceof QuestData.UI && <UIPanel ui={component} />}
             {component instanceof QuestData.Spawn && <SpawnPanel spawn={component} />}

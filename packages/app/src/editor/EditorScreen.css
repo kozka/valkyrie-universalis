@@ -2451,9 +2451,45 @@ body.editor-sizing .board-canvas {
   list-style: none;
 }
 
+/* A variable, and how it compares or changes and its value, which go under a name too long to leave them room */
+.editor-variable {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.3rem;
+}
+
+.editor-variable code {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.editor-variable > .editor-variable-set {
+  flex: 1 1 auto;
+  flex-wrap: wrap;
+  max-width: 100%;
+}
+
+.editor-variable-set > .editor-pick {
+  min-width: 4rem;
+}
+
+.editor-ask {
+  flex: 1 1 auto;
+}
+
+.editor-ask input {
+  width: 3.5rem;
+}
+
 .editor-tests > .editor-inline:last-child,
 .editor-tests > .editor-add {
   margin-top: auto;
+}
+
+/* In the column, its basis would be its height */
+.editor-tests > .editor-add {
+  flex: none;
 }
 
 .editor-tests ol:empty::before,

@@ -1732,9 +1732,10 @@ button.code-symbol:hover {
   animation: epic-shake 0.5s ease-out;
 }
 
+/* As the boss's token hits the board (board/effects.ts FALL) */
 .board-stage.epic-shake-3 {
-  animation: epic-shake 0.9s ease-out;
-  --shake: 14px;
+  animation: epic-shake 0.45s ease-out 0.28s;
+  --shake: 8px;
 }
 
 @keyframes epic-shake {
@@ -1759,60 +1760,6 @@ button.code-symbol:hover {
   }
 }
 
-/* A boss: its picture rises out of a red glow at the screen's edges and fades, never in the way of a press */
-.epic-spawn {
-  --epic-red: var(--mythos-name-glow);
-  position: fixed;
-  inset: 0;
-  z-index: 60;
-  display: grid;
-  place-items: center;
-  pointer-events: none;
-  background: radial-gradient(ellipse at center, transparent 35%, color-mix(in srgb, var(--epic-red, var(--mythos-name-glow)) 55%, transparent) 100%);
-  animation: epic-veil 2.8s ease-out forwards;
-}
-
-.epic-spawn-picture {
-  width: min(60vh, 70vw);
-  height: min(60vh, 70vw);
-  object-fit: contain;
-  filter: drop-shadow(0 0 2rem var(--epic-red, var(--mythos-name-glow))) drop-shadow(0 0 0.6rem var(--epic-red, var(--mythos-name-glow)));
-  animation: epic-rise 2.8s ease-out forwards;
-}
-
-@keyframes epic-veil {
-  0% {
-    opacity: 0;
-  }
-  12%,
-  60% {
-    opacity: 1;
-  }
-  100% {
-    opacity: 0;
-  }
-}
-
-@keyframes epic-rise {
-  0% {
-    transform: scale(0.4);
-    opacity: 0;
-  }
-  15% {
-    transform: scale(1.08);
-    opacity: 1;
-  }
-  25%,
-  60% {
-    transform: scale(1);
-    opacity: 1;
-  }
-  100% {
-    transform: scale(1.15);
-    opacity: 0;
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
   .board-stage:is(.epic-shake-2, .epic-shake-3) {
     animation: none;
@@ -1820,10 +1767,6 @@ button.code-symbol:hover {
 
   .monster-icon.monster-epic {
     animation-name: monster-new;
-  }
-
-  .epic-spawn-picture {
-    animation-name: epic-veil;
   }
 }
 
