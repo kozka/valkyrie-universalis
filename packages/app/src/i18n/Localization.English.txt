@@ -456,3 +456,26 @@ TV_CODE_BROWSER,This browser cannot connect with a code: it has no WebRTC, or it
 TV_PAIR_HINT,On the device you play on, open “Send to the TV” and type this code:
 TV_PAIR_WAIT,Getting a code…
 REMEMBER_GAME,Start in the last game I chose
+PACK_INFO,What {0} brings
+PACK_NEWS,What's new
+PACK_TALES,The stories it brings
+PACK_BOX,In the box
+PACK_INSIDE,In this pack
+PACK_INVESTIGATORS,Investigators
+PACK_HEROES,Heroes
+PACK_MONSTERS,Monsters
+PACK_LIEUTENANTS,Lieutenants
+PACK_CLASSES,Classes
+PACK_LINKS,Official rulebooks
+PACK_RULES,Rulebook
+PACK_LEARN,Learn to play
+PACK_REFERENCE,Rules reference
+PACK_FAQ,Questions and errata
+PACK_RULES_FIRST,1st edition rulebook
+PACK_KIT,Conversion kit rules
+PACK_PAGE,Publisher's page
+PACK_ENGLISH,PDF in English
+PACK_ADD,Add to my collection
+PACK_HAVE,In my collection
+PACK_COMMUNITY,Made by fans
+PACK_NOTE,Texts written for this app. The pictures come from your own import; without it, initials show instead.

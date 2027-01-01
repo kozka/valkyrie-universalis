@@ -457,3 +457,26 @@ TV_CODE_BROWSER,Этот браузер не может подключиться
 TV_PAIR_HINT,На устройстве, на котором вы играете, откройте «Отправить на телевизор» и введите этот код:
 TV_PAIR_WAIT,Получение кода…
 REMEMBER_GAME,Начинать с последней выбранной игры
+PACK_INFO,Что входит в {0}
+PACK_NEWS,Что нового
+PACK_TALES,Истории в наборе
+PACK_BOX,В коробке
+PACK_INSIDE,В этом наборе
+PACK_INVESTIGATORS,Сыщики
+PACK_HEROES,Герои
+PACK_MONSTERS,Монстры
+PACK_LIEUTENANTS,Лейтенанты
+PACK_CLASSES,Классы
+PACK_LINKS,Официальные правила
+PACK_RULES,Правила
+PACK_LEARN,Обучение игре
+PACK_REFERENCE,Справочник
+PACK_FAQ,Вопросы и исправления
+PACK_RULES_FIRST,Правила 1-й редакции
+PACK_KIT,Правила набора конвертации
+PACK_PAGE,Страница издателя
+PACK_ENGLISH,PDF на английском
+PACK_ADD,Добавить в мою коллекцию
+PACK_HAVE,В моей коллекции
+PACK_COMMUNITY,Создано фанатами
+PACK_NOTE,Тексты написаны для этого приложения. Картинки берутся из вашего импорта; без него видны инициалы.

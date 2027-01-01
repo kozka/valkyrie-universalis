@@ -457,3 +457,26 @@ TV_CODE_BROWSER,Ta przeglądarka nie może połączyć się za pomocą kodu: nie
 TV_PAIR_HINT,Na urządzeniu, na którym grasz, otwórz „Wyślij na telewizor” i wpisz ten kod:
 TV_PAIR_WAIT,Pobieranie kodu…
 REMEMBER_GAME,Zaczynaj od ostatnio wybranej gry
+PACK_INFO,Co zawiera {0}
+PACK_NEWS,Co nowego
+PACK_TALES,Zawarte historie
+PACK_BOX,W pudełku
+PACK_INSIDE,W tym pakiecie
+PACK_INVESTIGATORS,Badacze
+PACK_HEROES,Bohaterowie
+PACK_MONSTERS,Potwory
+PACK_LIEUTENANTS,Namiestnicy
+PACK_CLASSES,Klasy
+PACK_LINKS,Oficjalne instrukcje
+PACK_RULES,Instrukcja
+PACK_LEARN,Zasady wprowadzające
+PACK_REFERENCE,Kompendium zasad
+PACK_FAQ,Pytania i errata
+PACK_RULES_FIRST,Instrukcja 1. edycji
+PACK_KIT,Zasady zestawu konwersji
+PACK_PAGE,Strona wydawcy
+PACK_ENGLISH,PDF po angielsku
+PACK_ADD,Dodaj do mojej kolekcji
+PACK_HAVE,W mojej kolekcji
+PACK_COMMUNITY,Stworzone przez fanów
+PACK_NOTE,Teksty napisane dla tej aplikacji. Obrazy pochodzą z twojego importu; bez niego widać inicjały.

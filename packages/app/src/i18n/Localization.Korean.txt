@@ -457,3 +457,26 @@ TV_CODE_BROWSER,이 브라우저는 코드로 연결할 수 없습니다. WebRTC
 TV_PAIR_HINT,플레이하는 기기에서 “TV로 보내기”를 열고 이 코드를 입력하세요:
 TV_PAIR_WAIT,코드를 받는 중…
 REMEMBER_GAME,마지막으로 선택한 게임으로 시작
+PACK_INFO,{0} 구성 안내
+PACK_NEWS,새로운 점
+PACK_TALES,수록된 이야기
+PACK_BOX,상자 구성물
+PACK_INSIDE,이 팩의 내용
+PACK_INVESTIGATORS,조사자
+PACK_HEROES,영웅
+PACK_MONSTERS,괴물
+PACK_LIEUTENANTS,부관
+PACK_CLASSES,직업
+PACK_LINKS,공식 규칙서
+PACK_RULES,규칙서
+PACK_LEARN,게임 배우기
+PACK_REFERENCE,규칙 참조서
+PACK_FAQ,질문과 정오표
+PACK_RULES_FIRST,1판 규칙서
+PACK_KIT,컨버전 키트 규칙
+PACK_PAGE,출판사 페이지
+PACK_ENGLISH,영문 PDF
+PACK_ADD,내 컬렉션에 추가
+PACK_HAVE,내 컬렉션에 있음
+PACK_COMMUNITY,팬 제작
+PACK_NOTE,이 앱을 위해 쓴 글입니다. 그림은 직접 가져온 데이터에서 나오며, 없으면 머리글자가 표시됩니다.

@@ -59,10 +59,52 @@
   gap: 0.5rem 1rem;
 }
 
-.pack-row .pack-choice {
+.pack-card {
   position: relative;
   flex: 1 1 20rem;
-  padding-right: 3.75rem;
+  min-width: 0;
+}
+
+.pack-row .pack-choice {
+  position: relative;
+  padding-right: 6.5rem;
+}
+
+/* Not in Valkyrie: the (i) left of the tick, over the card and not inside it, as one button cannot hold another */
+.pack-info-button {
+  position: absolute;
+  top: 50%;
+  right: 3.25rem;
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--card-quiet);
+  cursor: pointer;
+  transform: translateY(-50%);
+}
+
+.pack-info-button span {
+  display: grid;
+  place-items: center;
+  width: 1.6rem;
+  height: 1.6rem;
+  border: 1.5px solid currentcolor;
+  border-radius: 50%;
+  font: italic 700 1rem/1 Georgia, serif;
+  transition: transform 140ms ease;
+}
+
+.pack-info-button:hover,
+.pack-info-button:focus-visible {
+  color: var(--accent);
+}
+
+.pack-info-button:hover span {
+  transform: scale(1.12);
 }
 
 /* Not in Valkyrie, whose rows only change their text's colour: the packs the player has stand out, lit and ticked */
@@ -99,6 +141,11 @@
 .pack-row:not(.chosen) .pack-picture {
   filter: grayscale(1);
   opacity: 0.55;
+}
+
+.pack-row .pack-name {
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .pack-note {

@@ -457,3 +457,26 @@ TV_CODE_BROWSER,Tento prohlížeč se kódem připojit nemůže: nemá WebRTC, n
 TV_PAIR_HINT,Na zařízení, na kterém hraješ, otevři „Poslat do televize“ a napiš tento kód:
 TV_PAIR_WAIT,Získává se kód…
 REMEMBER_GAME,Spouštět rovnou naposledy zvolenou hru
+PACK_INFO,Co obsahuje {0}
+PACK_NEWS,Co je nového
+PACK_TALES,Příběhy v balení
+PACK_BOX,V krabici
+PACK_INSIDE,V tomto balíčku
+PACK_INVESTIGATORS,Vyšetřovatelé
+PACK_HEROES,Hrdinové
+PACK_MONSTERS,Nestvůry
+PACK_LIEUTENANTS,Poručíci
+PACK_CLASSES,Povolání
+PACK_LINKS,Oficiální pravidla
+PACK_RULES,Pravidla
+PACK_LEARN,Naučte se hrát
+PACK_REFERENCE,Referenční příručka
+PACK_FAQ,Otázky a errata
+PACK_RULES_FIRST,Pravidla 1. edice
+PACK_KIT,Pravidla konverzní sady
+PACK_PAGE,Stránka vydavatele
+PACK_ENGLISH,PDF v angličtině
+PACK_ADD,Přidat do mé sbírky
+PACK_HAVE,V mé sbírce
+PACK_COMMUNITY,Vytvořeno fanoušky
+PACK_NOTE,Texty napsané pro tuto aplikaci. Obrázky pocházejí z vašeho importu; bez něj jsou vidět iniciály.

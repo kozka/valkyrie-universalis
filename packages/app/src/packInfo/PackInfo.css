@@ -1,0 +1,311 @@
+/* Not in Valkyrie: an expansion's page in the collection (PackInfo.tsx) */
+.window-layer.pack-info-layer {
+  z-index: 45;
+}
+
+/* .window's own width and gap load later in the build: the class next to it outweighs them */
+.window.pack-info {
+  position: relative;
+  display: block;
+  width: min(100%, 58rem);
+  padding: 0 0 1.5rem;
+  overflow-x: hidden;
+  overflow-wrap: anywhere;
+  line-height: 1.5;
+}
+
+.pack-info h3 {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 0 0 0.75rem;
+  color: var(--accent);
+  font-size: var(--step-sub);
+  font-weight: 500;
+}
+
+.pack-info h3::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(to right, var(--line), transparent);
+}
+
+.pack-info ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.pack-info > section,
+.pack-info-columns,
+.pack-info-story,
+.pack-info-note {
+  margin: 1.5rem clamp(1rem, 4vw, 2rem) 0;
+}
+
+/* Stays in the corner while the page scrolls under it */
+.pack-info-close {
+  position: sticky;
+  top: 0.75rem;
+  z-index: 2;
+  float: right;
+  width: 2.75rem;
+  height: 2.75rem;
+  margin: 0.75rem 0.75rem -3.5rem 0;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--panel) 88%, transparent);
+  color: var(--text-bright);
+  font: 1.6rem/1 var(--font);
+  cursor: pointer;
+}
+
+.pack-info-close:hover,
+.pack-info-close:focus-visible {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+/* The box on its own light: its picture again behind it, out of focus */
+.pack-info-head {
+  position: relative;
+  display: grid;
+  grid-template-columns: clamp(7rem, 24vw, 13rem) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(1rem, 3vw, 2rem);
+  padding: clamp(1.25rem, 4vw, 2.25rem) clamp(1rem, 4vw, 2rem);
+  border-bottom: 1px solid var(--line);
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.pack-info-glow {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: radial-gradient(circle at 20% 40%, color-mix(in srgb, var(--accent) 22%, transparent), transparent 65%);
+}
+
+/* Darker under the words, whatever the box's colours */
+.pack-info-glow::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to right, transparent, color-mix(in srgb, var(--panel) 70%, transparent) 45%);
+}
+
+.pack-info-glow img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: blur(2.5rem) saturate(1.3);
+  opacity: 0.45;
+  transform: scale(1.3);
+}
+
+.pack-info-glow .placeholder {
+  display: none;
+}
+
+.pack-info-box img,
+.pack-info-box .placeholder {
+  display: flex;
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: contain;
+}
+
+.pack-info-box img {
+  filter: drop-shadow(0 0.9rem 1.1rem color-mix(in srgb, var(--shade) 80%, transparent));
+}
+
+.pack-info-box .placeholder {
+  border-radius: var(--radius);
+  font-size: 2.5rem;
+}
+
+.pack-info-lead > * {
+  margin: 0;
+}
+
+.pack-info-facts {
+  color: var(--text);
+  font-size: var(--step-small);
+  letter-spacing: 0.08em;
+}
+
+.pack-info-lead h2 {
+  padding-right: 2.5rem;
+  color: var(--text-bright);
+  font-size: clamp(1.5rem, 5vw, 2.4rem);
+  font-weight: 500;
+  line-height: 1.1;
+}
+
+.pack-info-hook {
+  margin-top: 0.5rem;
+  font-size: clamp(1.05rem, 2.6vw, 1.3rem);
+  font-style: italic;
+  line-height: 1.3;
+}
+
+.pack-info-choose,
+.pack-info-required {
+  margin-top: 1rem;
+}
+
+.pack-info-required {
+  color: var(--accent);
+}
+
+.pack-info-story {
+  max-width: 44rem;
+  font-size: 1.1em;
+}
+
+/* The pieces beside what is new, one under the other where there is no room */
+.pack-info-columns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.5rem 2rem;
+}
+
+.pack-info-columns > section {
+  flex: 1 1 15rem;
+  min-width: 0;
+}
+
+.pack-info-columns > section:first-child {
+  flex-grow: 2;
+}
+
+.pack-parts {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 13rem), 1fr));
+  gap: 0.35rem 1.25rem;
+}
+
+.pack-parts li {
+  display: grid;
+  grid-template-columns: 1.35rem 2.2rem minmax(0, 1fr);
+  align-items: center;
+  gap: 0.4rem;
+  line-height: 1.25;
+}
+
+.pack-parts svg {
+  width: 1.35rem;
+  fill: none;
+  stroke: var(--trim);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.pack-parts strong {
+  color: var(--text-bright);
+  font-size: 1.2em;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.pack-info-news li {
+  position: relative;
+  margin-bottom: 0.5rem;
+  padding-left: 1.3rem;
+  line-height: 1.35;
+}
+
+.pack-info-news li::before {
+  content: '◆';
+  position: absolute;
+  left: 0;
+  color: var(--trim);
+  font-size: 0.7em;
+  line-height: 2;
+}
+
+.pack-tales {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  gap: 0.75rem;
+}
+
+.pack-tales li {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding: 0.75rem 1rem;
+  line-height: 1.35;
+}
+
+.pack-tales span {
+  color: var(--card-quiet);
+}
+
+.pack-portraits {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(5.5rem, 1fr));
+  gap: 0.9rem 0.6rem;
+}
+
+.pack-portraits li {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: var(--step-small);
+  line-height: 1.2;
+  text-align: center;
+}
+
+.pack-portraits img,
+.pack-portraits .placeholder {
+  display: flex;
+  width: 4.75rem;
+  height: 4.75rem;
+  object-fit: contain;
+  border-radius: var(--radius);
+}
+
+.pack-portraits.round :is(img, .placeholder) {
+  border-radius: 50%;
+}
+
+.pack-classes,
+.pack-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.pack-classes li {
+  padding: 0.2rem 0.8rem;
+  border: 1px solid var(--line);
+  border-radius: 2rem;
+}
+
+.pack-links a {
+  display: inline-flex;
+  flex-direction: column;
+  min-height: 2.75rem;
+  padding: 0.4rem 0.9rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  color: var(--text-bright);
+  line-height: 1.25;
+  text-decoration: none;
+}
+
+.pack-links a:hover,
+.pack-links a:focus-visible {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.pack-links small,
+.pack-info-note {
+  color: var(--quiet);
+  font-size: var(--step-small);
+}

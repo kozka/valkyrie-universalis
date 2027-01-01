@@ -457,3 +457,26 @@ TV_CODE_BROWSER,Este navegador não pode se conectar com um código: não tem We
 TV_PAIR_HINT,No aparelho em que você joga, abra «Enviar para a TV» e digite este código:
 TV_PAIR_WAIT,Pedindo um código…
 REMEMBER_GAME,Começar no último jogo que escolhi
+PACK_INFO,O que traz {0}
+PACK_NEWS,O que há de novo
+PACK_TALES,As histórias que traz
+PACK_BOX,Na caixa
+PACK_INSIDE,Neste pacote
+PACK_INVESTIGATORS,Investigadores
+PACK_HEROES,Heróis
+PACK_MONSTERS,Monstros
+PACK_LIEUTENANTS,Tenentes
+PACK_CLASSES,Classes
+PACK_LINKS,Manuais oficiais
+PACK_RULES,Livro de regras
+PACK_LEARN,Aprenda a jogar
+PACK_REFERENCE,Guia de referência
+PACK_FAQ,Perguntas e erratas
+PACK_RULES_FIRST,Regras da 1ª edição
+PACK_KIT,Regras do kit de conversão
+PACK_PAGE,Página da editora
+PACK_ENGLISH,PDF em inglês
+PACK_ADD,Adicionar à minha coleção
+PACK_HAVE,Na minha coleção
+PACK_COMMUNITY,Feito por fãs
+PACK_NOTE,Textos escritos para este aplicativo. As imagens vêm da sua própria importação; sem ela, aparecem as iniciais.

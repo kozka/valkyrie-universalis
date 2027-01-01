@@ -1,0 +1,378 @@
+// What the collection tells of each expansion, in English (PackInfo.tsx): the app's own words, not the publisher's.
+import type { PackTexts } from './types.ts';
+
+export const texts: PackTexts = {
+  parts: {
+    investigators: 'investigators (figure and card)',
+    heroFigures: 'hero figures',
+    monsters: 'monsters (figure and token)',
+    monsterFigures: 'monster figures',
+    monsterGroups: 'monster groups with their figures',
+    lieutenantFigures: ['lieutenant figure', 'lieutenant figures'],
+    investigatorFigures: 'investigator figures',
+    tiles: 'double-sided map tiles',
+    secretRoomTiles: 'secret room tile',
+    dice: ['die', 'dice'],
+    heroSheets: ['hero sheet', 'hero sheets'],
+    investigatorCards: 'investigator cards',
+    monsterTokens: 'monster tokens',
+    classCards: 'class cards',
+    shopCards: 'shop cards',
+    relicCards: 'relics',
+    commonItems: 'common items',
+    uniqueItems: ['unique item', 'unique items'],
+    spells: 'spells',
+    elixirs: 'elixirs',
+    agendas: 'agenda cards',
+    conditionCards: 'condition cards',
+    damageCards: 'damage cards',
+    horrorCards: 'horror cards',
+    overlordCards: ['overlord card', 'overlord cards'],
+    monsterCards: 'monster cards',
+    lieutenantCards: 'lieutenant cards',
+    servantCards: 'servant card',
+    plotCards: 'plot cards',
+    agentCards: 'agent cards',
+    travelCards: 'travel events',
+    cityCards: 'city events',
+    searchCards: ['search card', 'search cards'],
+    secretRoomCards: 'secret room cards',
+    rumorCards: ['rumor card', 'rumor cards'],
+    questCards: ['quest card', 'quest cards'],
+    allyCards: 'ally cards',
+    taintedCards: 'tainted cards',
+    citizenCards: 'corrupt citizens',
+    referenceCards: 'reference cards',
+    personTokens: 'person tokens',
+    clueTokens: 'clue tokens',
+    keyTokens: 'key tokens',
+    improvementTokens: 'improvement tokens',
+    restraintTokens: 'restraint tokens',
+    riftTokens: 'rift and water tokens',
+    overgrowthTokens: 'overgrowth and rubble tokens',
+    fireTokens: 'fire and darkness tokens',
+    wallTokens: 'wall and door tokens',
+    threatTokens: 'threat and fortune tokens',
+    tokens: 'game tokens',
+    booklets: ['rulebook', 'rulebook and guides'],
+    tileSides: ['tile side', 'tile sides'],
+    dataItems: ['item', 'items'],
+    dataTokens: ['kind of token', 'kinds of token'],
+  },
+  packs: {
+    MoMBase: {
+      title: 'Mansions of Madness',
+      hook: 'Step into the house. Getting out is another story.',
+      story:
+        'Arkham, the twenties. People go missing, letters arrive unsigned, and some families keep their secrets a little too well. You are a party of investigators, and the house opens up room by room: you search, question, solve puzzles and, when something stirs in the dark, decide whether to fight or run. Staying sane matters as much as staying alive.',
+      news: [
+        'Cooperative: the app runs the map, the monsters and the Mythos',
+        'Puzzles solved on the screen',
+        'The wounded and the insane play on, by other rules',
+        'Includes the kit to use the first edition',
+      ],
+      tales: [
+        ['Cycle of Eternity', 'Disappearances around an estate and its astronomy club. The one to learn with.'],
+        ['Escape from Innsmouth', 'The whole town is after you. Last the night and get out.'],
+        ['Shattered Bonds', 'Something circles the Bechmans, and what kept them safe is broken.'],
+        ['Rising Tide', 'Six suspects, a ritual and little time. The longest, and the most of a detective story.'],
+      ],
+    },
+    BtT: {
+      title: 'Beyond the Threshold',
+      hook: 'A house that changes shape as you walk it.',
+      story:
+        'Some doors never open onto the same place twice. In this box the mansion rearranges itself around you, ordinary objects hide something, and anyone present may stop being who they were. Behind it all waits the one who knows everything, and the price of asking.',
+      news: ['Tiles that move, with everything on them', 'Keys that mark an item: it cannot be discarded', 'New ways to go insane'],
+      tales: [
+        ['Vengeful Impulses', 'A formal dinner, a host who fears for his life and a table full of possible culprits.'],
+        ['Gates of Silverwood Manor', 'An agent follows several missing people to a house that will not keep still.'],
+      ],
+    },
+    SoA: {
+      title: 'Streets of Arkham',
+      hook: 'Gangs, speakeasies and a museum with pieces best left alone.',
+      story:
+        'The investigation takes to the streets. From hidden bars to Miskatonic’s classrooms, Arkham keeps up appearances while all sorts of things pass through its sewers. Here you deal with bootleggers, drink what a stranger hands you and find out that the men with guns were not the worst of the night.',
+      news: ['Elixirs: you drink without knowing what is on the back', 'Permanent improvements to your skills', 'A new puzzle, the tower'],
+      tales: [
+        ['Astral Alchemy', 'Beasts from beyond the stars, loose in the university’s corridors.'],
+        ['Gangs of Arkham', 'An impossible murder, and two families ready to blame each other.'],
+        ['Ill-Fated Exhibit', 'The exhibition opens and the accidents begin. Which piece is it?'],
+      ],
+    },
+    SoT: {
+      title: 'Sanctum of Twilight',
+      hook: 'The most respectable people in town meet at night.',
+      story:
+        'The Silver Twilight Lodge has money, manners and half of Arkham among its members. It also has cellars. This small box is about secret societies: parties you were not invited to, cells to get out of and a parade that hides far more than floats.',
+      news: ['Restraints: hold a monster to slip past it', 'Tiles laid over other tiles', 'Parade floats that roll on with you aboard'],
+      tales: [
+        ['Behind Closed Doors', 'A stroll in the park, and you wake up locked in a cellar. You are not alone.'],
+        ['The Twilight Diadem', 'A young woman asks for protection in the middle of the fair. Catch the parade.'],
+      ],
+    },
+    HJ: {
+      title: 'Horrific Journeys',
+      hook: 'A train, an airship and an ocean liner. None of them has a way out.',
+      story:
+        'For the first time the horror travels with you. The carriages run in a line, the airship crosses a storm and the ship is taking on water, and all three carry passengers who are not on the list. If reality tears halfway there, there is no station to get off at.',
+      news: [
+        'Rifts that can leave you lost in time and space',
+        'Water that stops all but what swims, flies or walks through walls',
+        'Secret agendas: someone in the party may be playing another game',
+      ],
+      tales: [
+        ['The 10:50 to Arkham', 'A colleague vanishes from her seat on a moving train.'],
+        ['Murder on the Stargazer Majestic', 'A body on board, a storm, and nobody can leave.'],
+        ['Hidden Depths', 'A blast below deck, the water rises and nobody knows whom to trust.'],
+      ],
+    },
+    PotS: {
+      title: 'Path of the Serpent',
+      hook: 'The jungle is not empty. It is waiting.',
+      story:
+        'A machete, a torch and half a map. The expedition leaves Arkham for the Amazon, where the temples are still in use and the undergrowth closes behind you. Crumbling ruins, guardians of stone and the serpent people, who were here before anyone and have not forgotten their god.',
+      news: ['Overgrowth that can make you lose things on the way out', 'Rubble that stops searching and exploring until you clear it', 'A puzzle of rings'],
+      tales: [
+        ['The Jungle Awakens', 'An elegant party, stolen relics and a garden that grows too fast.'],
+        ['Into the Dark', 'There is only one rule: do not let the dark catch you.'],
+        ['Lost Temple of Yig', 'Halls of stone that change from game to game, and a ritual under way.'],
+      ],
+    },
+    RN: {
+      title: 'Recurring Nightmares',
+      hook: 'The first edition’s classics come back, figures and tiles.',
+      story:
+        'Zombies, witches, a shoggoth and the Hound of Tindalos, with the eight investigators it all began with. It is a collection of plastic and tiles: their cards and tokens already came in the core box, in the conversion kit. In Valkyrie, choosing it also turns on the four packs of the first edition’s core set.',
+      tales: [['Dearly Departed', 'Someone is emptying the fresh graves, and what lay in them walks. Very hard.']],
+    },
+    SM: {
+      title: 'Suppressed Memories',
+      hook: 'Forbidden laboratories and the woods of Dunwich.',
+      story:
+        'The figures and tiles of two first-edition expansions: the one of experiments nobody should have tried and the one of the cults in the hills. It goes from a morgue to a covered bridge, with one imposing figure: the Dunwich Horror. The cards and tokens are in the core box’s kit.',
+      tales: [['Cult of Sentinel Hill', 'You start as prisoners on top of a hill, and the cult is in a hurry.']],
+    },
+    MoM1CK: {
+      title: 'Conversion kit',
+      hook: 'The cards and tokens to play with first-edition figures.',
+      story:
+        'It comes inside the core box. It brings the 16 old investigators and 17 kinds of monster in second-edition form, but no figures. In Valkyrie this pack is its person tokens and its two items, among them Duke, the best dog in Arkham.',
+    },
+    MoM1EI: {
+      title: '1st edition investigators',
+      hook: 'The original eight.',
+      story: 'The investigators of the first Mansions of Madness box, for those who keep its figures or own Recurring Nightmares.',
+    },
+    MoM1EM: {
+      title: '1st edition monsters',
+      hook: 'From the witch to the shoggoth.',
+      story: 'The monsters of the first box, with their second-edition values. The old figures do, and so do those of Recurring Nightmares.',
+    },
+    MoM1ET: {
+      title: '1st edition tiles',
+      hook: 'Crypts, chapels and a laboratory.',
+      story: 'Fifteen double-sided tiles from the first box: the crypt, the chapel, the laboratory, the garden, the caves… The same ones as in Recurring Nightmares.',
+    },
+    FAI: {
+      title: 'Forbidden Alchemy: investigators',
+      hook: 'A psychologist, a photographer, a magician and a doctor.',
+      story: 'The four investigators of the 2011 expansion. Their figures are in Suppressed Memories too.',
+    },
+    FAM: {
+      title: 'Forbidden Alchemy: monsters',
+      hook: 'One flies and the other crawls.',
+      story: 'The two creatures of the 2011 expansion. Their figures are in Suppressed Memories too.',
+    },
+    FAT: {
+      title: 'Forbidden Alchemy: tiles',
+      hook: 'Where the experiments took place.',
+      story: 'Six double-sided tiles with the hidden laboratory, the morgue, the operating theater, the greenhouse or the rooftop. They are in Suppressed Memories too.',
+    },
+    CotWI: {
+      title: 'Call of the Wild: investigators',
+      hook: 'People who go where they should not.',
+      story: 'The four investigators of the 2013 expansion. Their figures are in Suppressed Memories too.',
+    },
+    CotWM: {
+      title: 'Call of the Wild: monsters',
+      hook: 'What dances around the fire.',
+      story: 'Seven creatures of the hills, from the dark druids to the Dunwich Horror. Their figures are in Suppressed Memories too.',
+    },
+    CotWT: {
+      title: 'Call of the Wild: tiles',
+      hook: 'It is frightening outdoors too.',
+      story: 'Eleven double-sided tiles in the open air: the old forest, the barn, the well, the river, the ritual site… They are in Suppressed Memories too.',
+    },
+
+    D2EBase: {
+      title: 'Descent: Journeys in the Dark',
+      hook: 'Four heroes against everything that lives underground.',
+      story:
+        'Terrinoth has been quiet for years, and that never lasts. Goblins better organized than they should be, nobles who keep out of sight and an old power changing hands. You choose a hero and a class, and quest by quest earn experience, gold and better weapons, until whoever pulls the strings stops hiding.',
+      news: [
+        'Combat on squares with colored dice',
+        'Eight classes, each with its own deck of skills',
+        'A campaign in two acts, with a shop and relics',
+        'In Valkyrie nobody has to be the overlord: the app runs the monsters',
+      ],
+      tales: [
+        ['The Shadow Rune', 'The campaign in the box: twenty quests, nine of them played, depending on who is winning.'],
+        ['Heirs of Blood', 'The second campaign, in the boxes since 2015.'],
+      ],
+    },
+    LotW: {
+      title: 'Lair of the Wyrm',
+      hook: 'The Wyrm Queen is awake, and hungry for gold.',
+      story:
+        'Valyndra slept on her hoard until it was no longer enough. Now she sends her hybrids to burn and loot the countryside, and someone has to climb up and put her back in her hole. The first expansion gets to the point: fire, greed and a huge dragon at the end of the road.',
+      news: ['Secret rooms with challenges and a prize', 'Rumors that open quests along the way', 'A new condition: burning', 'Two classes, one with stones that fight for you'],
+      tales: [['The Wyrm’s mini campaign', 'Five quests to work into another campaign, or four in a row on a long afternoon.']],
+    },
+    LoR: {
+      title: 'Labyrinth of Ruin',
+      hook: 'A lost city, and someone set on putting out the sun.',
+      story:
+        'On the edge of Terrinoth lie the ruins of Sudanya, and inside them Ariad, a sorceress with no use for light. The expedition crosses jungle, tombs and traps with companions you do not know everything about. A big box, with a campaign of its own from start to finish.',
+      news: ['Allies who fight at your side', 'The green power die', 'Overgrowth and heights on the map', 'A new condition: cursed'],
+      tales: [['Labyrinth of Ruin', 'A campaign of nineteen quests, nine of them played. What you choose decides who goes with you.']],
+    },
+    TT: {
+      title: 'The Trollfens',
+      hook: 'Something is making the swamp ill, and it is not the water.',
+      story:
+        'The villages at the edge of the marsh are emptying. A plague spreads among half-sunken ruins, and ahead of it goes Bol’Goreth, a troll with more brawn than patience. Mud, worms and harpies for anyone who misses the clean air of a dungeon.',
+      news: ['Infection that builds up on the heroes', 'Traps for the stalker to lay', 'Secret rooms and rumors', 'A new condition: weakened'],
+      tales: [['The swamp’s mini campaign', 'Five quests, with two endings depending on who gets there ahead.']],
+    },
+    SoN: {
+      title: 'Shadow of Nerekhall',
+      hook: 'The adventure moves to the city. So does the darkness.',
+      story:
+        'Nerekhall fell once before, when a mage opened a door to the Black Realm. Today it boasts of order and of ironbound on every corner, but there is a magistrate who reads what he should not and neighbors who are not who they say. Streets, rooftops and sewers, and below them, the usual.',
+      news: ['A campaign in the city, with its own events', 'Portcullises and hazard spaces', 'Changelings who pass for neighbors', 'A new condition: bleeding'],
+      tales: [['Shadow of Nerekhall', 'A full campaign of intrigue and corruption. Nobody is above suspicion.']],
+    },
+    MoR: {
+      title: 'Manor of Ravens',
+      hook: 'The owner is dead. The house has not noticed.',
+      story:
+        'Near Greyhaven stands the manor of Ithyndrus, a great mage who left too much magic in its walls. Bandits came to loot it and ran into Skarn, a guardian that kept part of its maker’s life and wants more. Wraiths, relics and ravens, a great many ravens.',
+      news: ['Relics that monsters can carry too', 'A flock of ravens that acts on its own', 'A new condition: doomed', 'Two classes: marshal and bounty hunter'],
+      tales: [['The manor’s mini campaign', 'Six quests among bandits and ghosts, to mix in or to play in one go.']],
+    },
+    MoB: {
+      title: 'Mists of Bilehall',
+      hook: 'Here the fog never rises, and the dead do.',
+      story:
+        'In the Mistlands those who no longer breathe are in charge, and you have to cross them before the place gets inside you. Three lieutenants share the realm of the undead: a vampire who studies, a general with centuries of war behind him and something ancient that has broken its chains.',
+      news: [
+        'Taint: more health now, and a price if you fall',
+        'Sludge, old walls and crumbling ground',
+        'A new condition: terrified',
+        'No heroes or classes: it is monsters, map and campaign',
+      ],
+      tales: [['Mists of Bilehall', 'A campaign of one act and five quests. It can be joined to The Chains That Rust.']],
+    },
+    TCTR: {
+      title: 'The Chains That Rust',
+      hook: 'The fog has marked you. Time to find who did it.',
+      story:
+        'It goes on where Mists of Bilehall ends, though it works alone. The evil you carry has a name and a castle, and the only cure is to reach him. Colossi of bone, priests who should not be praying and heroes who learn two trades to stay alive.',
+      news: ['Hybrid classes: add a class of another archetype to your hero', 'Scourge, a servant that spreads the damage', 'All the terrain of the Mistlands'],
+      tales: [['The Chains That Rust', 'A campaign of one act. Joined to the one before, it makes a full one of two.']],
+    },
+    LL: {
+      title: 'Lost Legends',
+      hook: 'Ten new classes in a deck of cards.',
+      story:
+        'The second edition’s farewell. It has no figures or tiles: it is for those who already have favorite heroes and want to start over with them another way. With the four hybrids of The Chains That Rust, every mix of archetypes is covered.',
+      news: ['Two regular classes: a mage of the elements and a healer who feeds on souls', 'Eight hybrid classes'],
+    },
+    OotO: {
+      title: 'Oath of the Outcast',
+      hook: 'Spiders, razor wings and beastmen.',
+      story: 'Four first-edition heroes with a new figure and three groups of classic monsters to fill the woods with frights.',
+      tales: [['Oath of the Outcast', 'First act.'], ['Prison of Ice and Lies', 'Second act.']],
+    },
+    CoD: {
+      title: 'Crown of Destiny',
+      hook: 'From beetles to giants.',
+      story: 'A collection of contrasts: lava bugs that attack in numbers, a beast that changes shape and giants that sweep the table.',
+      tales: [['Burning Harvest', 'First act.'], ['Crown of Destiny', 'Second act.']],
+    },
+    CotF: {
+      title: 'Crusade of the Forgotten',
+      hook: 'Stone that walks and looks that petrify.',
+      story: 'Golems, medusas and sorcerers, with four veteran heroes to stand up to them.',
+      tales: [['Crusade of the Forgotten', 'First act.'], ['Shadowside Watch', 'Second act.']],
+    },
+    GoD: {
+      title: 'Guardians of Deephall',
+      hook: 'What keeps watch over the crypts.',
+      story: 'Crypt dragons, dark priests and the wendigo, for cold dungeons with little light.',
+      tales: [['Guardians of Deephall', 'First act.'], ['The Curse of Iona', 'Second act.']],
+    },
+    VoD: {
+      title: 'Visions of Dawn',
+      hook: 'If it is big and hits hard, it is here.',
+      story: 'Ogres, trolls and manticores: the collection for anyone missing monsters that take up room.',
+      tales: [['Trucebreaker', 'First act.'], ['Visions of Dawn', 'Second act.']],
+    },
+    BotW: {
+      title: 'Bonds of the Wild',
+      hook: 'Twelve kobolds. And that is just the start.',
+      story: 'Twenty-two figures, because kobolds keep coming. With them come hellhounds and deep elves, and among the heroes there are some who do not travel alone either.',
+      tales: [['One Man’s Trash', 'First act.'], ['Bonds of the Wild', 'Second act.']],
+    },
+    ToC: {
+      title: 'Treaty of Champions',
+      hook: 'Archers without flesh and a lord of demons.',
+      story: 'It brings a new monster: the crow hag, which was not in the first edition. With it come skeleton archers and the most feared demons in Terrinoth.',
+      tales: [['Sindaea’s Secret', 'First act.'], ['Treaty of Champions', 'Second act.']],
+    },
+    SotS: {
+      title: 'Stewards of the Secret',
+      hook: 'Claws, fangs and scales.',
+      story: 'Blood apes, ferrox and nagas, with four heroes among whom is an inseparable pair: Okaluk and Rakash.',
+      tales: [['Stewards of the Secret', 'First act.'], ['Bloodspire of Devis', 'Second act.']],
+    },
+    SoE: {
+      title: 'Shards of Everdark',
+      hook: 'Ice, shadow and a new minotaur.',
+      story: 'The last collection, with three warriors among its heroes. The dark minotaur is new; the ice wyrms and the shades come back from the first edition.',
+      tales: [['Shards of Everdark', 'First act.'], ['Host of Everdark', 'Second act.']],
+    },
+    DJ09: { title: 'Splig', hook: 'King of all goblins. So he says.', story: 'Splig’s figure, to replace his cardboard token from the core box, and a plot deck to raise the goblins.' },
+    DJ10: { title: 'Belthir', hook: 'Half dragon’s blood, and all loyalty.', story: 'The core box’s hybrid in plastic, with a plot about whom his kind serves.' },
+    DJ11: { title: 'Baron Zachareth', hook: 'A noble with ambition to spare.', story: 'The figure of the core box’s baron and a plot deck made of betrayals.' },
+    DJ12: { title: 'Sir Alric Farrow', hook: 'The black knight.', story: 'The Farrows’ warrior from the core box in plastic, with the fallen elite at his command.' },
+    DJ13: { title: 'Lord Merick Farrow', hook: 'The family’s necromancer.', story: 'The Farrows’ mage from the core box in plastic. His plot is about the price of power.' },
+    DJ14: { title: 'Lady Eliza Farrow', hook: 'Charming until she is thirsty.', story: 'The Farrows’ vampire from the core box in plastic. Her plot is never sated.' },
+    DJ15: { title: 'Valyndra', hook: 'The Wyrm Queen at her true size.', story: 'The dragon of Lair of the Wyrm has a figure at last, and it is huge. Her plot is about gold, of course.' },
+    DJ16: { title: 'Raythen', hook: 'Thief, ally or trouble.', story: 'The dwarf of Labyrinth of Ruin, with two figures: one for when he is on your side and one for when he is not. He can be played as a hero too.' },
+    DJ17: { title: 'Serena', hook: 'She protects in silence. Whom?', story: 'The healer of Labyrinth of Ruin, with two figures, the good one and the other. She can be played as a hero too.' },
+    DJ18: { title: 'Ariad', hook: 'The sorceress who hates the light.', story: 'The villain of Labyrinth of Ruin in plastic, with a plot of illusions.' },
+    DJ19: { title: 'Queen Ariad', hook: 'Eight legs and the same temper.', story: 'Ariad’s other form, from Labyrinth of Ruin, with the body of a spider. Her plot is a web.' },
+    DJ20: { title: 'Bol’Goreth', hook: 'The troll who brings the plague.', story: 'The scourge of The Trollfens in plastic and at his true size, with a contagious plot.' },
+    DJ22: { title: 'Rylan Olliven', hook: 'A highly respected magistrate.', story: 'The official of Shadow of Nerekhall in plastic. His plot corrupts from within.' },
+    DJ23: { title: 'Verminous', hook: 'The Rat King of the sewers.', story: 'From Shadow of Nerekhall, in plastic and with legions nobody sees coming.' },
+    DJ24: { title: 'Tristayne Olliven', hook: 'He escaped death. Not whole.', story: 'The mage of Shadow of Nerekhall in plastic, with a plot of unstable magic.' },
+    DJ25: { title: 'Gargan Mirklace', hook: 'The one who opened the door to the Black Realm.', story: 'The great name of Shadow of Nerekhall in plastic, big demon included.' },
+    DJ35: { title: 'Skarn', hook: 'A guardian that refuses to shut down.', story: 'The construct of Manor of Ravens in plastic, with a soul that is not its own.' },
+    DJ41: { title: 'Kyndrithul', hook: 'Vampire, noble and scholar.', story: 'The lord of House Dalibor, from Mists of Bilehall, in plastic. His plot feeds on you.' },
+    DJ42: { title: 'Zarihell', hook: 'Very old, and no longer in chains.', story: 'The lady of spirits from Mists of Bilehall in plastic, with an agony that never ends.' },
+    DJ43: { title: 'Ardus Ix’Erebus', hook: 'Centuries of leading the dead.', story: 'The general of Mists of Bilehall in plastic, at the head of the first legion.' },
+    CKD1E: {
+      title: 'Descent, 1st edition',
+      hook: 'Dust off the 2005 box.',
+      story: 'From the conversion kit: the sheets and cards to use the first box’s figures in the second edition. The kit has no figures. Many of these heroes and monsters came back later in the collections.',
+    },
+    CKWoD: { title: 'Well of Darkness', hook: 'Golems, kobolds and ferrox.', story: 'From the conversion kit: sheets and cards for the figures of this first-edition expansion. The kit has no figures.' },
+    CKAoD: { title: 'Altar of Despair', hook: 'Trolls, apes and dark priests.', story: 'From the conversion kit: sheets and cards for the figures of this first-edition expansion. The kit has no figures.' },
+    CKToI: { title: 'Tomb of Ice', hook: 'What lives under the glacier.', story: 'From the conversion kit: sheets and cards for the figures of this first-edition expansion. The kit has no figures.' },
+    CKDQ: { title: 'DungeonQuest heroes', hook: 'Six visitors from another dungeon.', story: 'From the conversion kit: sheets to use the six heroes of DungeonQuest in Descent. The kit has no figures.' },
+    CKPromo: { title: 'Promotional heroes', hook: 'The ones they gave away.', story: 'From the conversion kit: sheets for the four promotional heroes of the first edition. The kit has no figures.' },
+  },
+};

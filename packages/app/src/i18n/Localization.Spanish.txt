@@ -456,3 +456,26 @@ TV_CODE_BROWSER,Este navegador no puede conectarse con un código: no tiene WebR
 TV_PAIR_HINT,En el aparato con el que juegas, abre «Enviar a la tele» y escribe este código:
 TV_PAIR_WAIT,Pidiendo un código…
 REMEMBER_GAME,Empezar en el último juego que elegí
+PACK_INFO,Qué trae {0}
+PACK_NEWS,Qué tiene de nuevo
+PACK_TALES,Las historias que trae
+PACK_BOX,En la caja
+PACK_INSIDE,En este paquete
+PACK_INVESTIGATORS,Investigadores
+PACK_HEROES,Héroes
+PACK_MONSTERS,Monstruos
+PACK_LIEUTENANTS,Lugartenientes
+PACK_CLASSES,Clases
+PACK_LINKS,Manuales oficiales
+PACK_RULES,Reglamento
+PACK_LEARN,Aprende a jugar
+PACK_REFERENCE,Guía de referencia
+PACK_FAQ,Preguntas y erratas
+PACK_RULES_FIRST,Reglamento de la 1ª edición
+PACK_KIT,Reglas del kit de conversión
+PACK_PAGE,Página de la editorial
+PACK_ENGLISH,PDF en inglés
+PACK_ADD,Añadir a mi colección
+PACK_HAVE,En mi colección
+PACK_COMMUNITY,Hecho por fans
+PACK_NOTE,Textos escritos para esta app. Las imágenes salen de tu propia importación; sin ella, se ven las iniciales.

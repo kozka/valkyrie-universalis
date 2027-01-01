@@ -40,6 +40,7 @@ These are Valkyrie's own principles, kept so that its maintainers feel at home.
 - Never commit, bundle or host files from Fantasy Flight Games (images, audio, text), and never link to third-party archives of them. Official content comes from each player's own import and stays in their browser.
 - The FFG-derived images inside Valkyrie's own content folders are not bundled either: they are downloaded from Valkyrie's repository at use time, like scenarios.
 - For local import tests, keep official files in `/contenido-oficial/`, which is git-ignored.
+- The collection's pages (`packages/app/src/packInfo/`) follow the same rule: their texts are the app's own words, never a shop's or the publisher's; the counts of pieces come from the official rulebooks; the links go only to the publisher's site; and the pictures are drawn from the player's import. A new official pack needs its entry in `facts.ts`, `English.ts` and `Spanish.ts` (`packInfo.test.ts`).
 - Data derived from an import is built on the computer that has it, and only that data enters the repository: the size and squares of Descent's tiles, for the tests' schematic mode, come from `tools/build-schematic-tiles-d2e.mjs`, run there.
 - Fan project: no money of any kind, labelled "unofficial, fan-made", no FFG logos or marks in the name.
 

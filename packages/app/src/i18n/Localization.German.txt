@@ -457,3 +457,26 @@ TV_CODE_BROWSER,Dieser Browser kann sich nicht mit einem Code verbinden: WebRTC 
 TV_PAIR_HINT,Öffne auf dem Gerät, auf dem du spielst, „An den Fernseher senden“ und gib diesen Code ein:
 TV_PAIR_WAIT,Code wird angefordert…
 REMEMBER_GAME,Mit dem zuletzt gewählten Spiel starten
+PACK_INFO,Was {0} enthält
+PACK_NEWS,Was ist neu
+PACK_TALES,Die enthaltenen Geschichten
+PACK_BOX,In der Schachtel
+PACK_INSIDE,In diesem Paket
+PACK_INVESTIGATORS,Ermittler
+PACK_HEROES,Helden
+PACK_MONSTERS,Monster
+PACK_LIEUTENANTS,Leutnants
+PACK_CLASSES,Klassen
+PACK_LINKS,Offizielle Regelhefte
+PACK_RULES,Spielregeln
+PACK_LEARN,Spielen lernen
+PACK_REFERENCE,Referenzhandbuch
+PACK_FAQ,Fragen und Errata
+PACK_RULES_FIRST,Regeln der 1. Edition
+PACK_KIT,Regeln des Konvertierungskits
+PACK_PAGE,Seite des Verlags
+PACK_ENGLISH,PDF auf Englisch
+PACK_ADD,Zu meiner Sammlung hinzufügen
+PACK_HAVE,In meiner Sammlung
+PACK_COMMUNITY,Von Fans gemacht
+PACK_NOTE,Texte für diese App geschrieben. Die Bilder stammen aus deinem eigenen Import; ohne ihn erscheinen die Initialen.

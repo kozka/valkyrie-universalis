@@ -13,10 +13,12 @@ import {
   ValkyrieDebug,
   isNullOrWhiteSpace,
 } from '@universalis/engine';
+import { useState } from 'react';
+import { PackInfo } from '../packInfo/PackInfo.tsx';
 import { Picture } from '../ui/Picture.tsx';
 import { run } from '../ui/run.ts';
 import { show, update, useUI } from '../ui/store.ts';
-import { val } from '../ui/text.ts';
+import { uni, val } from '../ui/text.ts';
 import { openContentSelectDownload } from './ContentSelectDownloadScreen.tsx';
 import './ContentSelectScreen.css';
 import { plainText, RichText } from '../ui/RichText.tsx';
@@ -152,6 +154,9 @@ function PackList({ type }: { type: string }) {
   const languages = [...ENABLED_LANGS].sort();
   // If the id is "" this is base content and can be ignored
   const packs = game.cd.allPacks.filter((cp) => cp.id!.length > 0 && cp.type === type);
+  // Not in Valkyrie: the pack whose page is open (packInfo/PackInfo.tsx)
+  const [told, setTold] = useState<string | null>(null);
+  const toldPack = packs.find((cp) => cp.id === told);
   return (
     <>
       <ul className="packs">
@@ -164,19 +169,24 @@ function PackList({ type }: { type: string }) {
           const language = packLanguages.get(id) ?? '';
           return (
             <li key={id} className={chosen ? 'pack-row chosen' : 'pack-row'}>
-              <button type="button" className="pack-choice card" aria-pressed={chosen} onClick={() => run(() => select(id))}>
-                <span className="pack-picture">
-                  <Picture file={cp.image ?? ''} name={name} decorative />
-                </span>
-                <span className="pack-name">
-                  <RichText text={title} />
-                </span>
-                {isBaseContentPack ? (
-                  <span className="pack-note required">({CommonStringKeys.REQUIRED.translate()})</span>
-                ) : (
-                  <span className="pack-note">({game.cd.getContentAcronym(id)})</span>
-                )}
-              </button>
+              <div className="pack-card">
+                <button type="button" className="pack-choice card" aria-pressed={chosen} onClick={() => run(() => select(id))}>
+                  <span className="pack-picture">
+                    <Picture file={cp.image ?? ''} name={name} decorative />
+                  </span>
+                  <span className="pack-name">
+                    <RichText text={title} />
+                  </span>
+                  {isBaseContentPack ? (
+                    <span className="pack-note required">({CommonStringKeys.REQUIRED.translate()})</span>
+                  ) : (
+                    <span className="pack-note">({game.cd.getContentAcronym(id)})</span>
+                  )}
+                </button>
+                <button type="button" className="pack-info-button" aria-label={uni('PACK_INFO', name)} title={uni('PACK_INFO', name)} onClick={() => setTold(id)}>
+                  <span aria-hidden="true">i</span>
+                </button>
+              </div>
               <label className="pack-language">
                 <span className="visually-hidden">{`${CommonStringKeys.CHOOSE_LANGUAGE.translate()}: ${name}`}</span>
                 {/* A pack that is not selected shows Base too; choosing any item, Base included, selects it (AddPack) */}
@@ -205,6 +215,16 @@ function PackList({ type }: { type: string }) {
           {val('BACK')}
         </button>
       </footer>
+      {toldPack !== undefined && (
+        <PackInfo
+          key={told}
+          pack={toldPack}
+          chosen={baseContentPackId === told || selected.has(told!)}
+          required={baseContentPackId === told}
+          choose={() => run(() => select(told!))}
+          close={() => setTold(null)}
+        />
+      )}
     </>
   );
 }

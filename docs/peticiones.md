@@ -54,6 +54,7 @@ Estado: ☐ pendiente · ◐ en marcha · ☑ hecho.
 | ☑ | Loseta en blanco si falta, en vez de parar | #1513 | Avanzada (`Quest.Tile.blankMissingTiles`): un cuadrado de 3×3 en su sitio. Sin ella, para como Valkyrie. Si solo falta el dibujo, la app ya pintaba el esquema |
 | ☑ | Mirar los escenarios sin la importación | — | Los tres juegos se abren sin ella; se pide al empezar un escenario o continuar una partida, y después se vuelve al escenario (`screens/ImportGate.tsx`, 6 de noviembre de 2026) |
 | ☑ | Expansiones elegidas bien visibles | — | En la colección, las que tiene el jugador van con borde y fondo encendidos y una marca ✓; las otras, apagadas y con la imagen en gris. En Valkyrie solo cambia el color del texto (6 de noviembre de 2026) |
+| ☑ | Qué trae cada expansión | — | En la colección, una (i) a la izquierda de la marca ✓ abre su ficha, como la página de una tienda: de qué va, qué tiene de nuevo, los componentes de la caja, quién viene en ella y los manuales de la web de la editorial. Los textos son de la app (español e inglés; los demás idiomas leen el inglés) y las imágenes, de la importación de cada jugador. Los packs de la comunidad enseñan su descripción y lo que llevan sus ficheros (1 de enero de 2027; `packages/app/src/packInfo/`) |
 
 ## Música
 
