@@ -149,7 +149,7 @@ FILTER_PLAYED,Rozegrane lub nie
 FILTER_PLAYERS,Gracze
 SORT_TITLE,Sortuj według
 FILTER_CATEGORIES,Rodzaj przygody
-FILTER_CATEGORIES_NOTE,Tylko w Posiadłości Szaleństwa. Pokazuje przygody, które mają wszystkie zaznaczone.
+FILTER_CATEGORIES_NOTE,Pokazuje przygody, które mają wszystkie zaznaczone.
 CATEGORY_BEGINNERS,Dla początkujących
 CATEGORY_SHORT,Krótka
 CATEGORY_NARRATIVE,Fabularna
@@ -167,6 +167,8 @@ ADULT_CONTENT,Treści dla dorosłych
 IGOR_NOT_LISTED,Tej przygody nie ma na tej liście. Przejdź do sklepu online, aby ją zobaczyć.
 IGOR_OPEN,Porozmawiaj z Igorem
 IGOR_FILTERED,Igor znalazł przygodę, ale filtry ją ukrywają. Usuń je, aby ją zobaczyć.
+GORM_OPEN,Porozmawiaj z Gormem
+GORM_FILTERED,Gorm znalazł przygodę, ale filtry ją ukrywają. Usuń je, aby ją zobaczyć.
 FILTER_MARKS,Oznaczone
 FILTER_ALL,Wszystkie
 FILTER_PLAYED_ONLY,Rozegrane

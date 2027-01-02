@@ -1,0 +1,3083 @@
+{
+ "_about": "Scenario guide of Descent 2nd edition for Valkyrie Universalis. How it is made and kept: docs/guia-escenarios.md. \"store\", \"files\" and \"computed\" are refreshed by herramientas/guia-escenarios/actualizar.py; \"judged\" and \"review\" are written by hand.",
+ "game": "D2E",
+ "updated": "2027-01-02",
+ "rules": {
+  "solo": "admits one hero (store minhero = 1)",
+  "short": "100 min or less: real average if 10+ plays and believable, else the author's maximum",
+  "long": "180 min or more: real average if 10+ plays and believable, else the middle of the author's range",
+  "hard": "under 65% victories with 7+ plays, or the author's difficulty 0.9 or more",
+  "beginners": "the author's difficulty 0.3 or less, and not for one hero alone",
+  "combat": "45+ monster spawns in its files, campaigns aside",
+  "narrative": "3,500+ words of story (the italics of its texts) in its main language, or a campaign; not those of random encounters"
+ },
+ "scenarios": {
+  "affairsofwizards": {
+   "store": {
+    "names": {
+     "Spanish": "Cosas de magos",
+     "English": "Affairs of Wizards"
+    },
+    "synopsis": {
+     "Spanish": "Los ciudadanos de Greyhaven están teniendo problemas en el cementerio y han puesto una generosa recompensa.",
+     "English": "The citizens of Greyhaven are having trouble at the cemetary and have posted a generous bounty."
+    },
+    "author": "Bruce",
+    "players": [
+     2,
+     4
+    ],
+    "authorLength": [
+     60,
+     90
+    ],
+    "realLength": 94,
+    "plays": 70,
+    "rating": 6.79,
+    "winRatio": 0.671,
+    "difficulty": 0.3,
+    "packs": [],
+    "updated": "2026-02-14T11:33:02Z",
+    "url": "https://raw.githubusercontent.com/NPBruce/valkyrie-questdata/master/scenarios/D2E/affairsofwizards/",
+    "image": "aow.jpg"
+   },
+   "files": {
+    "languages": [
+     "English",
+     "German",
+     "Spanish"
+    ],
+    "quests": 1,
+    "events": 64,
+    "tiles": 15,
+    "spawns": 7,
+    "puzzles": 0,
+    "words": 1226,
+    "story": 188
+   },
+   "computed": [
+    "short",
+    "beginners"
+   ],
+   "judged": {
+    "setting": "crypt",
+    "tags": [
+     "puzzles"
+    ],
+    "idealPlayers": null,
+    "notes": "Cinco puertas mágicas, cada una con su llave o su prueba.",
+    "pitch": {
+     "Spanish": "Una cripta en el cementerio de Greyhaven, cinco puertas mágicas y una recompensa demasiado generosa. Nunca es buena señal.",
+     "English": "A crypt in Greyhaven’s cemetery, five magic doors and a reward that is far too generous. Never a good sign."
+    }
+   },
+   "review": {
+    "reviewed": false,
+    "comments": ""
+   }
+  },
+  "BloodspireofDevis": {
+   "store": {
+    "names": {
+     "Spanish": "SS2 - La torre sangrienta de Devis (v1.1)",
+     "English": "SS2 - Bloodspire of Devis (v1.1)"
+    },
+    "synopsis": {
+     "Spanish": "¡Derrota a Bloodspire! Esta misión se puede jugar usando únicamente el juego base.",
+     "English": "Defeat the Bloodspire! This quest may be played using only the base game."
+    },
+    "author": "afellowspelunker",
+    "players": [
+     2,
+     4
+    ],
+    "authorLength": [
+     120,
+     180
+    ],
+    "realLength": null,
+    "plays": 3,
+    "rating": 8.33,
+    "winRatio": 1.0,
+    "difficulty": 0.8,
+    "packs": [],
+    "updated": "2025-09-17T06:36:59Z",
+    "url": "https://raw.githubusercontent.com/afellowspelunker/BloodspireofDevis/main/",
+    "image": "Stewards2.png"
+   },
+   "files": {
+    "languages": [
+     "English",
+     "German",
+     "Spanish"
+    ],
+    "quests": 1,
+    "events": 104,
+    "tiles": 16,
+    "spawns": 25,
+    "puzzles": 0,
+    "words": 5955,
+    "story": 2493
+   },
+   "computed": [],
+   "judged": {
+    "setting": "castle",
+    "tags": [
+     "twoParts",
+     "chooseDifficulty"
+    ],
+    "idealPlayers": null,
+    "notes": "Segunda parte (Acto II) de «Senescales del Secreto»; también se juega suelta.",
+    "pitch": {
+     "Spanish": "Una torre, un ladrón de secretos y una puerta que se cierra detrás de ti. Sí, es una trampa. Sí, hay que entrar.",
+     "English": "A tower, a thief of secrets and a door that shuts behind you. Yes, it is a trap. Yes, you go in."
+    }
+   },
+   "review": {
+    "reviewed": false,
+    "comments": ""
+   }
+  },
+  "BondsoftheWild": {
+   "store": {
+    "names": {
+     "Spanish": "BW2 - Vínculos de la naturaleza (v1.2)",
+     "English": "BW2 - Bonds of the Wild (v1.2)"
+    },
+    "synopsis": {
+     "Spanish": "Una adaptación digital de la aventura Vínculos de la naturaleza.",
+     "English": "Deliver the branch of Mabinogi! This quest may be played using only the base game."
+    },
+    "author": "afellowspelunker",
+    "players": [
+     2,
+     4
+    ],
+    "authorLength": [
+     90,
+     180
+    ],
+    "realLength": 65,
+    "plays": 5,
+    "rating": 8.4,
+    "winRatio": 0.8,
+    "difficulty": 0.8,
+    "packs": [],
+    "updated": "2025-08-24T17:54:03Z",
+    "url": "https://raw.githubusercontent.com/afellowspelunker/BondsoftheWild/main/",
+    "image": "DeepElf.png"
+   },
+   "files": {
+    "languages": [
+     "English",
+     "German",
+     "Spanish"
+    ],
+    "quests": 1,
+    "events": 218,
+    "tiles": 17,
+    "spawns": 36,
+    "puzzles": 0,
+    "words": 9304,
+    "story": 3713
+   },
+   "computed": [
+    "narrative"
+   ],
+   "judged": {
+    "setting": "swamp",
+    "tags": [
+     "twoParts",
+     "chooseDifficulty"
+    ],
+    "idealPlayers": null,
+    "notes": "Segunda parte (Acto II) de «La basura de unos...»; también se juega suelta.",
+    "pitch": {
+     "Spanish": "Hay que llevar una rama sagrada hasta el río. Entre la rama y el río está todo lo demás.",
+     "English": "Take a sacred branch to the river. Everything else is between the branch and the river."
+    }
+   },
+   "review": {
+    "reviewed": false,
+    "comments": ""
+   }
+  },
+  "BowBeforeTheKing": {
+   "store": {
+    "names": {
+     "Spanish": "Arrodillaos ante vuestro rey",
+     "English": "Bow before your king"
+    },
+    "synopsis": {
+     "Spanish": "Lord Zachareth ganó. Ahora persigue a los héroes a través de su castillo para probar sus nuevos poderes.",
+     "English": "Lord Zachareth won. Now he chases the heroes through his castle to test his new powers."
+    },
+    "author": "Tantum",
+    "players": [
+     2,
+     4
+    ],
+    "authorLength": [
+     30,
+     60
+    ],
+    "realLength": 86,
+    "plays": 40,
+    "rating": 7.17,
+    "winRatio": 0.8,
+    "difficulty": 0.1,
+    "packs": [],
+    "updated": "2026-02-06T18:57:17Z",
+    "url": "https://raw.githubusercontent.com/Quantumrunner/ValkyrieBowBeforeYourKing/master/",
+    "image": "Preview.png"
+   },
+   "files": {
+    "languages": [
+     "English",
+     "German",
+     "Spanish"
+    ],
+    "quests": 1,
+    "events": 56,
+    "tiles": 17,
+    "spawns": 12,
+    "puzzles": 0,
+    "words": 1997,
+    "story": 1151
+   },
+   "computed": [
+    "short",
+    "beginners"
+   ],
+   "judged": {
+    "setting": "castle",
+    "tags": [],
+    "idealPlayers": null,
+    "notes": "Epílogo de La Runa de las Sombras: conviene conocerla, pero se juega suelta.",
+    "pitch": {
+     "Spanish": "Perdisteis. Ahora el malo os persigue por su castillo para estrenar sus poderes. Corta y con prisas.",
+     "English": "You lost. Now the villain is chasing you through his castle to try out his new powers. Short, and in a hurry."
+    }
+   },
+   "review": {
+    "reviewed": false,
+    "comments": ""
+   }
+  },
+  "BurningHarvest": {
+   "store": {
+    "names": {
+     "Spanish": "CD1 - Cosecha ardiente (v1.2)",
+     "English": "CD1 - Burning Harvest (v1.2)"
+    },
+    "synopsis": {
+     "Spanish": "¡Explora una mina abandonada! Esta misión se puede jugar usando únicamente el juego base.",
+     "English": "Explore an abandoned mine! This quest may be played using only the base game."
+    },
+    "author": "afellowspelunker",
+    "players": [
+     2,
+     4
+    ],
+    "authorLength": [
+     60,
+     120
+    ],
+    "realLength": 99,
+    "plays": 10,
+    "rating": 7.8,
+    "winRatio": 0.9,
+    "difficulty": 0.6,
+    "packs": [],
+    "updated": "2025-08-31T21:11:08Z",
+    "url": "https://raw.githubusercontent.com/afellowspelunker/BurningHarvest/main/",
+    "image": "Giant.png"
+   },
+   "files": {
+    "languages": [
+     "English",
+     "German",
+     "Spanish"
+    ],
+    "quests": 1,
+    "events": 111,
+    "tiles": 12,
+    "spawns": 38,
+    "puzzles": 0,
+    "words": 4491,
+    "story": 1919
+   },
+   "computed": [
+    "short"
+   ],
+   "judged": {
+    "setting": "cave",
+    "tags": [
+     "twoParts",
+     "chooseDifficulty"
+    ],
+    "idealPlayers": null,
+    "notes": "Primera parte (Acto I); sigue en «La corona del destino».",
+    "pitch": {
+     "Spanish": "Una mina donde crecen gemas de fuego y alguien que las colecciona. No se las toques. O sí.",
+     "English": "A mine where fire gems grow, and someone who collects them. Do not touch them. Or do."
+    }
+   },
+   "review": {
+    "reviewed": false,
+    "comments": ""
+   }
+  },
+  "CalamityattheCove": {
+   "store": {
+    "names": {
+     "Spanish": "Infortunio en Cala de Karya",
+     "English": "Calamity at the Cove"
+    },
+    "synopsis": {
+     "Spanish": "Una campaña original para Descent, 2ª edición. Se necesita la expansión «La guarida de la Sierpe».",
+     "English": "An original campaign for Descent 2nd Edition. Requires Lair of the Wyrm."
+    },
+    "author": "afellowspelunker",
+    "players": [
+     2,
+     4
+    ],
+    "authorLength": [
+     450,
+     900
+    ],
+    "realLength": null,
+    "plays": 7,
+    "rating": 8.86,
+    "winRatio": 0.857,
+    "difficulty": 0.8,
+    "packs": [
+     "LotW"
+    ],
+    "updated": "2026-06-25T20:54:24Z",
+    "url": "https://raw.githubusercontent.com/afellowspelunker/CalamityattheCove/main/",
+    "image": "Stronghold.jpg"
+   },
+   "files": {
+    "languages": [
+     "English",
+     "German",
+     "Spanish"
+    ],
+    "quests": 8,
+    "events": 1254,
+    "tiles": 100,
+    "spawns": 175,
+    "puzzles": 0,
+    "words": 43613,
+    "story": 20637
+   },
+   "computed": [
+    "long",
+    "narrative"
+   ],
+   "judged": {
+    "setting": "coast",
+    "tags": [
+     "campaign",
+     "chooseDifficulty"
+    ],
+    "idealPlayers": null,
+    "notes": "Campaña original.",
+    "pitch": {
+     "Spanish": "Algo va muy mal en una cala y te han llamado a ti. Campaña nueva, de las que no vienen en ninguna caja.",
+     "English": "Something is very wrong in a cove, and they sent for you. A brand-new campaign that comes in no box."
+    }
+   },
+   "review": {
+    "reviewed": false,
+    "comments": ""
+   }
+  },
+  "CastleDaerion": {
+   "store": {
+    "names": {
+     "Spanish": "El castillo Daerion (v1.1)",
+     "English": "Castle Daerion"
+    },
+    "synopsis": {
+     "Spanish": "El barón Greigory os aconsejó viajar a Daerion, hogar de Sir Palamon.",
+     "English": "Baron Greigory advised you to travel to Daerintown which is the homestead of Sir Palamon."
+    },
+    "author": "Dakon Blackblade",
+    "players": [
+     2,
+     4
+    ],
+    "authorLength": [
+     60,
+     90
+    ],
+    "realLength": null,
+    "plays": 4,
+    "rating": 9.25,
+    "winRatio": 1.0,
+    "difficulty": 0.75,
+    "packs": [
+     "CotF",
+     "LoR",
+     "MoR",
+     "OotO",
+     "SoE",
+     "SoN"
+    ],
+    "updated": "2026-02-17T16:25:16Z",
+    "url": "https://raw.githubusercontent.com/NPBruce/valkyrie-questdata/master/scenarios/D2E/CastleDaerion/",
+    "image": "CastleDaerionImage.png"
+   },
+   "files": {
+    "languages": [
+     "English",
+     "German",
+     "Spanish"
+    ],
+    "quests": 1,
+    "events": 60,
+    "tiles": 16,
+    "spawns": 18,
+    "puzzles": 0,
+    "words": 2739,
+    "story": 0
+   },
+   "computed": [
+    "short"
+   ],
+   "judged": {
+    "setting": "castle",
+    "tags": [],
+    "idealPlayers": null,
+    "notes": "Versión del autor de la aventura oficial del mismo nombre; la hizo más bien difícil.",
+    "pitch": {
+     "Spanish": "Un castillo que defender, almenaras que encender y unos milicianos que están más asustados que tú.",
+     "English": "A castle to defend, beacons to light and a militia more scared than you are."
+    }
+   },
+   "review": {
+    "reviewed": false,
+    "comments": ""
+   }
+  },
+  "ChainsOfBilehall": {
+   "store": {
+    "names": {
+     "Spanish": "Las cadenas de Castrohiel",
+     "English": "Chains of Bilehall (Beta)"
+    },
+    "synopsis": {
+     "Spanish": "Una adaptación digital de Las brumas de Castrohiel y Las cadenas del óxido",
+     "English": "A digital adaption of the Descent campaigns Mists of Bilehall and The Chains That Rust"
+    },
+    "author": "Tantum",
+    "players": [
+     2,
+     4
+    ],
+    "authorLength": [
+     500,
+     10000
+    ],
+    "realLength": 2144,
+    "plays": 34,
+    "rating": 8.24,
+    "winRatio": 0.882,
+    "difficulty": 1.0,
+    "packs": [],
+    "updated": "2026-03-15T10:01:39Z",
+    "url": "https://raw.githubusercontent.com/ValkDes/ValkyrieCOB/main/",
+    "image": "Preview.png"
+   },
+   "files": {
+    "languages": [
+     "English",
+     "German",
+     "Spanish"
+    ],
+    "quests": 28,
+    "events": 2516,
+    "tiles": 390,
+    "spawns": 197,
+    "puzzles": 0,
+    "words": 64604,
+    "story": 24741
+   },
+   "computed": [
+    "long",
+    "hard",
+    "narrative"
+   ],
+   "judged": {
+    "setting": "various",
+    "tags": [
+     "campaign",
+     "chooseDifficulty"
+    ],
+    "idealPlayers": null,
+    "notes": "Dos campañas, juntas o por separado: Las brumas de Castrohiel (pide MoB) y Las cadenas del óxido (pide TCTR). La tienda no dice que pida expansiones.",
+    "pitch": {
+     "Spanish": "Dos campañas en una, llenas de niebla y de muertos que no saben estarse quietos. La más larga que tengo.",
+     "English": "Two campaigns in one, full of mist and of dead folk who cannot keep still. The longest one I have."
+    },
+    "needsAny": [
+     "MoB",
+     "TCTR"
+    ]
+   },
+   "review": {
+    "reviewed": false,
+    "comments": ""
+   }
+  },
+  "CityOfTheDead": {
+   "store": {
+    "names": {
+     "Spanish": "La ciudad de los muertos (V1.3)",
+     "English": "City of the Dead (V1.31)"
+    },
+    "synopsis": {
+     "Spanish": "Cuando regresáis a vuestra ciudad natal, Vynelvale, descubrís que está siendo asediada por huestes de no muertos.",
+     "English": "When you return to your hometown Vynelvale you find it under siege by undead forces."
+    },
+    "author": "Tantum",
+    "players": [
+     2,
+     4
+    ],
+    "authorLength": [
+     90,
+     180
+    ],
+    "realLength": 245,
+    "plays": 23,
+    "rating": 8.48,
+    "winRatio": 0.826,
+    "difficulty": 1.0,
+    "packs": [
+     "LoR",
+     "MoB",
+     "MoR",
+     "SoN",
+     "TCTR",
+     "TT"
+    ],
+    "updated": "2026-02-06T18:57:07Z",
+    "url": "https://raw.githubusercontent.com/Quantumrunner/ValkyrieCityOfTheDead/master/",
+    "image": "CityOfTheDead.png"
+   },
+   "files": {
+    "languages": [
+     "English",
+     "German",
+     "Italian",
+     "Spanish"
+    ],
+    "quests": 1,
+    "events": 195,
+    "tiles": 57,
+    "spawns": 25,
+    "puzzles": 0,
+    "words": 7612,
+    "story": 4990
+   },
+   "computed": [
+    "long",
+    "hard",
+    "narrative"
+   ],
+   "judged": {
+    "setting": "city",
+    "tags": [],
+    "idealPlayers": null,
+    "notes": "El autor le da la dificultad máxima.",
+    "pitch": {
+     "Spanish": "Vuelves a casa a descansar y la ciudad entera está rodeada de muertos. Vacaciones, lo llaman.",
+     "English": "You come home to rest and the whole city is surrounded by the dead. They call it a holiday."
+    }
+   },
+   "review": {
+    "reviewed": false,
+    "comments": ""
+   }
+  },
+  "CrownofDestiny": {
+   "store": {
+    "names": {
+     "Spanish": "CD2 - La corona del destino (v1.2)",
+     "English": "CD2 - Crown of Destiny (v1.2)"
+    },
+    "synopsis": {
+     "Spanish": "¡La Corona del Destino te aguarda! Esta aventura solo necesita el juego base.",
+     "English": "The Crown of Destiny awaits! This quest may be played using only the base game."
+    },
+    "author": "afellowspelunker",
+    "players": [
+     2,
+     4
+    ],
+    "authorLength": [
+     90,
+     180
+    ],
+    "realLength": 70,
+    "plays": 7,
+    "rating": 7.14,
+    "winRatio": 0.714,
+    "difficulty": 0.8,
+    "packs": [],
+    "updated": "2025-08-31T21:12:38Z",
+    "url": "https://raw.githubusercontent.com/afellowspelunker/CrownofDestiny/main/",
+    "image": "ChaosBeast.png"
+   },
+   "files": {
+    "languages": [
+     "English",
+     "German",
+     "Spanish"
+    ],
+    "quests": 1,
+    "events": 184,
+    "tiles": 15,
+    "spawns": 29,
+    "puzzles": 0,
+    "words": 13393,
+    "story": 6179
+   },
+   "computed": [
+    "narrative"
+   ],
+   "judged": {
+    "setting": "temple",
+    "tags": [
+     "twoParts",
+     "chooseDifficulty"
+    ],
+    "idealPlayers": null,
+    "notes": "Segunda parte (Acto II) de «Cosecha ardiente»; también se juega suelta.",
+    "pitch": {
+     "Spanish": "Un templo en la cima y unos estanques donde se escribe el futuro. Llega antes de que otro escriba el tuyo.",
+     "English": "A mountaintop temple with pools where the future is written. Get there before someone else writes yours."
+    }
+   },
+   "review": {
+    "reviewed": false,
+    "comments": ""
+   }
+  },
+  "CrusadeoftheForgotten": {
+   "store": {
+    "names": {
+     "Spanish": "CF1 - Cruzada de los Olvidados (v1.2)",
+     "English": "CF1 - Crusade of the Forgotten (v1.2)"
+    },
+    "synopsis": {
+     "Spanish": "¡El culto de los Olvidados ha regresado! Esta misión puede jugarse solo con el juego base.",
+     "English": "The cult of the Forgotten returns! This quest may be played using only the base game."
+    },
+    "author": "afellowspelunker",
+    "players": [
+     2,
+     4
+    ],
+    "authorLength": [
+     60,
+     120
+    ],
+    "realLength": 37,
+    "plays": 7,
+    "rating": 8.57,
+    "winRatio": 1.0,
+    "difficulty": 0.6,
+    "packs": [],
+    "updated": "2026-01-08T02:06:54Z",
+    "url": "https://raw.githubusercontent.com/afellowspelunker/CrusadeoftheForgotten/main/",
+    "image": "Forgotten1.png"
+   },
+   "files": {
+    "languages": [
+     "English",
+     "German",
+     "Spanish"
+    ],
+    "quests": 1,
+    "events": 236,
+    "tiles": 20,
+    "spawns": 60,
+    "puzzles": 0,
+    "words": 14516,
+    "story": 4215
+   },
+   "computed": [
+    "combat",
+    "narrative"
+   ],
+   "judged": {
+    "setting": "cave",
+    "tags": [
+     "twoParts",
+     "chooseDifficulty"
+    ],
+    "idealPlayers": null,
+    "notes": "Primera parte (Acto I); sigue en «Guardia de la Umbra».",
+    "pitch": {
+     "Spanish": "Unos cultistas tienen prisioneros en una cueva con la puerta cerrada a cal y canto. Sacas a la gente y luego preguntas.",
+     "English": "Cultists are holding prisoners in a cave with a very shut door. Get the people out, ask questions later."
+    }
+   },
+   "review": {
+    "reviewed": false,
+    "comments": ""
+   }
+  },
+  "DarkElements": {
+   "store": {
+    "names": {
+     "English": "Dark Elements"
+    },
+    "synopsis": {
+     "English": "Confront your worst nightmare! This quest requires the Lair of the Wyrm expansion."
+    },
+    "author": "afellowspelunker",
+    "players": [
+     2,
+     4
+    ],
+    "authorLength": [
+     120,
+     240
+    ],
+    "realLength": 230,
+    "plays": 7,
+    "rating": 6.86,
+    "winRatio": 0.571,
+    "difficulty": 0.8,
+    "packs": [
+     "LotW"
+    ],
+    "updated": "2025-10-09T00:21:52Z",
+    "url": "https://raw.githubusercontent.com/afellowspelunker/DarkElements/main/",
+    "image": "DarkElementsThumbnail.png"
+   },
+   "files": {
+    "languages": [
+     "English",
+     "German"
+    ],
+    "quests": 15,
+    "events": 1118,
+    "tiles": 68,
+    "spawns": 139,
+    "puzzles": 0,
+    "words": 34878,
+    "story": 13874
+   },
+   "computed": [
+    "long",
+    "hard",
+    "combat"
+   ],
+   "judged": {
+    "setting": "otherWorld",
+    "tags": [
+     "replayable"
+    ],
+    "idealPlayers": null,
+    "notes": "Encuentros al azar: cambia en cada partida. Al empezar se elige la duración (unas 2, 3 o 4 horas).",
+    "pitch": {
+     "Spanish": "Vas dando tumbos de un sitio a otro por un remolino. Como volver de la taberna, pero con monstruos.",
+     "English": "A whirlwind throws you from one place to another. Like walking home from the tavern, but with monsters."
+    }
+   },
+   "review": {
+    "reviewed": false,
+    "comments": ""
+   }
+  },
+  "EscapeFromBelthir": {
+   "store": {
+    "names": {
+     "English": "Escape From Belthir!"
+    },
+    "synopsis": {
+     "English": "Escape from Belthir! This quest may be played using only the base game."
+    },
+    "author": "afellowspelunker",
+    "players": [
+     2,
+     4
+    ],
+    "authorLength": [
+     120,
+     240
+    ],
+    "realLength": null,
+    "plays": 1,
+    "rating": 8.0,
+    "winRatio": 0.0,
+    "difficulty": 0.8,
+    "packs": [],
+    "updated": "2026-06-20T20:20:51Z",
+    "url": "https://raw.githubusercontent.com/afellowspelunker/EscapeFromBelthir/main/",
+    "image": "EscapeBelthir.png"
+   },
+   "files": {
+    "languages": [
+     "English",
+     "German"
+    ],
+    "quests": 15,
+    "events": 933,
+    "tiles": 60,
+    "spawns": 185,
+    "puzzles": 0,
+    "words": 36332,
+    "story": 10647
+   },
+   "computed": [
+    "long",
+    "combat"
+   ],
+   "judged": {
+    "setting": "prison",
+    "tags": [
+     "replayable"
+    ],
+    "idealPlayers": null,
+    "notes": "Encuentros al azar: cambia en cada partida. Al empezar se elige la duración (unas 2, 3 o 4 horas).",
+    "pitch": {
+     "Spanish": "Estás preso bajo una arena de gladiadores. Hoy es un día tan bueno como otro para irse.",
+     "English": "You are a prisoner under a gladiators’ arena. Today is as good a day as any to leave."
+    }
+   },
+   "review": {
+    "reviewed": false,
+    "comments": ""
+   }
+  },
+  "FestivalDeSang": {
+   "store": {
+    "names": {
+     "Spanish": "Un festival de sangre (v1.1)"
+    },
+    "synopsis": {
+     "Spanish": "El pueblo de Piedmotte se prepara para la gran noche del solsticio, pero un oscuro mal se acerca..."
+    },
+    "author": "Nero",
+    "players": [
+     2,
+     4
+    ],
+    "authorLength": [
+     90,
+     120
+    ],
+    "realLength": 141,
+    "plays": 2,
+    "rating": 9.0,
+    "winRatio": 1.0,
+    "difficulty": 0.5,
+    "packs": [
+     "BotW",
+     "OotO",
+     "SoN",
+     "TCTR"
+    ],
+    "updated": "2022-03-14T20:47:56Z",
+    "url": "https://raw.githubusercontent.com/BenoitLeoutre/FestivalDeSang/main/",
+    "image": "Valkyrie_Festival_de_sang_portrait.jpg"
+   },
+   "files": {
+    "languages": [
+     "French",
+     "Spanish"
+    ],
+    "quests": 1,
+    "events": 152,
+    "tiles": 40,
+    "spawns": 15,
+    "puzzles": 0,
+    "words": 9372,
+    "story": 4981
+   },
+   "computed": [
+    "narrative"
+   ],
+   "judged": {
+    "setting": "village",
+    "tags": [
+     "investigation"
+    ],
+    "idealPlayers": null,
+    "notes": "Se investiga un asesinato; las pistas se cuentan con fichas. Ocupa bastante mesa.",
+    "pitch": {
+     "Spanish": "Un pueblo en fiestas, un cura muerto y mucha gente que mira a otro lado. Hay que preguntar antes de pegar.",
+     "English": "A village feast, a dead priest and a lot of people looking the other way. Ask first, hit later."
+    }
+   },
+   "review": {
+    "reviewed": false,
+    "comments": ""
+   }
+  },
+  "ForgottenSouls": {
+   "store": {
+    "names": {
+     "Spanish": "Almas olvidadas",
+     "English": "Forgotten Souls"
+    },
+    "synopsis": {
+     "Spanish": "¡Descubre el destino de Claro Estival! Esta misión se puede jugar teniendo solo el juego base.",
+     "English": "Discover the fate of Summers Glade! This quest may be played using only the base game."
+    },
+    "author": "afellowspelunker",
+    "players": [
+     2,
+     4
+    ],
+    "authorLength": [
+     60,
+     240
+    ],
+    "realLength": null,
+    "plays": 12,
+    "rating": 8.33,
+    "winRatio": 0.583,
+    "difficulty": 0.8,
+    "packs": [],
+    "updated": "2026-06-21T08:47:41Z",
+    "url": "https://raw.githubusercontent.com/afellowspelunker/ForgottenSouls/main/",
+    "image": "ForgottenSoulsThumbnail.png"
+   },
+   "files": {
+    "languages": [
+     "English",
+     "German",
+     "Spanish"
+    ],
+    "quests": 15,
+    "events": 1028,
+    "tiles": 43,
+    "spawns": 147,
+    "puzzles": 0,
+    "words": 25181,
+    "story": 10535
+   },
+   "computed": [
+    "hard",
+    "combat"
+   ],
+   "judged": {
+    "setting": "crypt",
+    "tags": [
+     "replayable",
+     "puzzles"
+    ],
+    "idealPlayers": null,
+    "notes": "Encuentros al azar: cambia en cada partida. Al empezar se elige la duración (unas 2, 3 o 4 horas). Uno de los encuentros es una sala de acertijos.",
+    "pitch": {
+     "Spanish": "Una aldea cubierta de ceniza y un castillo que lo explica todo. Dentro cambia cada vez que entras.",
+     "English": "A village under ash and a castle that explains everything. Inside, it changes every time you go in."
+    }
+   },
+   "review": {
+    "reviewed": false,
+    "comments": ""
+   }
+  },
+  "GiftForAKing": {
+   "store": {
+    "names": {
+     "Spanish": "Un regalo digno de un rey",
+     "English": "Gift For A King"
+    },
+    "synopsis": {
+     "Spanish": "¡Recupera el regalo del Rey! Para jugar a esta aventura sólo se necesita el juego base.",
+     "English": "Retrieve the King's gift! This quest may be played using only the base game."
+    },
+    "author": "afellowspelunker",
+    "players": [
+     2,
+     4
+    ],
+    "authorLength": [
+     60,
+     120
+    ],
+    "realLength": 109,
+    "plays": 5,
+    "rating": 8.6,
+    "winRatio": 0.6,
+    "difficulty": 0.6,
+    "packs": [],
+    "updated": "2026-06-25T20:46:50Z",
+    "url": "https://raw.githubusercontent.com/afellowspelunker/GiftForAKing/main/",
+    "image": "GiftKing.png"
+   },
+   "files": {
+    "languages": [
+     "English",
+     "German",
+     "Spanish"
+    ],
+    "quests": 1,
+    "events": 137,
+    "tiles": 21,
+    "spawns": 22,
+    "puzzles": 0,
+    "words": 4774,
+    "story": 2240
+   },
+   "computed": [],
+   "judged": {
+    "setting": "island",
+    "tags": [
+     "chooseDifficulty"
+    ],
+    "idealPlayers": null,
+    "notes": "",
+    "pitch": {
+     "Spanish": "Un pirata muerto le ha robado al rey su regalo de cumpleaños. Entra en su isla antes de que vuelva.",
+     "English": "A dead pirate has stolen the king’s birthday present. Get onto his island before he comes back."
+    }
+   },
+   "review": {
+    "reviewed": false,
+    "comments": ""
+   }
+  },
+  "Goblin_Raid": {
+   "store": {
+    "names": {
+     "Spanish": "Incursión Goblin",
+     "English": "Goblin Raid"
+    },
+    "synopsis": {
+     "Spanish": "Fuistéis contratados para escoltar una caravana. Las cosas no salieron como estaba planeado. Ahora es una misión de rescate.",
+     "English": "You were hired to escort a caravan. It doesn't go as planned. Now it's a rescue mission."
+    },
+    "author": "Matt Thornton",
+    "players": [
+     2,
+     4
+    ],
+    "authorLength": [
+     90,
+     120
+    ],
+    "realLength": 112,
+    "plays": 54,
+    "rating": 7.54,
+    "winRatio": 0.815,
+    "difficulty": null,
+    "packs": [],
+    "updated": "2024-05-21T17:24:07Z",
+    "url": "https://raw.githubusercontent.com/MatthewThornton/Valkyrie_Goblin_Raid/main/",
+    "image": "GoblinArcher.png"
+   },
+   "files": {
+    "languages": [
+     "English",
+     "Russian",
+     "Spanish"
+    ],
+    "quests": 1,
+    "events": 40,
+    "tiles": 17,
+    "spawns": 8,
+    "puzzles": 0,
+    "words": 629,
+    "story": 39
+   },
+   "computed": [],
+   "judged": {
+    "setting": "various",
+    "tags": [
+     "combat"
+    ],
+    "idealPlayers": null,
+    "notes": "El autor dice que no pide expansiones.",
+    "pitch": {
+     "Spanish": "Teníais que escoltar una caravana. No salió bien. Ahora toca recuperar a la gente y darle a los goblins lo suyo.",
+     "English": "You were meant to escort a caravan. It did not go well. Time to get the people back and give the goblins what is theirs."
+    }
+   },
+   "review": {
+    "reviewed": false,
+    "comments": ""
+   }
+  },
+  "GuardiansofDeephall": {
+   "store": {
+    "names": {
+     "Spanish": "GD1- Guardianes de la Fortaleza Interior (v1.2)",
+     "English": "GD1 - Guardians of Deephall (v1.2)"
+    },
+    "synopsis": {
+     "Spanish": "¡Defiende la fortaleza! Esta misión se puede jugar usando únicamente el juego base.",
+     "English": "Defend the stronghold! This quest may be played using only the base game."
+    },
+    "author": "afellowspelunker",
+    "players": [
+     2,
+     4
+    ],
+    "authorLength": [
+     60,
+     120
+    ],
+    "realLength": 121,
+    "plays": 26,
+    "rating": 7.73,
+    "winRatio": 0.885,
+    "difficulty": 0.6,
+    "packs": [],
+    "updated": "2025-09-03T08:30:48Z",
+    "url": "https://raw.githubusercontent.com/afellowspelunker/GuardiansofDeephall/main/",
+    "image": "Guardians.png"
+   },
+   "files": {
+    "languages": [
+     "English",
+     "German",
+     "Spanish"
+    ],
+    "quests": 1,
+    "events": 93,
+    "tiles": 13,
+    "spawns": 14,
+    "puzzles": 0,
+    "words": 3977,
+    "story": 1324
+   },
+   "computed": [],
+   "judged": {
+    "setting": "cave",
+    "tags": [
+     "twoParts",
+     "chooseDifficulty"
+    ],
+    "idealPlayers": null,
+    "notes": "Primera parte (Acto I); sigue en «La maldición de Iona».",
+    "pitch": {
+     "Spanish": "Los muertos suben por los túneles y hay que tapar los agujeros antes de que lleguen a la fortaleza. Un martes cualquiera.",
+     "English": "The dead are climbing up the tunnels and the holes need plugging before they reach the stronghold. Just another Tuesday."
+    }
+   },
+   "review": {
+    "reviewed": false,
+    "comments": ""
+   }
+  },
+  "HeroesDeTerrinothJain": {
+   "store": {
+    "names": {
+     "Spanish": "Héroes de Terrinoth - Jain Bosquebello",
+     "English": "Heroes of Terrinoth - Jain Fairwood"
+    },
+    "synopsis": {
+     "Spanish": "La patrulla de sir Garrick es atacada en el Bosque carmesí.",
+     "English": "Sir Garrick's patrol is attacked in the Crimson Forest."
+    },
+    "author": "Vidimus",
+    "players": [
+     1,
+     1
+    ],
+    "authorLength": [
+     60,
+     90
+    ],
+    "realLength": null,
+    "plays": 6,
+    "rating": 7.33,
+    "winRatio": 0.667,
+    "difficulty": 0.2,
+    "packs": [],
+    "updated": "2026-10-04T20:10:05Z",
+    "url": "https://raw.githubusercontent.com/vidimus/HeroesDeTerrinothJain/main/",
+    "image": "jainbosquebello.png"
+   },
+   "files": {
+    "languages": [
+     "English",
+     "Spanish"
+    ],
+    "quests": 1,
+    "events": 135,
+    "tiles": 25,
+    "spawns": 8,
+    "puzzles": 0,
+    "words": 5816,
+    "story": 111
+   },
+   "computed": [
+    "solo",
+    "short"
+   ],
+   "judged": {
+    "setting": "forest",
+    "tags": [
+     "fixedInvestigator"
+    ],
+    "idealPlayers": null,
+    "notes": "Para un jugador con una sola heroína, Jain Bosquebello, que es obligatoria.",
+    "pitch": {
+     "Spanish": "Tú, Jain Bosquebello y un bosque entero en contra. Nadie más. Ni yo, que tengo la rodilla mala.",
+     "English": "You, Jain Fairwood and a whole forest against you. Nobody else. Not even me, with my bad knee."
+    }
+   },
+   "review": {
+    "reviewed": false,
+    "comments": ""
+   }
+  },
+  "HostofEverdark": {
+   "store": {
+    "names": {
+     "Spanish": "SE2 - La hueste de Sombra Eterna (v1.1)",
+     "English": "SE2 - Host of Everdark (v1.1)"
+    },
+    "synopsis": {
+     "Spanish": "Derrota a la Hueste de Sombra Eterna. Esta misión puede jugarse usando únicamente el juego básico.",
+     "English": "Defeat the Host of Everdark! This quest may be played using only the base game."
+    },
+    "author": "afellowspelunker",
+    "players": [
+     2,
+     4
+    ],
+    "authorLength": [
+     90,
+     180
+    ],
+    "realLength": 183,
+    "plays": 4,
+    "rating": 8.75,
+    "winRatio": 0.75,
+    "difficulty": 0.8,
+    "packs": [],
+    "updated": "2026-02-17T03:20:44Z",
+    "url": "https://raw.githubusercontent.com/afellowspelunker/HostofEverdark/main/",
+    "image": "Everdark2.png"
+   },
+   "files": {
+    "languages": [
+     "English",
+     "German",
+     "Spanish"
+    ],
+    "quests": 1,
+    "events": 105,
+    "tiles": 17,
+    "spawns": 35,
+    "puzzles": 0,
+    "words": 6731,
+    "story": 1962
+   },
+   "computed": [],
+   "judged": {
+    "setting": "village",
+    "tags": [
+     "twoParts",
+     "chooseDifficulty"
+    ],
+    "idealPlayers": null,
+    "notes": "Segunda parte (Acto II) de «Esquirlas de Sombra Eterna»; también se juega suelta.",
+    "pitch": {
+     "Spanish": "Una aldea, una horda que se acerca y tú en medio con las llaves de las casas. Cierra bien.",
+     "English": "A village, a horde on its way and you in the middle with the keys to every house. Lock up well."
+    }
+   },
+   "review": {
+    "reviewed": false,
+    "comments": ""
+   }
+  },
+  "IlGranodiTorlomeke": {
+   "store": {
+    "names": {
+     "Spanish": "El trigo de Torlomeke",
+     "English": "Torlomeke's Wheat"
+    },
+    "synopsis": {
+     "Spanish": "El objetivo de esta mini aventura es investigar a una misteriosa criatura.",
+     "English": "The purpose of this mini adventure is to investigate the mysterious creature."
+    },
+    "author": "",
+    "players": [
+     2,
+     4
+    ],
+    "authorLength": [
+     20,
+     60
+    ],
+    "realLength": 81,
+    "plays": 111,
+    "rating": 6.92,
+    "winRatio": 0.946,
+    "difficulty": 0.2,
+    "packs": [],
+    "updated": "2020-07-20T10:21:35Z",
+    "url": "https://raw.githubusercontent.com/GabroDonuts/IlGranodiTorlomeke/master/",
+    "image": ""
+   },
+   "files": {
+    "languages": [
+     "English",
+     "Italian",
+     "Spanish"
+    ],
+    "quests": 1,
+    "events": 19,
+    "tiles": 13,
+    "spawns": 6,
+    "puzzles": 0,
+    "words": 778,
+    "story": 135
+   },
+   "computed": [
+    "short",
+    "beginners"
+   ],
+   "judged": {
+    "setting": "village",
+    "tags": [],
+    "idealPlayers": null,
+    "notes": "Mini aventura.",
+    "pitch": {
+     "Spanish": "Alguien roba el trigo y los campesinos hablan de un demonio. Sin trigo no hay cerveza, así que esto es personal.",
+     "English": "Someone is stealing the wheat and the farmers talk of a demon. No wheat, no beer, so this is personal."
+    }
+   },
+   "review": {
+    "reviewed": false,
+    "comments": ""
+   }
+  },
+  "LaFortalezadelaMuerte": {
+   "store": {
+    "names": {
+     "Spanish": "La fortaleza de la muerte (v1.75)",
+     "English": "Death Keep (v1.65)"
+    },
+    "synopsis": {
+     "Spanish": "Una extraña secta usa la magia negra para invocar criaturas en el interior de una vieja fortaleza",
+     "English": "A strange cult uses black magic to summon creatures inside an old fortress."
+    },
+    "author": "Vidimus",
+    "players": [
+     2,
+     4
+    ],
+    "authorLength": [
+     60,
+     120
+    ],
+    "realLength": 90,
+    "plays": 69,
+    "rating": 7.48,
+    "winRatio": 0.768,
+    "difficulty": 0.6,
+    "packs": [],
+    "updated": "2026-02-14T22:56:13Z",
+    "url": "https://raw.githubusercontent.com/vidimus/Aventuras.Descent/main/LaFortalezaDeLaMuerte/",
+    "image": "castle.jpg"
+   },
+   "files": {
+    "languages": [
+     "English",
+     "German",
+     "Portuguese",
+     "Russian",
+     "Spanish"
+    ],
+    "quests": 1,
+    "events": 74,
+    "tiles": 15,
+    "spawns": 9,
+    "puzzles": 0,
+    "words": 3162,
+    "story": 1549
+   },
+   "computed": [
+    "short"
+   ],
+   "judged": {
+    "setting": "castle",
+    "tags": [],
+    "idealPlayers": null,
+    "notes": "Primera parte; la segunda es «El regreso». Basada en la aventura cooperativa Death Keep.",
+    "pitch": {
+     "Spanish": "Una secta ha ocupado una vieja fortaleza y por la noche brilla. Las fortalezas no deberían brillar.",
+     "English": "A cult has taken over an old keep, and at night it glows. Keeps should not glow."
+    }
+   },
+   "review": {
+    "reviewed": false,
+    "comments": ""
+   }
+  },
+  "NaturesIre": {
+   "store": {
+    "names": {
+     "Spanish": "La Ira de la Naturaleza",
+     "English": "Nature's Ire"
+    },
+    "synopsis": {
+     "Spanish": "¡Rescata a los aldeanos de Roca Azul! No se necesitan expansiones para jugar esta aventura.",
+     "English": "Rescue the villagers of Blue Rock! This quest may be played using only the base game."
+    },
+    "author": "afellowspelunker",
+    "players": [
+     2,
+     4
+    ],
+    "authorLength": [
+     60,
+     240
+    ],
+    "realLength": 374,
+    "plays": 10,
+    "rating": 7.5,
+    "winRatio": 0.7,
+    "difficulty": 0.8,
+    "packs": [],
+    "updated": "2026-06-22T17:15:29Z",
+    "url": "https://raw.githubusercontent.com/afellowspelunker/NaturesIre/main/",
+    "image": "NaturesIreThumbnail.png"
+   },
+   "files": {
+    "languages": [
+     "English",
+     "German",
+     "Spanish"
+    ],
+    "quests": 14,
+    "events": 1119,
+    "tiles": 51,
+    "spawns": 145,
+    "puzzles": 0,
+    "words": 32981,
+    "story": 11087
+   },
+   "computed": [
+    "long",
+    "combat"
+   ],
+   "judged": {
+    "setting": "forest",
+    "tags": [
+     "replayable"
+    ],
+    "idealPlayers": null,
+    "notes": "Encuentros al azar: cambia en cada partida. Al empezar se elige la duración (unas 2, 3 o 4 horas).",
+    "pitch": {
+     "Spanish": "El bosque se ha enfadado y se ha llevado a los vecinos de Roca Azul. No volverá a salir igual dos veces.",
+     "English": "The forest is angry and has taken the folk of Blue Rock. It never plays the same way twice."
+    }
+   },
+   "review": {
+    "reviewed": false,
+    "comments": ""
+   }
+  },
+  "OathoftheOutcast": {
+   "store": {
+    "names": {
+     "Spanish": "OO1 - El juramento de la exiliada (v1.0)",
+     "English": "OO1 - Oath of the Outcast (v1.0)"
+    },
+    "synopsis": {
+     "Spanish": "Una adaptación digital de la aventura El juramento de la exiliada.",
+     "English": "The guardian of the Twelve is missing! This quest may be played using only the base game."
+    },
+    "author": "afellowspelunker",
+    "players": [
+     2,
+     4
+    ],
+    "authorLength": [
+     90,
+     150
+    ],
+    "realLength": 100,
+    "plays": 4,
+    "rating": 8.0,
+    "winRatio": 0.75,
+    "difficulty": 0.6,
+    "packs": [],
+    "updated": "2025-09-10T23:33:42Z",
+    "url": "https://raw.githubusercontent.com/afellowspelunker/OathoftheOutcast/main/",
+    "image": "Oath1.png"
+   },
+   "files": {
+    "languages": [
+     "English",
+     "German",
+     "Spanish"
+    ],
+    "quests": 1,
+    "events": 176,
+    "tiles": 15,
+    "spawns": 87,
+    "puzzles": 0,
+    "words": 18317,
+    "story": 2782
+   },
+   "computed": [
+    "combat"
+   ],
+   "judged": {
+    "setting": "crypt",
+    "tags": [
+     "twoParts",
+     "chooseDifficulty"
+    ],
+    "idealPlayers": null,
+    "notes": "Primera parte (Acto I); sigue en «Prisión de hielo y mentiras».",
+    "pitch": {
+     "Spanish": "Una tumba en la montaña de la que se llevan las urnas. Lo que hay dentro de las urnas es lo que preocupa.",
+     "English": "A mountain tomb whose urns are being stolen. What worries me is what is inside the urns."
+    }
+   },
+   "review": {
+    "reviewed": false,
+    "comments": ""
+   }
+  },
+  "OneMansTrash": {
+   "store": {
+    "names": {
+     "Spanish": "BW1 - La basura de unos... (v1.2)",
+     "English": "BW1 - One Man's Trash (v1.2)"
+    },
+    "synopsis": {
+     "Spanish": "Recupera la rama de Mabinogio. Esta aventura sólo necesita el juego base.",
+     "English": "Recover the branch of Mabinogi! This quest may be played using only the base game."
+    },
+    "author": "afellowspelunker",
+    "players": [
+     2,
+     4
+    ],
+    "authorLength": [
+     60,
+     120
+    ],
+    "realLength": 83,
+    "plays": 8,
+    "rating": 7.75,
+    "winRatio": 1.0,
+    "difficulty": 0.6,
+    "packs": [],
+    "updated": "2025-08-25T17:30:10Z",
+    "url": "https://raw.githubusercontent.com/afellowspelunker/OneMansTrash/main/",
+    "image": "Kobolds.png"
+   },
+   "files": {
+    "languages": [
+     "English",
+     "German",
+     "Spanish"
+    ],
+    "quests": 1,
+    "events": 241,
+    "tiles": 12,
+    "spawns": 36,
+    "puzzles": 0,
+    "words": 11839,
+    "story": 4049
+   },
+   "computed": [
+    "narrative"
+   ],
+   "judged": {
+    "setting": "cave",
+    "tags": [
+     "twoParts",
+     "chooseDifficulty"
+    ],
+    "idealPlayers": null,
+    "notes": "Primera parte (Acto I); sigue en «Vínculos de la naturaleza».",
+    "pitch": {
+     "Spanish": "Una reliquia que cura de todo, en manos de unos kóbolds que la tienen entre la basura. Huele como suena.",
+     "English": "A relic that cures anything, kept by kobolds among their rubbish. It smells the way it sounds."
+    }
+   },
+   "review": {
+    "reviewed": false,
+    "comments": ""
+   }
+  },
+  "PestilentialSwamp": {
+   "store": {
+    "names": {
+     "English": "Pestilential Swamp"
+    },
+    "synopsis": {
+     "English": "Find a cure for the pestilence! This quest requires The Trollfens expansion."
+    },
+    "author": "afellowspelunker",
+    "players": [
+     2,
+     4
+    ],
+    "authorLength": [
+     120,
+     240
+    ],
+    "realLength": null,
+    "plays": 2,
+    "rating": 7.5,
+    "winRatio": 1.0,
+    "difficulty": 0.8,
+    "packs": [
+     "TT"
+    ],
+    "updated": "2026-06-22T17:16:32Z",
+    "url": "https://raw.githubusercontent.com/afellowspelunker/PestilentialSwamp/main/",
+    "image": "PestilentialSwampThumbnail.png"
+   },
+   "files": {
+    "languages": [
+     "English",
+     "German"
+    ],
+    "quests": 15,
+    "events": 1056,
+    "tiles": 55,
+    "spawns": 160,
+    "puzzles": 0,
+    "words": 27841,
+    "story": 11271
+   },
+   "computed": [
+    "long",
+    "combat"
+   ],
+   "judged": {
+    "setting": "swamp",
+    "tags": [
+     "replayable"
+    ],
+    "idealPlayers": null,
+    "notes": "Encuentros al azar: cambia en cada partida. Al empezar se elige la duración (unas 2, 3 o 4 horas).",
+    "pitch": {
+     "Spanish": "Hay una peste y el remedio está en lo más hondo del pantano. Claro. Nunca está en la farmacia.",
+     "English": "There is a plague, and the cure is in the deepest part of the swamp. Of course. It is never at the apothecary."
+    }
+   },
+   "review": {
+    "reviewed": false,
+    "comments": ""
+   }
+  },
+  "PrisonofIceandLies": {
+   "store": {
+    "names": {
+     "Spanish": "OO2 - Prisión de hielo y mentiras (v1.0)",
+     "English": "OO2 - Prison of Ice and Lies (v1.0)"
+    },
+    "synopsis": {
+     "Spanish": "¡Salva a la Guadiana! Esta aventura se puede jugar teniendo sólo el juego base.",
+     "English": "Save the Guardian! This quest may be played using only the base game."
+    },
+    "author": "afellowspelunker",
+    "players": [
+     2,
+     4
+    ],
+    "authorLength": [
+     120,
+     180
+    ],
+    "realLength": 102,
+    "plays": 4,
+    "rating": 9.0,
+    "winRatio": 0.75,
+    "difficulty": 0.8,
+    "packs": [],
+    "updated": "2025-09-10T23:34:40Z",
+    "url": "https://raw.githubusercontent.com/afellowspelunker/PrisonofIceandLies/main/",
+    "image": "Oath2.png"
+   },
+   "files": {
+    "languages": [
+     "English",
+     "German",
+     "Spanish"
+    ],
+    "quests": 1,
+    "events": 122,
+    "tiles": 14,
+    "spawns": 58,
+    "puzzles": 0,
+    "words": 6568,
+    "story": 2263
+   },
+   "computed": [
+    "combat"
+   ],
+   "judged": {
+    "setting": "prison",
+    "tags": [
+     "twoParts",
+     "chooseDifficulty"
+    ],
+    "idealPlayers": null,
+    "notes": "Segunda parte (Acto II) de «El juramento de la exiliada»; también se juega suelta.",
+    "pitch": {
+     "Spanish": "Hay que sacar a la Guardiana de una prisión donde la niebla te cuenta mentiras. Yo le contesto.",
+     "English": "Get the Guardian out of a prison where the fog tells you lies. I answer back."
+    }
+   },
+   "review": {
+    "reviewed": false,
+    "comments": ""
+   }
+  },
+  "RegresoFortalezadelaMuerte": {
+   "store": {
+    "names": {
+     "Spanish": "La fortaleza de la muerte II: el regreso (v1.5)",
+     "English": "Death Keep II: The Return (v1.5)"
+    },
+    "synopsis": {
+     "Spanish": "Continuación de la aventura \"La fortaleza de la muerte\".",
+     "English": "Continuation of the adventure \"Death Keep\"."
+    },
+    "author": "Vidimus",
+    "players": [
+     2,
+     4
+    ],
+    "authorLength": [
+     90,
+     120
+    ],
+    "realLength": 153,
+    "plays": 20,
+    "rating": 8.25,
+    "winRatio": 0.9,
+    "difficulty": 0.6,
+    "packs": [],
+    "updated": "2026-02-14T22:57:48Z",
+    "url": "https://raw.githubusercontent.com/vidimus/Aventuras.Descent/main/RegresoalaFortalezadelaMuerte/",
+    "image": "regresofortalezamuerte.jpg"
+   },
+   "files": {
+    "languages": [
+     "English",
+     "German",
+     "Russian",
+     "Spanish"
+    ],
+    "quests": 1,
+    "events": 166,
+    "tiles": 7,
+    "spawns": 12,
+    "puzzles": 0,
+    "words": 6660,
+    "story": 3933
+   },
+   "computed": [
+    "narrative"
+   ],
+   "judged": {
+    "setting": "castle",
+    "tags": [],
+    "idealPlayers": null,
+    "notes": "Segunda parte de La fortaleza de la muerte.",
+    "pitch": {
+     "Spanish": "La gente vuelve a desaparecer cerca de la fortaleza. Dijisteis que estaba limpia, ¿eh?",
+     "English": "People are vanishing near the keep again. You did say it was clean, didn’t you?"
+    }
+   },
+   "review": {
+    "reviewed": false,
+    "comments": ""
+   }
+  },
+  "RuinsofDarkness": {
+   "store": {
+    "names": {
+     "English": "Ruins of Darkness"
+    },
+    "synopsis": {
+     "English": "Explore the ruins of Sudanya! This quest requires the Labyrinth of Ruin expansion."
+    },
+    "author": "afellowspelunker",
+    "players": [
+     2,
+     4
+    ],
+    "authorLength": [
+     120,
+     240
+    ],
+    "realLength": null,
+    "plays": 1,
+    "rating": 9.0,
+    "winRatio": 0.0,
+    "difficulty": 0.8,
+    "packs": [
+     "LoR"
+    ],
+    "updated": "2025-10-20T20:05:51Z",
+    "url": "https://raw.githubusercontent.com/afellowspelunker/RuinsofDarkness/main/",
+    "image": "RuinsofDarknessThumbnail.png"
+   },
+   "files": {
+    "languages": [
+     "English",
+     "German"
+    ],
+    "quests": 15,
+    "events": 1009,
+    "tiles": 51,
+    "spawns": 119,
+    "puzzles": 0,
+    "words": 24256,
+    "story": 11790
+   },
+   "computed": [
+    "long",
+    "combat"
+   ],
+   "judged": {
+    "setting": "ruins",
+    "tags": [
+     "replayable"
+    ],
+    "idealPlayers": null,
+    "notes": "Encuentros al azar: cambia en cada partida. Al empezar se elige la duración (unas 2, 3 o 4 horas).",
+    "pitch": {
+     "Spanish": "Una ciudad en ruinas y lo que queda de la expedición anterior. Poco, queda poco.",
+     "English": "A ruined city and what is left of the last expedition. Not much. Not much is left."
+    }
+   },
+   "review": {
+    "reviewed": false,
+    "comments": ""
+   }
+  },
+  "SandsOfThePast": {
+   "store": {
+    "names": {
+     "English": "Sands of the Past"
+    },
+    "synopsis": {
+     "English": "Uncover the mysterious events in the Al-Kalim desert. Requires Labyrinth of Ruin."
+    },
+    "author": "afellowspelunker",
+    "players": [
+     2,
+     4
+    ],
+    "authorLength": [
+     360,
+     480
+    ],
+    "realLength": 851,
+    "plays": 2,
+    "rating": 9.0,
+    "winRatio": 0.5,
+    "difficulty": 0.8,
+    "packs": [
+     "LoR"
+    ],
+    "updated": "2026-06-19T07:58:46Z",
+    "url": "https://raw.githubusercontent.com/afellowspelunker/SandsOfThePast/main/",
+    "image": "SandsPastThumbnail.png"
+   },
+   "files": {
+    "languages": [
+     "English"
+    ],
+    "quests": 7,
+    "events": 1036,
+    "tiles": 70,
+    "spawns": 139,
+    "puzzles": 0,
+    "words": 31265,
+    "story": 12420
+   },
+   "computed": [
+    "long",
+    "narrative"
+   ],
+   "judged": {
+    "setting": "desert",
+    "tags": [
+     "campaign",
+     "chooseDifficulty"
+    ],
+    "idealPlayers": null,
+    "notes": "Campaña. Recomienda además el pack Sands of the Past, que no es obligatorio.",
+    "pitch": {
+     "Spanish": "Un desierto que se traga pueblos enteros. Arena en la barba durante semanas, pero merece la pena.",
+     "English": "A desert that swallows whole villages. Sand in your beard for weeks, but worth it."
+    }
+   },
+   "review": {
+    "reviewed": false,
+    "comments": ""
+   }
+  },
+  "ShadowBinders": {
+   "store": {
+    "names": {
+     "Spanish": "Los Vencedores de la Sombra",
+     "English": "Shadow Binders"
+    },
+    "synopsis": {
+     "Spanish": "¡El cardenal Koth os pide ayuda! Para jugar esta aventura sólo es necesario tener el juego base.",
+     "English": "Cardinal Koth calls for aid! This quest may be played using only the base game."
+    },
+    "author": "afellowspelunker",
+    "players": [
+     2,
+     4
+    ],
+    "authorLength": [
+     120,
+     240
+    ],
+    "realLength": 177,
+    "plays": 4,
+    "rating": 8.5,
+    "winRatio": 1.0,
+    "difficulty": 0.8,
+    "packs": [],
+    "updated": "2026-06-21T08:49:49Z",
+    "url": "https://raw.githubusercontent.com/afellowspelunker/ShadowBinders/main/",
+    "image": "ShadowBinders.png"
+   },
+   "files": {
+    "languages": [
+     "English",
+     "German",
+     "Spanish"
+    ],
+    "quests": 12,
+    "events": 839,
+    "tiles": 50,
+    "spawns": 192,
+    "puzzles": 0,
+    "words": 24191,
+    "story": 9906
+   },
+   "computed": [
+    "long",
+    "combat"
+   ],
+   "judged": {
+    "setting": "castle",
+    "tags": [
+     "replayable"
+    ],
+    "idealPlayers": null,
+    "notes": "Encuentros al azar: cambia en cada partida. Al empezar se elige la duración (unas 2, 3 o 4 horas). Comparte personajes con La Runa de las Sombras.",
+    "pitch": {
+     "Spanish": "Un cardenal en apuros y alguien que mata a viejos héroes. A mí también me afecta, que tengo una edad.",
+     "English": "A cardinal in trouble and someone killing old heroes. That worries me too, at my age."
+    }
+   },
+   "review": {
+    "reviewed": false,
+    "comments": ""
+   }
+  },
+  "ShadowsideWatch": {
+   "store": {
+    "names": {
+     "Spanish": "CF2 - Guardia de la Umbra (v1.2)",
+     "English": "CF2 - Shadowside Watch (v1.2)"
+    },
+    "synopsis": {
+     "Spanish": "¡Enfréntate al líder de los Olvidados! Esta misión puede jugarse solo con el juego base.",
+     "English": "Confront the leader of the Forgotten! This quest may be played using only the base game."
+    },
+    "author": "afellowspelunker",
+    "players": [
+     2,
+     4
+    ],
+    "authorLength": [
+     90,
+     180
+    ],
+    "realLength": 121,
+    "plays": 5,
+    "rating": 8.4,
+    "winRatio": 0.8,
+    "difficulty": 0.8,
+    "packs": [],
+    "updated": "2026-02-01T17:52:28Z",
+    "url": "https://raw.githubusercontent.com/afellowspelunker/ShadowsideWatch/main/",
+    "image": "Forgotten2.png"
+   },
+   "files": {
+    "languages": [
+     "English",
+     "German",
+     "Spanish"
+    ],
+    "quests": 1,
+    "events": 242,
+    "tiles": 16,
+    "spawns": 51,
+    "puzzles": 0,
+    "words": 8447,
+    "story": 3632
+   },
+   "computed": [
+    "combat",
+    "narrative"
+   ],
+   "judged": {
+    "setting": "castle",
+    "tags": [
+     "twoParts",
+     "chooseDifficulty"
+    ],
+    "idealPlayers": null,
+    "notes": "Segunda parte (Acto II) de «Cruzada de los Olvidados»; también se juega suelta.",
+    "pitch": {
+     "Spanish": "La fortaleza de un hechicero donde hasta la luz es oscura. Y trampas en las puertas, por si te aburrías.",
+     "English": "A sorcerer’s stronghold where even the light is dark. And traps on the doors, in case you were bored."
+    }
+   },
+   "review": {
+    "reviewed": false,
+    "comments": ""
+   }
+  },
+  "ShardsofEverdark": {
+   "store": {
+    "names": {
+     "Spanish": "SE1 - Esquirlas de Sombra Eterna (v1.1)",
+     "English": "SE1 - Shards of Everdark (v1.1)"
+    },
+    "synopsis": {
+     "Spanish": "Detén la producción de Esquirlas de Sombra. Esta misión puede jugarse usando únicamente el juego básico.",
+     "English": "Stop the Dark Shard production! This quest may be played using only the base game."
+    },
+    "author": "afellowspelunker",
+    "players": [
+     2,
+     4
+    ],
+    "authorLength": [
+     90,
+     180
+    ],
+    "realLength": null,
+    "plays": 1,
+    "rating": 8.0,
+    "winRatio": 1.0,
+    "difficulty": 0.6,
+    "packs": [],
+    "updated": "2026-02-17T03:19:38Z",
+    "url": "https://raw.githubusercontent.com/afellowspelunker/ShardsofEverdark/main/",
+    "image": "Everdark1.png"
+   },
+   "files": {
+    "languages": [
+     "English",
+     "German",
+     "Spanish"
+    ],
+    "quests": 1,
+    "events": 89,
+    "tiles": 10,
+    "spawns": 32,
+    "puzzles": 0,
+    "words": 3225,
+    "story": 1354
+   },
+   "computed": [],
+   "judged": {
+    "setting": "cave",
+    "tags": [
+     "twoParts",
+     "chooseDifficulty"
+    ],
+    "idealPlayers": null,
+    "notes": "Primera parte (Acto I); sigue en «La hueste de Sombra Eterna».",
+    "pitch": {
+     "Spanish": "Una mina de cristales negros, unos capataces con látigo y mucha gente que liberar. Aquí pego gratis.",
+     "English": "A mine of black crystal, foremen with whips and plenty of people to free. This one I do for nothing."
+    }
+   },
+   "review": {
+    "reviewed": false,
+    "comments": ""
+   }
+  },
+  "SindaeasSecret": {
+   "store": {
+    "names": {
+     "Spanish": "TC1 - El secreto de Sindaea (v1.0)",
+     "English": "TC1 - Sindaea's Secret (v1.0)"
+    },
+    "synopsis": {
+     "Spanish": "¡Encuentra el tratado! Se puede jugar solo con el juego base.",
+     "English": "Locate the Treaty of Champions! This quest may be played using only the base game."
+    },
+    "author": "afellowspelunker",
+    "players": [
+     2,
+     4
+    ],
+    "authorLength": [
+     60,
+     120
+    ],
+    "realLength": 80,
+    "plays": 4,
+    "rating": 7.75,
+    "winRatio": 1.0,
+    "difficulty": 0.6,
+    "packs": [],
+    "updated": "2025-09-18T19:07:18Z",
+    "url": "https://raw.githubusercontent.com/afellowspelunker/SindaeasSecret/main/",
+    "image": "Treaty1.png"
+   },
+   "files": {
+    "languages": [
+     "English",
+     "German",
+     "Spanish"
+    ],
+    "quests": 1,
+    "events": 123,
+    "tiles": 12,
+    "spawns": 38,
+    "puzzles": 0,
+    "words": 5684,
+    "story": 1810
+   },
+   "computed": [],
+   "judged": {
+    "setting": "temple",
+    "tags": [
+     "twoParts",
+     "chooseDifficulty"
+    ],
+    "idealPlayers": null,
+    "notes": "Primera parte (Acto I); sigue en «Tratado de los campeones».",
+    "pitch": {
+     "Spanish": "Una bruja cuervo en una capilla maldita. Sé educado. No sirve de nada, pero sé educado.",
+     "English": "A raven witch in a cursed chapel. Be polite. It will not help, but be polite."
+    }
+   },
+   "review": {
+    "reviewed": false,
+    "comments": ""
+   }
+  },
+  "StewardsoftheSecret": {
+   "store": {
+    "names": {
+     "Spanish": "SS1 - Senescales del Secreto (v1.1)",
+     "English": "SS1 - Stewards of the Secret (v1.1)"
+    },
+    "synopsis": {
+     "Spanish": "¡Renueva a los Mayordomos! Esta misión se puede jugar usando únicamente el juego base.",
+     "English": "Renew the Stewards! This quest may be played using only the base game."
+    },
+    "author": "afellowspelunker",
+    "players": [
+     2,
+     4
+    ],
+    "authorLength": [
+     90,
+     180
+    ],
+    "realLength": null,
+    "plays": 9,
+    "rating": 6.56,
+    "winRatio": 0.222,
+    "difficulty": 0.6,
+    "packs": [],
+    "updated": "2025-09-17T06:35:44Z",
+    "url": "https://raw.githubusercontent.com/afellowspelunker/StewardsoftheSecret/main/",
+    "image": "Stewards1.png"
+   },
+   "files": {
+    "languages": [
+     "English",
+     "German",
+     "Spanish"
+    ],
+    "quests": 1,
+    "events": 109,
+    "tiles": 16,
+    "spawns": 22,
+    "puzzles": 0,
+    "words": 4659,
+    "story": 1448
+   },
+   "computed": [
+    "hard"
+   ],
+   "judged": {
+    "setting": "temple",
+    "tags": [
+     "twoParts",
+     "chooseDifficulty"
+    ],
+    "idealPlayers": null,
+    "notes": "Primera parte (Acto I); sigue en «La torre sangrienta de Devis». REVISAR: 22 % de victorias con 9 partidas, pero de 5 minutos de media: parecen partidas dejadas a medias, así que no lleva «difícil».",
+    "pitch": {
+     "Spanish": "Un santuario detrás de una cascada y unos sacerdotes en apuros. Date prisa: les están sacando el secreto.",
+     "English": "A shrine behind a waterfall and priests in trouble. Hurry: someone is pulling the secret out of them."
+    },
+    "remove": [
+     "hard"
+    ]
+   },
+   "review": {
+    "reviewed": false,
+    "comments": ""
+   }
+  },
+  "The_Lost_Treasure_pt1": {
+   "store": {
+    "names": {
+     "Spanish": "El tesoro perdido de X 'Ul (1ª Parte)",
+     "English": "The Lost Treasure of X 'Ul (Pt. 1)"
+    },
+    "synopsis": {
+     "Spanish": "Una pequeña y entretenida mazmorra con unos pocos rompecabezas sencillos.",
+     "English": "Fun little dungeon crawl with some simple puzzles."
+    },
+    "author": "Neuntoter",
+    "players": [
+     4,
+     4
+    ],
+    "authorLength": [
+     30,
+     90
+    ],
+    "realLength": null,
+    "plays": 10,
+    "rating": 7.1,
+    "winRatio": 0.8,
+    "difficulty": 1.0,
+    "packs": [],
+    "updated": "2023-05-10T21:58:06Z",
+    "url": "https://raw.githubusercontent.com/Neuntoter82/The_Lost_Treasure_pt1/main/",
+    "image": "screen.png"
+   },
+   "files": {
+    "languages": [
+     "English",
+     "Spanish"
+    ],
+    "quests": 1,
+    "events": 44,
+    "tiles": 21,
+    "spawns": 14,
+    "puzzles": 0,
+    "words": 1605,
+    "story": 11
+   },
+   "computed": [
+    "short",
+    "hard"
+   ],
+   "judged": {
+    "setting": "cave",
+    "tags": [
+     "puzzles"
+    ],
+    "idealPlayers": null,
+    "notes": "Primera parte; la segunda no está en la tienda. Solo para cuatro héroes. El autor anuncia rompecabezas sencillos.",
+    "pitch": {
+     "Spanish": "Un rumor de taberna, unas cuevas y el tesoro de un hechicero. Así empiezan todas las mías.",
+     "English": "A tavern rumour, some caves and a sorcerer’s treasure. All of mine start like that."
+    }
+   },
+   "review": {
+    "reviewed": false,
+    "comments": ""
+   }
+  },
+  "TheCurseofIona": {
+   "store": {
+    "names": {
+     "Spanish": "GD2 - La maldición de Iona (v1.2)",
+     "English": "GD2 - The Curse of Iona (v1.2)"
+    },
+    "synopsis": {
+     "Spanish": "Adaptación digital de la aventura para Descent «La maldición de Iona»",
+     "English": "Remove the curse! This quest may be played using only the base game."
+    },
+    "author": "afellowspelunker",
+    "players": [
+     2,
+     4
+    ],
+    "authorLength": [
+     90,
+     180
+    ],
+    "realLength": 118,
+    "plays": 8,
+    "rating": 6.88,
+    "winRatio": 0.875,
+    "difficulty": 0.8,
+    "packs": [],
+    "updated": "2025-09-05T22:18:00Z",
+    "url": "https://raw.githubusercontent.com/afellowspelunker/CurseofIona/main/",
+    "image": "Iona2.png"
+   },
+   "files": {
+    "languages": [
+     "English",
+     "German",
+     "Spanish"
+    ],
+    "quests": 1,
+    "events": 140,
+    "tiles": 23,
+    "spawns": 46,
+    "puzzles": 0,
+    "words": 7268,
+    "story": 3275
+   },
+   "computed": [
+    "combat"
+   ],
+   "judged": {
+    "setting": "cave",
+    "tags": [
+     "twoParts",
+     "chooseDifficulty"
+    ],
+    "idealPlayers": null,
+    "notes": "Segunda parte (Acto II) de «Guardianes de la Fortaleza Interior»; también se juega suelta.",
+    "pitch": {
+     "Spanish": "Un medallón maldito que alguien del grupo tiene que llevar colgado. Yo no. A mí me da alergia.",
+     "English": "A cursed medallion that someone in the party has to wear. Not me. I am allergic."
+    }
+   },
+   "review": {
+    "reviewed": false,
+    "comments": ""
+   }
+  },
+  "TheLegacyOfIthyndrus_Body": {
+   "store": {
+    "names": {
+     "English": "The Legacy of Ithyndrus - The Body"
+    },
+    "synopsis": {
+     "English": "Prevent the awakening of Ithyndrus' Body! Requires Manor of Ravens."
+    },
+    "author": "afellowspelunker",
+    "players": [
+     2,
+     4
+    ],
+    "authorLength": [
+     120,
+     240
+    ],
+    "realLength": null,
+    "plays": 0,
+    "rating": null,
+    "winRatio": null,
+    "difficulty": 0.8,
+    "packs": [
+     "MoR"
+    ],
+    "updated": "2026-06-25T21:11:54Z",
+    "url": "https://raw.githubusercontent.com/afellowspelunker/LegacyofIthyndrusBody/main/",
+    "image": "TLOI_Body.png"
+   },
+   "files": {
+    "languages": [
+     "English",
+     "German"
+    ],
+    "quests": 16,
+    "events": 1495,
+    "tiles": 67,
+    "spawns": 119,
+    "puzzles": 0,
+    "words": 44066,
+    "story": 15245
+   },
+   "computed": [
+    "long",
+    "combat"
+   ],
+   "judged": {
+    "setting": "mansion",
+    "tags": [
+     "replayable"
+    ],
+    "idealPlayers": null,
+    "notes": "Encuentros al azar: cambia en cada partida. Al empezar se elige la duración (unas 2, 3 o 4 horas). Una de tres versiones independientes: The Body, The Soul y The Essence.",
+    "pitch": {
+     "Spanish": "El cuerpo de un mago muerto quiere levantarse. Ve tú y dile que no.",
+     "English": "A dead wizard’s body wants to get up. You go and tell it no."
+    }
+   },
+   "review": {
+    "reviewed": false,
+    "comments": ""
+   }
+  },
+  "TheLegacyOfIthyndrus_Essence": {
+   "store": {
+    "names": {
+     "English": "The Legacy of Ithyndrus - The Essence"
+    },
+    "synopsis": {
+     "English": "Prevent the awakening of Ithyndrus' Essence! Requires Manor of Ravens."
+    },
+    "author": "afellowspelunker",
+    "players": [
+     2,
+     4
+    ],
+    "authorLength": [
+     120,
+     240
+    ],
+    "realLength": 563,
+    "plays": 3,
+    "rating": 9.33,
+    "winRatio": 1.0,
+    "difficulty": 0.8,
+    "packs": [
+     "MoR"
+    ],
+    "updated": "2026-06-21T08:52:06Z",
+    "url": "https://raw.githubusercontent.com/afellowspelunker/LegacyofIthyndrusEssence/main/",
+    "image": "TLOI_Essence.png"
+   },
+   "files": {
+    "languages": [
+     "English",
+     "German"
+    ],
+    "quests": 16,
+    "events": 1471,
+    "tiles": 80,
+    "spawns": 125,
+    "puzzles": 0,
+    "words": 42813,
+    "story": 14225
+   },
+   "computed": [
+    "long",
+    "combat"
+   ],
+   "judged": {
+    "setting": "mansion",
+    "tags": [
+     "replayable"
+    ],
+    "idealPlayers": null,
+    "notes": "Encuentros al azar: cambia en cada partida. Al empezar se elige la duración (unas 2, 3 o 4 horas). Una de tres versiones independientes: The Body, The Soul y The Essence.",
+    "pitch": {
+     "Spanish": "Del mago muerto queda la esencia, que es lo que más muerde.",
+     "English": "What remains of the dead wizard is his essence, and that is the part that bites."
+    }
+   },
+   "review": {
+    "reviewed": false,
+    "comments": ""
+   }
+  },
+  "TheLegacyOfIthyndrus_Soul": {
+   "store": {
+    "names": {
+     "English": "The Legacy of Ithyndrus - The Soul"
+    },
+    "synopsis": {
+     "English": "Prevent the awakening of Ithyndrus' Soul! Requires Manor of Ravens."
+    },
+    "author": "afellowspelunker",
+    "players": [
+     2,
+     4
+    ],
+    "authorLength": [
+     120,
+     240
+    ],
+    "realLength": null,
+    "plays": 0,
+    "rating": null,
+    "winRatio": null,
+    "difficulty": 0.8,
+    "packs": [
+     "MoR"
+    ],
+    "updated": "2026-06-21T08:53:10Z",
+    "url": "https://raw.githubusercontent.com/afellowspelunker/LegacyofIthyndrusSoul/main/",
+    "image": "TLOI_Soul.png"
+   },
+   "files": {
+    "languages": [
+     "English",
+     "German"
+    ],
+    "quests": 16,
+    "events": 1480,
+    "tiles": 71,
+    "spawns": 165,
+    "puzzles": 0,
+    "words": 48321,
+    "story": 15810
+   },
+   "computed": [
+    "long",
+    "combat"
+   ],
+   "judged": {
+    "setting": "mansion",
+    "tags": [
+     "replayable"
+    ],
+    "idealPlayers": null,
+    "notes": "Encuentros al azar: cambia en cada partida. Al empezar se elige la duración (unas 2, 3 o 4 horas). Una de tres versiones independientes: The Body, The Soul y The Essence.",
+    "pitch": {
+     "Spanish": "El alma de un mago muerto anda suelta por su casa. Y es su casa, así que juega con ventaja.",
+     "English": "A dead wizard’s soul is loose in his house. And it is his house, so he has the edge."
+    }
+   },
+   "review": {
+    "reviewed": false,
+    "comments": ""
+   }
+  },
+  "TreatyofChampions": {
+   "store": {
+    "names": {
+     "Spanish": "TC2 - Tratado de los campeones (v1.0)",
+     "English": "TC2 - Treaty of Champions (v1.0)"
+    },
+    "synopsis": {
+     "Spanish": "¡Recomponed el Tratado! Esta aventura se puede jugar usando sólo el juego base.",
+     "English": "Reforge the Treaty! This quest may be played using only the base game."
+    },
+    "author": "afellowspelunker",
+    "players": [
+     2,
+     4
+    ],
+    "authorLength": [
+     90,
+     180
+    ],
+    "realLength": 97,
+    "plays": 3,
+    "rating": 8.0,
+    "winRatio": 1.0,
+    "difficulty": 0.8,
+    "packs": [],
+    "updated": "2025-09-18T19:08:39Z",
+    "url": "https://raw.githubusercontent.com/afellowspelunker/TreatyofChampions/main/",
+    "image": "Treaty2.png"
+   },
+   "files": {
+    "languages": [
+     "English",
+     "German",
+     "Spanish"
+    ],
+    "quests": 1,
+    "events": 129,
+    "tiles": 16,
+    "spawns": 31,
+    "puzzles": 0,
+    "words": 5929,
+    "story": 2552
+   },
+   "computed": [],
+   "judged": {
+    "setting": "mansion",
+    "tags": [
+     "twoParts",
+     "chooseDifficulty"
+    ],
+    "idealPlayers": null,
+    "notes": "Segunda parte (Acto II) de «El secreto de Sindaea»; también se juega suelta.",
+    "pitch": {
+     "Spanish": "Un viejo tratado, una mansión en ruinas y un demonio que se ha instalado sin pagar alquiler.",
+     "English": "An old treaty, a ruined manor and a demon who moved in without paying rent."
+    }
+   },
+   "review": {
+    "reviewed": false,
+    "comments": ""
+   }
+  },
+  "Trucebreaker": {
+   "store": {
+    "names": {
+     "English": "VD1 - Trucebreaker (v1.0)"
+    },
+    "synopsis": {
+     "English": "Prevent the Ogre and Troll truce! This quest may be played using only the base game."
+    },
+    "author": "afellowspelunker",
+    "players": [
+     2,
+     4
+    ],
+    "authorLength": [
+     90,
+     180
+    ],
+    "realLength": 240,
+    "plays": 7,
+    "rating": 9.0,
+    "winRatio": 0.857,
+    "difficulty": 0.6,
+    "packs": [],
+    "updated": "2025-09-18T19:10:02Z",
+    "url": "https://raw.githubusercontent.com/afellowspelunker/Trucebreaker/main/",
+    "image": "Truce1.png"
+   },
+   "files": {
+    "languages": [
+     "English",
+     "German"
+    ],
+    "quests": 1,
+    "events": 160,
+    "tiles": 21,
+    "spawns": 64,
+    "puzzles": 0,
+    "words": 9066,
+    "story": 3428
+   },
+   "computed": [
+    "combat"
+   ],
+   "judged": {
+    "setting": "mountain",
+    "tags": [
+     "twoParts",
+     "chooseDifficulty"
+    ],
+    "idealPlayers": null,
+    "notes": "Primera parte (Acto I); sigue en «Visions of Dawn».",
+    "pitch": {
+     "Spanish": "Ogros y trols a punto de hacerse amigos. Sube a la montaña y estropéaselo.",
+     "English": "Ogres and trolls are about to become friends. Climb the mountain and ruin it."
+    }
+   },
+   "review": {
+    "reviewed": false,
+    "comments": ""
+   }
+  },
+  "TSR": {
+   "store": {
+    "names": {
+     "Spanish": "La Runa de las Sombras",
+     "English": "The Shadow Rune"
+    },
+    "synopsis": {
+     "Spanish": "Una adaptación digital de la campaña La Runa de las Sombras para Descent, 2ª edición.",
+     "English": "A digital adaption of the campaign The Shadow Rune for Descent 2nd Edition."
+    },
+    "author": "Tantum, Sadgit, Delphi, Dan, Charles",
+    "players": [
+     2,
+     4
+    ],
+    "authorLength": [
+     500,
+     1000
+    ],
+    "realLength": 1366,
+    "plays": 168,
+    "rating": 8.01,
+    "winRatio": 0.935,
+    "difficulty": 0.5,
+    "packs": [],
+    "updated": "2026-02-06T18:54:43Z",
+    "url": "https://raw.githubusercontent.com/DelphiDie/TheShadowRune/master/",
+    "image": "Intro.jpg"
+   },
+   "files": {
+    "languages": [
+     "English",
+     "German",
+     "Japanese",
+     "Spanish"
+    ],
+    "quests": 36,
+    "events": 2565,
+    "tiles": 368,
+    "spawns": 261,
+    "puzzles": 0,
+    "words": 72240,
+    "story": 24641
+   },
+   "computed": [
+    "long",
+    "narrative"
+   ],
+   "judged": {
+    "setting": "various",
+    "tags": [
+     "campaign"
+    ],
+    "idealPlayers": null,
+    "notes": "Adaptación de la campaña del juego base.",
+    "pitch": {
+     "Spanish": "La gran campaña de la caja básica: una runa que no debería existir y un barón que la quiere. Lleva calcetines de sobra.",
+     "English": "The big campaign of the base box: a rune that should not exist and a baron who wants it. Pack spare socks."
+    }
+   },
+   "review": {
+    "reviewed": false,
+    "comments": ""
+   }
+  },
+  "ValkyrieLairOfTheWyrm": {
+   "store": {
+    "names": {
+     "Spanish": "La guarida de la Sierpe",
+     "English": "Lair of the Wyrm"
+    },
+    "synopsis": {
+     "Spanish": "Una adaptación digital de la campaña de Descent «La guarida de la Sierpe»",
+     "English": "A digital adaption of the descent campaign Lair of the Wyrm"
+    },
+    "author": "Tantum",
+    "players": [
+     2,
+     4
+    ],
+    "authorLength": [
+     150,
+     450
+    ],
+    "realLength": 924,
+    "plays": 85,
+    "rating": 8.01,
+    "winRatio": 0.753,
+    "difficulty": 0.8,
+    "packs": [
+     "LotW"
+    ],
+    "updated": "2026-02-06T18:55:47Z",
+    "url": "https://raw.githubusercontent.com/ValkDes/ValkyrieLOTW/main/",
+    "image": "Preview.jpg"
+   },
+   "files": {
+    "languages": [
+     "English",
+     "German",
+     "Spanish"
+    ],
+    "quests": 8,
+    "events": 1039,
+    "tiles": 126,
+    "spawns": 53,
+    "puzzles": 0,
+    "words": 21235,
+    "story": 8044
+   },
+   "computed": [
+    "long",
+    "narrative"
+   ],
+   "judged": {
+    "setting": "mountain",
+    "tags": [
+     "campaign"
+    ],
+    "idealPlayers": null,
+    "notes": "Adaptación de la campaña de la expansión del mismo nombre.",
+    "pitch": {
+     "Spanish": "Una dragona se ha despertado con ganas de oro y los tuyos son los únicos que han dicho que sí.",
+     "English": "A dragon has woken up hungry for gold, and your lot are the only ones who said yes."
+    }
+   },
+   "review": {
+    "reviewed": false,
+    "comments": ""
+   }
+  },
+  "ValkyrieManorOfRavens": {
+   "store": {
+    "names": {
+     "Spanish": "La Mansión de los Cuervos",
+     "English": "Manor of Ravens"
+    },
+    "synopsis": {
+     "Spanish": "Una adaptación digital de la campaña de Descent «La mansión de los cuervos»",
+     "English": "A digital adaption of the descent campaign Manor of Ravens"
+    },
+    "author": "Tantum, Xyphistor",
+    "players": [
+     2,
+     4
+    ],
+    "authorLength": [
+     300,
+     600
+    ],
+    "realLength": 821,
+    "plays": 45,
+    "rating": 7.67,
+    "winRatio": 0.756,
+    "difficulty": 0.5,
+    "packs": [
+     "MoR"
+    ],
+    "updated": "2026-12-12T15:41:04Z",
+    "url": "https://raw.githubusercontent.com/ValkDes/ValkyrieMoR/main/",
+    "image": "Intro.jpg"
+   },
+   "files": {
+    "languages": [
+     "English",
+     "German",
+     "Spanish",
+     "Ukrainian"
+    ],
+    "quests": 9,
+    "events": 983,
+    "tiles": 126,
+    "spawns": 53,
+    "puzzles": 0,
+    "words": 23460,
+    "story": 9364
+   },
+   "computed": [
+    "long",
+    "narrative"
+   ],
+   "judged": {
+    "setting": "mansion",
+    "tags": [
+     "campaign",
+     "chooseDifficulty"
+    ],
+    "idealPlayers": null,
+    "notes": "Adaptación de la campaña de la expansión del mismo nombre.",
+    "pitch": {
+     "Spanish": "La mansión de un mago muerto, llena de trastos peligrosos. Las paredes se mueven y no es la cerveza.",
+     "English": "A dead wizard’s manor, full of dangerous junk. The walls move, and it is not the beer."
+    }
+   },
+   "review": {
+    "reviewed": false,
+    "comments": ""
+   }
+  },
+  "ValkyrieTrollfens": {
+   "store": {
+    "names": {
+     "Spanish": "La ciénaga del troll",
+     "English": "The Trollfens"
+    },
+    "synopsis": {
+     "Spanish": "Una adaptación digital de la campaña \"La ciénaga del troll\" para Descent 2ªed",
+     "English": "A digital adaption of the descent campaign The Trollfens"
+    },
+    "author": "Tantum",
+    "players": [
+     2,
+     4
+    ],
+    "authorLength": [
+     150,
+     450
+    ],
+    "realLength": 826,
+    "plays": 62,
+    "rating": 7.98,
+    "winRatio": 0.79,
+    "difficulty": 0.8,
+    "packs": [
+     "TT"
+    ],
+    "updated": "2026-12-07T16:24:28Z",
+    "url": "https://raw.githubusercontent.com/ValkDes/ValkyrieTT/master/",
+    "image": "Preview.jpg"
+   },
+   "files": {
+    "languages": [
+     "English",
+     "German",
+     "Italian",
+     "Spanish",
+     "Ukrainian"
+    ],
+    "quests": 8,
+    "events": 896,
+    "tiles": 89,
+    "spawns": 48,
+    "puzzles": 0,
+    "words": 18124,
+    "story": 7160
+   },
+   "computed": [
+    "long",
+    "narrative"
+   ],
+   "judged": {
+    "setting": "swamp",
+    "tags": [
+     "campaign"
+    ],
+    "idealPlayers": null,
+    "notes": "Adaptación de la campaña de la expansión del mismo nombre.",
+    "pitch": {
+     "Spanish": "Una campaña entera por un pantano enfermo. Hay trols, hay peste y nadie te devuelve las botas.",
+     "English": "A whole campaign through a sick swamp. There are trolls, there is plague, and nobody gives you your boots back."
+    }
+   },
+   "review": {
+    "reviewed": false,
+    "comments": ""
+   }
+  },
+  "VisionsofDawn": {
+   "store": {
+    "names": {
+     "English": "VD2 - Visions of Dawn (v1.0)"
+    },
+    "synopsis": {
+     "English": "Defeat the Ogre and Troll forces! This quest may be played using only the base game."
+    },
+    "author": "afellowspelunker",
+    "players": [
+     2,
+     4
+    ],
+    "authorLength": [
+     90,
+     180
+    ],
+    "realLength": null,
+    "plays": 3,
+    "rating": 8.67,
+    "winRatio": 0.0,
+    "difficulty": 0.8,
+    "packs": [],
+    "updated": "2025-09-18T19:11:30Z",
+    "url": "https://raw.githubusercontent.com/afellowspelunker/VisionsofDawn/main/",
+    "image": "Visions2.png"
+   },
+   "files": {
+    "languages": [
+     "English",
+     "German"
+    ],
+    "quests": 1,
+    "events": 125,
+    "tiles": 11,
+    "spawns": 34,
+    "puzzles": 0,
+    "words": 5485,
+    "story": 2305
+   },
+   "computed": [],
+   "judged": {
+    "setting": "mountain",
+    "tags": [
+     "twoParts",
+     "chooseDifficulty"
+    ],
+    "idealPlayers": null,
+    "notes": "Segunda parte (Acto II) de «Trucebreaker»; también se juega suelta.",
+    "pitch": {
+     "Spanish": "Soñaste con un ejército de ogros y el camino del sueño existe. Yo habría seguido durmiendo.",
+     "English": "You dreamt of an army of ogres, and the trail in the dream is real. I would have gone back to sleep."
+    }
+   },
+   "review": {
+    "reviewed": false,
+    "comments": ""
+   }
+  },
+  "xghonol-beta": {
+   "store": {
+    "names": {
+     "Spanish": "La ciudad perdida de X'Ghonol (v0.5)",
+     "English": "Lost City X'Ghonol (v0.4)"
+    },
+    "synopsis": {
+     "Spanish": "¡Explora una fortaleza y su cripta olvidada! ¡Combate el mal que allí se esconde!",
+     "English": "Explore a fortress and a forgotten crypt, fight an hidden Evil!"
+    },
+    "author": "SpaceEye",
+    "players": [
+     2,
+     4
+    ],
+    "authorLength": [
+     90,
+     120
+    ],
+    "realLength": 151,
+    "plays": 24,
+    "rating": 7.83,
+    "winRatio": 0.917,
+    "difficulty": 0.3,
+    "packs": [
+     "SoN"
+    ],
+    "updated": "2022-01-21T19:39:08Z",
+    "url": "https://raw.githubusercontent.com/brunothesatellite/xghonol/master/xghonol-beta/",
+    "image": "xghonol.jpg"
+   },
+   "files": {
+    "languages": [
+     "English",
+     "French",
+     "Spanish"
+    ],
+    "quests": 1,
+    "events": 47,
+    "tiles": 19,
+    "spawns": 8,
+    "puzzles": 0,
+    "words": 1453,
+    "story": 845
+   },
+   "computed": [
+    "beginners"
+   ],
+   "judged": {
+    "setting": "ruins",
+    "tags": [
+     "chooseDifficulty"
+    ],
+    "idealPlayers": null,
+    "notes": "Al empezar se elige modo Fácil o Normal. Versión 0.5.",
+    "pitch": {
+     "Spanish": "Una fortaleza abandonada. Lo de abandonada lo dijo el alguacil, que no ha ido.",
+     "English": "An abandoned fortress. “Abandoned” is what the sheriff said, and he has never been."
+    }
+   },
+   "review": {
+    "reviewed": false,
+    "comments": ""
+   }
+  }
+ }
+}

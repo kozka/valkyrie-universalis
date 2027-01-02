@@ -135,21 +135,9 @@
 .igor-line {
   margin: 0;
   line-height: 1.45;
-  animation: igor-rise 0.45s ease-out;
-}
-
-.igor-line.igor {
   font-style: italic;
   color: var(--text);
-}
-
-.igor-line.you {
-  align-self: flex-end;
-  max-width: 80%;
-  padding: 0.35rem 0.8rem;
-  border-radius: var(--radius-small);
-  background: color-mix(in srgb, var(--accent) 16%, transparent);
-  color: var(--text-bright);
+  animation: igor-rise 0.45s ease-out;
 }
 
 .igor-choices {
@@ -190,6 +178,36 @@
   font-size: 1.6rem;
   line-height: 1;
   cursor: pointer;
+}
+
+/* Gorm (hosts.ts): more room for his picture, whose mug is part of the joke, and the picture is a button */
+.igor-window[data-host='gorm'] {
+  grid-template-columns: minmax(9rem, 25rem) minmax(0, 1fr);
+  width: min(100%, 66rem);
+  height: min(100%, 40rem);
+}
+
+/* His words are short: larger */
+.igor-window[data-host='gorm'] .igor-line {
+  font-size: 1.2rem;
+}
+
+button.igor-portrait {
+  display: block;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+button.igor-portrait:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -4px;
+}
+
+button.igor-portrait:active img {
+  transform: translateY(2px) rotate(-0.4deg);
 }
 
 /* An adventure he offers: its cover, its name, a few words of it and why, and the way to it */
@@ -264,8 +282,55 @@
     mask-image: linear-gradient(to bottom, black 65%, transparent);
   }
 
+  .igor-window[data-host='gorm'] {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: 13rem minmax(0, 1fr);
+    height: 100%;
+  }
+
+  button.igor-portrait img {
+    object-position: 50% 8%;
+  }
+
+  .igor-close {
+    color: var(--text-bright);
+    text-shadow: 0 0 0.4rem var(--shade), 0 0 0.2rem var(--shade);
+  }
+
+  button.igor-portrait[data-face='asleep'] img {
+    object-position: 50% 48%;
+  }
+
   .igor-talk {
     padding: 0.4rem 1rem 1rem;
+  }
+}
+
+/* A phone held sideways: no height for a picture above the words, so a narrow one beside them */
+@media (max-height: 30rem) and (min-width: 30rem) {
+  .igor-window,
+  .igor-window[data-host='gorm'] {
+    grid-template-columns: 8.5rem minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
+  }
+
+  .igor-portrait {
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+
+  .igor-talk {
+    gap: 0.4rem;
+    padding: 0.5rem 0.8rem 0.7rem;
+  }
+
+  .igor-talk h2 {
+    font-size: 1.1rem;
+  }
+
+  .igor-choice {
+    min-height: 2.1rem;
+    padding: 0.15rem 0.7rem;
   }
 }
 

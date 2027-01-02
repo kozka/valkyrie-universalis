@@ -148,7 +148,7 @@ FILTER_PLAYED,Jugadas o no
 FILTER_PLAYERS,Jugadores
 SORT_TITLE,Ordenar
 FILTER_CATEGORIES,Tipo de aventura
-FILTER_CATEGORIES_NOTE,Solo en Mansiones. Se muestran las aventuras que tienen todas las marcadas.
+FILTER_CATEGORIES_NOTE,Se muestran las aventuras que tienen todas las marcadas.
 CATEGORY_BEGINNERS,Para principiantes
 CATEGORY_SHORT,Duración reducida
 CATEGORY_NARRATIVE,Narrativo
@@ -166,6 +166,8 @@ ADULT_CONTENT,Contenido para adultos
 IGOR_NOT_LISTED,Esa aventura no está en esta lista. Conéctate a la tienda para verla.
 IGOR_OPEN,Hablar con Igor
 IGOR_FILTERED,Igor ha encontrado la aventura, pero los filtros la ocultan. Quítalos para verla.
+GORM_OPEN,Hablar con Gorm
+GORM_FILTERED,Gorm ha encontrado la aventura, pero los filtros la ocultan. Quítalos para verla.
 FILTER_MARKS,Marcadas
 FILTER_ALL,Todas
 FILTER_PLAYED_ONLY,Jugadas

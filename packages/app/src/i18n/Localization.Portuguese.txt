@@ -149,7 +149,7 @@ FILTER_PLAYED,Jogadas ou não
 FILTER_PLAYERS,Jogadores
 SORT_TITLE,Ordenar por
 FILTER_CATEGORIES,Tipo de aventura
-FILTER_CATEGORIES_NOTE,Só para Mansions of Madness. Mostra as aventuras que têm todas as marcadas.
+FILTER_CATEGORIES_NOTE,Mostra as aventuras que têm todas as marcadas.
 CATEGORY_BEGINNERS,Para iniciantes
 CATEGORY_SHORT,Curta
 CATEGORY_NARRATIVE,Narrativo
@@ -167,6 +167,8 @@ ADULT_CONTENT,Conteúdo adulto
 IGOR_NOT_LISTED,Essa aventura não está nesta lista. Fique online na loja para vê-la.
 IGOR_OPEN,Falar com Igor
 IGOR_FILTERED,Igor encontrou a aventura, mas os filtros a escondem. Tire-os para vê-la.
+GORM_OPEN,Falar com Gorm
+GORM_FILTERED,Gorm encontrou a aventura, mas os filtros a escondem. Tire-os para vê-la.
 FILTER_MARKS,Marcadas
 FILTER_ALL,Todas
 FILTER_PLAYED_ONLY,Jogadas

@@ -1,4 +1,4 @@
-// How Igor chooses: at most three questions, each the one that best splits what is left, and then the three
+// How Igor, and Gorm by Descent's own rules (GORM_RULES), choose: at most three questions, each the one that best splits what is left, and then the three
 // adventures that best fit the answers, among those the player has not played and can play with their collection.
 // It reads only the scenario guide (guide/guide.ts), so it works offline too. Not in Valkyrie.
 import type { GuideScenario, GuideTag } from '../guide/guide.ts';
@@ -12,6 +12,28 @@ export const OPTIONS: Record<QuestionId, readonly string[]> = {
   time: ['short', 'evening', 'night'],
   style: ['story', 'action', 'mystery', 'surprise'],
   format: ['oneNight', 'saga'],
+};
+
+/** What changes from Igor's way of choosing to another's. Igor goes without any of it. */
+export interface Rules {
+  options: Record<QuestionId, readonly string[]>;
+  /** Asked after how many play, before any other. */
+  second?: QuestionId;
+  /** One night or a campaign is a hard limit, not a taste. */
+  strictFormat?: boolean;
+  /** One player alone can lead the two heroes that the adventures ask for. */
+  soloLeadsTwo?: boolean;
+  /** Ratings of few plays count as this many more plays of an ordinary adventure. */
+  ratingDoubt?: number;
+}
+
+export const IGOR_RULES: Rules = { options: OPTIONS };
+export const GORM_RULES: Rules = {
+  options: { ...OPTIONS, players: ['1', '2', '3', '4'] },
+  second: 'format',
+  strictFormat: true,
+  soloLeadsTwo: true,
+  ratingDoubt: 5,
 };
 
 /** The most questions Igor asks before he answers (kozka, 23 October 2026). */
@@ -29,10 +51,10 @@ const WEIGHTS: Record<string, Partial<Record<GuideTag, number>>> = {
   'time:night': { long: 2, short: -2 },
   'style:story': { narrative: 2.5, littleCombat: 0.5, combat: -0.5 },
   'style:action': { combat: 2.5, littleCombat: -2, narrative: -0.5 },
-  'style:mystery': { deduction: 2.5, puzzles: 1, narrative: 0.5 },
+  'style:mystery': { deduction: 2.5, investigation: 2.5, puzzles: 1, narrative: 0.5 },
   'style:surprise': { replayable: 1, multipleEndings: 0.8, escapeRoom: 0.5, humour: 0.3 },
   'format:oneNight': { campaign: -2.5 },
-  'format:saga': { campaign: 3 },
+  'format:saga': { campaign: 3, twoParts: 1.5 },
 };
 
 /** The player's situation: what they have played, the packs of their collection, their language. */
@@ -46,20 +68,27 @@ export interface Player {
 const LATER_PART = /\b(segunda|tercera|cuarta|[uú]ltima) parte|\bparte [2-4]\b|parte (ii|iii|iv)\b|\bsecuela\b|\bcontinuaci[oó]n\b|\bepisodio 2\b|\bcontin[uú]a\b/i;
 
 /** Whether the player can and should be offered a scenario at all, by the answers that are hard limits. */
-function admissible(s: GuideScenario, answers: Answers, player: Player): boolean {
+function admissible(s: GuideScenario, answers: Answers, player: Player, rules: Rules): boolean {
   if (player.played(s.key)) return false;
   if (s.store.packs.some((p) => !player.packs.has(p))) return false;
+  if (s.judged.needsAny !== undefined && !s.judged.needsAny.some((p) => player.packs.has(p))) return false;
+  if (rules.strictFormat === true) {
+    if (answers.format === 'oneNight' && s.tags.has('campaign')) return false;
+    if (answers.format === 'saga' && !s.tags.has('campaign') && !s.tags.has('twoParts')) return false;
+  }
   const n = answers.players === undefined ? null : Number(answers.players);
   if (n !== null) {
     const [min, max] = s.store.players;
-    if (n >= 5 ? max < 5 : n < min || n > max) return false;
+    // Alone with one hero, or leading two
+    const fits = (k: number) => k >= min && k <= max;
+    if (n >= 5 ? max < 5 : !fits(n) && !(n === 1 && rules.soloLeadsTwo === true && fits(2))) return false;
   }
   return true;
 }
 
 /** The scenarios Igor may still offer, by the answers so far. */
-export function candidates(all: readonly GuideScenario[], answers: Answers, player: Player): GuideScenario[] {
-  return all.filter((s) => admissible(s, answers, player));
+export function candidates(all: readonly GuideScenario[], answers: Answers, player: Player, rules: Rules = IGOR_RULES): GuideScenario[] {
+  return all.filter((s) => admissible(s, answers, player, rules));
 }
 
 /** How much an answer likes a scenario. */
@@ -71,10 +100,14 @@ function liking(s: GuideScenario, question: QuestionId, option: string): number 
 }
 
 /** How good a scenario is for the answers: its own worth, its fit, and whether the player can read it. */
-export function score(s: GuideScenario, answers: Answers, player: Player): number {
-  const rating = s.store.rating ?? 6.5;
+export function score(s: GuideScenario, answers: Answers, player: Player, rules: Rules = IGOR_RULES): number {
+  const doubt = rules.ratingDoubt ?? 0;
+  const own = s.store.rating ?? 6.5;
+  const rating = doubt === 0 ? own : (own * s.store.plays + 7 * doubt) / (s.store.plays + doubt);
   let total = (rating / 10) * 2 + Math.min(1, Math.log10(s.store.plays + 1) / 3.3);
   for (const [question, option] of Object.entries(answers) as [QuestionId, string][]) total += liking(s, question, option);
+  // Made for one alone
+  if (rules.soloLeadsTwo === true && answers.players === '1' && s.tags.has('solo')) total += 2;
   const languages = s.files?.languages ?? [];
   if (languages.includes(player.lang)) total += 0.6;
   else if (languages.includes('English')) total -= player.lang === 'English' ? 0 : 0.4;
@@ -89,22 +122,25 @@ export function score(s: GuideScenario, answers: Answers, player: Player): numbe
  * comes first, as it rules out the most; then the question whose answers split the rest most evenly, so that each
  * answer matters, with a little chance among the best two, so that he does not always ask in the same order.
  */
-export function nextQuestion(all: readonly GuideScenario[], answers: Answers, player: Player, random: () => number = Math.random): QuestionId | null {
+export function nextQuestion(all: readonly GuideScenario[], answers: Answers, player: Player, random: () => number = Math.random, rules: Rules = IGOR_RULES): QuestionId | null {
   const asked = Object.keys(answers).length;
   if (asked >= MOST_QUESTIONS) return null;
   if (answers.players === undefined) return 'players';
-  const left = candidates(all, answers, player);
+  const left = candidates(all, answers, player, rules);
   if (left.length <= 3) return null;
+  if (rules.second !== undefined && answers[rules.second] === undefined) return rules.second;
   const spread = (q: QuestionId) => {
     let sum = 0;
-    for (const option of OPTIONS[q]) {
+    for (const option of rules.options[q]) {
       const liked = left.filter((s) => liking(s, q, option) > 0).length;
       sum += Math.min(liked, left.length - liked) / left.length;
     }
-    return sum / OPTIONS[q].length;
+    return sum / rules.options[q].length;
   };
-  const ranked = (Object.keys(OPTIONS) as QuestionId[])
+  const ranked = (Object.keys(rules.options) as QuestionId[])
     .filter((q) => answers[q] === undefined)
+    // A campaign's length says itself
+    .filter((q) => !(rules.strictFormat === true && answers.format === 'saga' && q === 'time'))
     .map((q) => ({ q, value: spread(q) }))
     .sort((a, b) => b.value - a.value);
   if (ranked.length === 0) return null;
@@ -113,8 +149,8 @@ export function nextQuestion(all: readonly GuideScenario[], answers: Answers, pl
 }
 
 /** The adventures Igor offers: the best by score, a little shuffled, and not three of the same place or author. */
-export function recommend(all: readonly GuideScenario[], answers: Answers, player: Player, count = 3, random: () => number = Math.random): GuideScenario[] {
-  const scored = candidates(all, answers, player).map((s) => ({ s, value: score(s, answers, player) + random() * 0.6 }));
+export function recommend(all: readonly GuideScenario[], answers: Answers, player: Player, count = 3, random: () => number = Math.random, rules: Rules = IGOR_RULES): GuideScenario[] {
+  const scored = candidates(all, answers, player, rules).map((s) => ({ s, value: score(s, answers, player, rules) + random() * 0.6 }));
   const chosen: GuideScenario[] = [];
   while (chosen.length < count && scored.length > 0) {
     let best = -1;

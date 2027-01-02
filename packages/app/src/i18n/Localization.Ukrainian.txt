@@ -149,7 +149,7 @@ FILTER_PLAYED,Зіграні чи ні
 FILTER_PLAYERS,Гравці
 SORT_TITLE,Сортування
 FILTER_CATEGORIES,Тип пригоди
-FILTER_CATEGORIES_NOTE,Лише для «Особняків божевілля». Показує пригоди з усіма позначеними.
+FILTER_CATEGORIES_NOTE,Показує пригоди з усіма позначеними.
 CATEGORY_BEGINNERS,Для новачків
 CATEGORY_SHORT,Коротка
 CATEGORY_NARRATIVE,Сюжетна
@@ -167,6 +167,8 @@ ADULT_CONTENT,Вміст для дорослих
 IGOR_NOT_LISTED,Цієї пригоди немає в списку. Перейдіть до онлайн-крамниці, щоб побачити її.
 IGOR_OPEN,Поговорити з Ігорем
 IGOR_FILTERED,Ігор знайшов пригоду, але фільтри її приховують. Скиньте їх, щоб побачити її.
+GORM_OPEN,Поговорити з Гормом
+GORM_FILTERED,Горм знайшов пригоду, але фільтри її приховують. Скиньте їх, щоб побачити її.
 FILTER_MARKS,Позначені
 FILTER_ALL,Усі
 FILTER_PLAYED_ONLY,Зіграні

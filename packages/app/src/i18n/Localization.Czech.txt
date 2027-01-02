@@ -149,7 +149,7 @@ FILTER_PLAYED,Odehrané či ne
 FILTER_PLAYERS,Hráči
 SORT_TITLE,Seřadit podle
 FILTER_CATEGORIES,Druh dobrodružství
-FILTER_CATEGORIES_NOTE,Jen pro Panství hrůzy. Ukáže dobrodružství, která mají všechna zaškrtnutá.
+FILTER_CATEGORIES_NOTE,Ukáže dobrodružství, která mají všechna zaškrtnutá.
 CATEGORY_BEGINNERS,Pro začátečníky
 CATEGORY_SHORT,Krátké
 CATEGORY_NARRATIVE,Příběhové
@@ -167,6 +167,8 @@ ADULT_CONTENT,Obsah pro dospělé
 IGOR_NOT_LISTED,Toto dobrodružství v tomto seznamu není. Přejděte online do obchodu.
 IGOR_OPEN,Mluvit s Igorem
 IGOR_FILTERED,Igor dobrodružství našel, ale filtry ho skrývají. Zrušte je, abyste ho viděli.
+GORM_OPEN,Mluvit s Gormem
+GORM_FILTERED,Gorm dobrodružství našel, ale filtry ho skrývají. Zrušte je, abyste ho viděli.
 FILTER_MARKS,Označené
 FILTER_ALL,Vše
 FILTER_PLAYED_ONLY,Odehrané

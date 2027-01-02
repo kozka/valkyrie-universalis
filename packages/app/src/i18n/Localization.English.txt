@@ -148,7 +148,7 @@ FILTER_PLAYED,Played or not
 FILTER_PLAYERS,Players
 SORT_TITLE,Sort by
 FILTER_CATEGORIES,Adventure type
-FILTER_CATEGORIES_NOTE,Mansions only. Shows the adventures that have all the ones ticked.
+FILTER_CATEGORIES_NOTE,Shows the adventures that have all the ones ticked.
 CATEGORY_BEGINNERS,For beginners
 CATEGORY_SHORT,Short
 CATEGORY_NARRATIVE,Narrative
@@ -166,6 +166,8 @@ ADULT_CONTENT,Adult content
 IGOR_NOT_LISTED,That adventure is not in this list. Go online to the store to see it.
 IGOR_OPEN,Talk to Igor
 IGOR_FILTERED,Igor found the adventure, but the filters hide it. Clear them to see it.
+GORM_OPEN,Talk to Gorm
+GORM_FILTERED,Gorm found the adventure, but the filters hide it. Clear them to see it.
 FILTER_MARKS,Marked
 FILTER_ALL,All
 FILTER_PLAYED_ONLY,Played

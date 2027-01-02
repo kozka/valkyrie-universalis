@@ -149,7 +149,7 @@ FILTER_PLAYED,Jouées ou non
 FILTER_PLAYERS,Joueurs
 SORT_TITLE,Trier par
 FILTER_CATEGORIES,Type d’aventure
-FILTER_CATEGORIES_NOTE,Demeures de l’Épouvante seulement. Affiche les aventures qui ont toutes celles cochées.
+FILTER_CATEGORIES_NOTE,Affiche les aventures qui ont toutes celles cochées.
 CATEGORY_BEGINNERS,Pour débutants
 CATEGORY_SHORT,Courte
 CATEGORY_NARRATIVE,Narratif
@@ -167,6 +167,8 @@ ADULT_CONTENT,Contenu pour adultes
 IGOR_NOT_LISTED,Cette aventure n’est pas dans cette liste. Passez en ligne pour la voir dans la boutique.
 IGOR_OPEN,Parler à Igor
 IGOR_FILTERED,Igor a trouvé l’aventure, mais les filtres la cachent. Retirez-les pour la voir.
+GORM_OPEN,Parler à Gorm
+GORM_FILTERED,Gorm a trouvé l’aventure, mais les filtres la cachent. Retirez-les pour la voir.
 FILTER_MARKS,Marquées
 FILTER_ALL,Toutes
 FILTER_PLAYED_ONLY,Jouées

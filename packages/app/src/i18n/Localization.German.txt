@@ -149,7 +149,7 @@ FILTER_PLAYED,Gespielt oder nicht
 FILTER_PLAYERS,Spieler
 SORT_TITLE,Sortieren nach
 FILTER_CATEGORIES,Art des Abenteuers
-FILTER_CATEGORIES_NOTE,Nur für Villen des Wahnsinns. Zeigt die Abenteuer, die alle angekreuzten haben.
+FILTER_CATEGORIES_NOTE,Zeigt die Abenteuer, die alle angekreuzten haben.
 CATEGORY_BEGINNERS,Für Einsteiger
 CATEGORY_SHORT,Kurz
 CATEGORY_NARRATIVE,Erzählerisch
@@ -167,6 +167,8 @@ ADULT_CONTENT,Inhalte für Erwachsene
 IGOR_NOT_LISTED,Dieses Abenteuer ist nicht in dieser Liste. Geh online in den Store, um es zu sehen.
 IGOR_OPEN,Mit Igor sprechen
 IGOR_FILTERED,Igor hat das Abenteuer gefunden, aber die Filter verbergen es. Entferne sie, um es zu sehen.
+GORM_OPEN,Mit Gorm sprechen
+GORM_FILTERED,Gorm hat das Abenteuer gefunden, aber die Filter verbergen es. Entferne sie, um es zu sehen.
 FILTER_MARKS,Markiert
 FILTER_ALL,Alle
 FILTER_PLAYED_ONLY,Gespielt

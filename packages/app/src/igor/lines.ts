@@ -53,8 +53,16 @@ export interface IgorLines {
   /** When the player leaves. */
   farewell: string[];
   /** Words for why an adventure suits: its players, its length, its tags. */
-  why: { players: string; minutes: string; tags: Partial<Record<GuideTag, string>> };
+  why: { players: string; minutes: string; hours?: string; tags: Partial<Record<GuideTag, string>> };
   close: string;
+  /** Gorm's alone (gorm/lines.ts): now and then, instead of the small talk; his mug, pressed once and again until it is
+   * empty, and pressed after that; what he mumbles when nobody answers him, and as he wakes. */
+  rare?: string[];
+  jugLabel?: string;
+  jug?: string[];
+  jugEmpty?: string[];
+  asleep?: string[];
+  awake?: string[];
 }
 
 const LINES: Record<string, IgorLines> = { Spanish, English, French, German, Italian, Portuguese, Polish, Czech, Russian, Ukrainian, Chinese, Japanese, Korean };

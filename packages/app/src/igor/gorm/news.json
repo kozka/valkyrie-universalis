@@ -1,0 +1,4 @@
+{
+ "_about": "Lo que Gorm anuncia al abrir su ventana en Descent. Como ../news.json, el de Igor: cada noticia lleva id, scenario (clave de la tienda, opcional), from, until y text por idiomas; en docs/guia-escenarios.md está explicado. Vacío mientras no haya nada que contar.",
+ "news": []
+}

@@ -149,7 +149,7 @@ FILTER_PLAYED,플레이 여부
 FILTER_PLAYERS,플레이어 수
 SORT_TITLE,정렬
 FILTER_CATEGORIES,모험 유형
-FILTER_CATEGORIES_NOTE,광기의 저택 전용. 선택한 항목을 모두 가진 모험을 보여 줍니다.
+FILTER_CATEGORIES_NOTE,선택한 항목을 모두 가진 모험을 보여 줍니다.
 CATEGORY_BEGINNERS,초보자용
 CATEGORY_SHORT,짧음
 CATEGORY_NARRATIVE,이야기 중심
@@ -167,6 +167,8 @@ ADULT_CONTENT,성인 콘텐츠
 IGOR_NOT_LISTED,이 모험은 이 목록에 없습니다. 온라인 상점에서 확인하세요.
 IGOR_OPEN,이고르와 대화
 IGOR_FILTERED,이고르가 모험을 찾았지만 필터 때문에 숨겨져 있습니다. 필터를 해제하면 보입니다.
+GORM_OPEN,고르므와 대화
+GORM_FILTERED,고르므가 모험을 찾았지만 필터 때문에 숨겨져 있습니다. 필터를 해제하면 보입니다.
 FILTER_MARKS,표시됨
 FILTER_ALL,전체
 FILTER_PLAYED_ONLY,플레이함

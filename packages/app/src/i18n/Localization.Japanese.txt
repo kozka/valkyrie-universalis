@@ -149,7 +149,7 @@ FILTER_PLAYED,プレイ済みか
 FILTER_PLAYERS,プレイヤー数
 SORT_TITLE,並べ替え
 FILTER_CATEGORIES,冒険の種類
-FILTER_CATEGORIES_NOTE,マンションズ・オブ・マッドネスのみ。チェックした項目をすべて持つ冒険を表示します。
+FILTER_CATEGORIES_NOTE,チェックした項目をすべて持つ冒険を表示します。
 CATEGORY_BEGINNERS,初心者向け
 CATEGORY_SHORT,短め
 CATEGORY_NARRATIVE,物語重視
@@ -167,6 +167,8 @@ ADULT_CONTENT,成人向け
 IGOR_NOT_LISTED,この冒険はこの一覧にありません。オンラインでストアを表示してください。
 IGOR_OPEN,イゴールと話す
 IGOR_FILTERED,イゴールは冒険を見つけましたが、絞り込みで隠れています。解除すると表示されます。
+GORM_OPEN,ゴルムと話す
+GORM_FILTERED,ゴルムは冒険を見つけましたが、絞り込みで隠れています。解除すると表示されます。
 FILTER_MARKS,マーク付き
 FILTER_ALL,すべて
 FILTER_PLAYED_ONLY,プレイ済み

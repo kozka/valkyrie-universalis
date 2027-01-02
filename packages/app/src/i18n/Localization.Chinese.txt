@@ -149,7 +149,7 @@ FILTER_PLAYED,是否已玩
 FILTER_PLAYERS,玩家人數
 SORT_TITLE,排序
 FILTER_CATEGORIES,冒險類型
-FILTER_CATEGORIES_NOTE,僅限瘋狂宅邸。顯示同時具有所有勾選項目的冒險。
+FILTER_CATEGORIES_NOTE,顯示同時具有所有勾選項目的冒險。
 CATEGORY_BEGINNERS,適合新手
 CATEGORY_SHORT,時長較短
 CATEGORY_NARRATIVE,劇情向
@@ -167,6 +167,8 @@ ADULT_CONTENT,成人內容
 IGOR_NOT_LISTED,這個冒險不在此列表中。請連線到商店查看。
 IGOR_OPEN,與伊戈爾交談
 IGOR_FILTERED,伊戈爾找到了這個冒險，但篩選把它隱藏了。清除篩選即可看到。
+GORM_OPEN,與戈姆交談
+GORM_FILTERED,戈姆找到了這個冒險，但篩選把它隱藏了。清除篩選即可看到。
 FILTER_MARKS,已標記
 FILTER_ALL,全部
 FILTER_PLAYED_ONLY,已玩

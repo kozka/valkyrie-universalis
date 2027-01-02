@@ -1,9 +1,10 @@
 """
-The scenario guide (packages/app/src/guide/MoM.json) as a workbook for a person who knows the scenarios to review, and
+The scenario guide (packages/app/src/guide/MoM.json, or D2E.json with --descent) as a workbook for a person who knows the scenarios to review, and
 back: what they change goes into the guide's "judged" and "review" parts. See docs/guia-escenarios.md.
 
     py -3 herramientas/guia-escenarios/excel.py exportar [archivo.xlsx]   (default: referencias/_etiquetas/Guia escenarios Mansiones.xlsx)
     py -3 herramientas/guia-escenarios/excel.py importar archivo.xlsx
+    The same with --descent at the end for Descent's (default: referencias/_etiquetas/Guia aventuras Descent.xlsx)
 
 Needs openpyxl (py -3 -m pip install openpyxl).
 """
@@ -45,6 +46,22 @@ DATA = ['Escenario', 'ID en la tienda', 'Autor', 'Mín. jugadores', 'Máx. jugad
 REVIEW = ['Notas para el revisor (no van a la app)', 'Revisado', 'Comentarios del revisor']
 TECH = ['Puzles (nº)', 'Apariciones de monstruos (nº)', 'Palabras del texto', 'Losetas colocadas (nº)']
 FONT = 'Arial'
+TITLE = 'Guía de escenarios de Mansiones de la Locura: revisión'
+
+
+def use_descent():
+    """Descent's guide: its own places and tags (docs/guia-escenarios.md)."""
+    global GUIDE, DEFAULT, PACKS, SETTINGS, COMPUTED, JUDGED, TITLE
+    GUIDE = ROOT / 'packages/app/src/guide/D2E.json'
+    DEFAULT = ROOT / 'referencias/_etiquetas/Guia aventuras Descent.xlsx'
+    PACKS = {}
+    SETTINGS = {'castle': 'Castillo', 'cave': 'Cueva', 'crypt': 'Cripta', 'temple': 'Templo', 'ruins': 'Ruinas', 'mansion': 'Mansión',
+                'prison': 'Prisión', 'city': 'Ciudad', 'village': 'Aldea', 'forest': 'Bosque', 'swamp': 'Pantano', 'mountain': 'Montaña',
+                'desert': 'Desierto', 'island': 'Isla', 'coast': 'Costa', 'otherWorld': 'Otro mundo', 'various': 'Varios', None: '?'}
+    COMPUTED = [t for t in COMPUTED if t[0] not in ('sixPlus', 'littleCombat', 'puzzles')] + [('beginners', 'Para principiantes')]
+    JUDGED = [('puzzles', 'Puzles')] + [t for t in JUDGED if t[0] not in ('beginners', 'deduction')] + \
+             [('twoParts', 'En dos partes (Acto I y II)'), ('investigation', 'Investigación')]
+    TITLE = 'Guía de aventuras de Descent: revisión'
 
 
 def final_tags(s):
@@ -130,7 +147,7 @@ def exportar(out):
     ws.auto_filter.ref = f'A2:{get_column_letter(len(headers))}{last}'
     wh = wb.create_sheet('Cómo revisar', 0)
     for line in [
-        'Guía de escenarios de Mansiones de la Locura: revisión',
+        TITLE,
         'Hoja «Escenarios»: una fila por escenario, de más a menos jugado. Para quitar una etiqueta borra el ✓; para ponerla, elige ✓ en la celda.',
         'Azul: etiquetas calculadas con reglas (docs/guia-escenarios.md). Si una no es cierta, quítala igualmente: se guarda como corrección.',
         'Amarillo: etiquetas de criterio y ambiente. Verde: revisión. Pon «Sí» en «Revisado» al terminar un escenario.',
@@ -179,6 +196,9 @@ def importar(path):
 
 
 if __name__ == '__main__':
+    if sys.argv[-1] == '--descent':
+        sys.argv.pop()
+        use_descent()
     if len(sys.argv) >= 2 and sys.argv[1] == 'exportar':
         exportar(Path(sys.argv[2]) if len(sys.argv) > 2 else DEFAULT)
     elif len(sys.argv) == 3 and sys.argv[1] == 'importar':

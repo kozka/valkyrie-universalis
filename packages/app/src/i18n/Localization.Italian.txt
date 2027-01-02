@@ -149,7 +149,7 @@ FILTER_PLAYED,Giocate o no
 FILTER_PLAYERS,Giocatori
 SORT_TITLE,Ordina per
 FILTER_CATEGORIES,Tipo di avventura
-FILTER_CATEGORIES_NOTE,Solo per Le Case della Follia. Mostra le avventure che hanno tutte quelle selezionate.
+FILTER_CATEGORIES_NOTE,Mostra le avventure che hanno tutte quelle selezionate.
 CATEGORY_BEGINNERS,Per principianti
 CATEGORY_SHORT,Breve
 CATEGORY_NARRATIVE,Narrativo
@@ -167,6 +167,8 @@ ADULT_CONTENT,Contenuti per adulti
 IGOR_NOT_LISTED,Questa avventura non è in questo elenco. Vai online al negozio per vederla.
 IGOR_OPEN,Parla con Igor
 IGOR_FILTERED,Igor ha trovato l’avventura, ma i filtri la nascondono. Toglili per vederla.
+GORM_OPEN,Parla con Gorm
+GORM_FILTERED,Gorm ha trovato l’avventura, ma i filtri la nascondono. Toglili per vederla.
 FILTER_MARKS,Segnate
 FILTER_ALL,Tutte
 FILTER_PLAYED_ONLY,Giocate

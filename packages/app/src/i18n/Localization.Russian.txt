@@ -149,7 +149,7 @@ FILTER_PLAYED,Сыгранные или нет
 FILTER_PLAYERS,Игроки
 SORT_TITLE,Сортировка
 FILTER_CATEGORIES,Тип приключения
-FILTER_CATEGORIES_NOTE,Только для «Особняков безумия». Показывает приключения со всеми отмеченными.
+FILTER_CATEGORIES_NOTE,Показывает приключения со всеми отмеченными.
 CATEGORY_BEGINNERS,Для новичков
 CATEGORY_SHORT,Короткое
 CATEGORY_NARRATIVE,Сюжетное
@@ -167,6 +167,8 @@ ADULT_CONTENT,Контент для взрослых
 IGOR_NOT_LISTED,Этого приключения нет в списке. Перейдите в онлайн-магазин, чтобы увидеть его.
 IGOR_OPEN,Поговорить с Игорем
 IGOR_FILTERED,Игорь нашёл приключение, но фильтры его скрывают. Сбросьте их, чтобы увидеть его.
+GORM_OPEN,Поговорить с Гормом
+GORM_FILTERED,Горм нашёл приключение, но фильтры его скрывают. Сбросьте их, чтобы увидеть его.
 FILTER_MARKS,Отмеченные
 FILTER_ALL,Все
 FILTER_PLAYED_ONLY,Сыгранные

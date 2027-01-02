@@ -189,7 +189,7 @@ export function MainMenuScreen() {
       <RulesHelp />
       {editorWarning && <EditorWarning enter={enterEditor} back={() => setEditorWarning(false)} />}
       {whatsNew && <WhatsNew close={() => setWhatsNew(false)} />}
-      {/* Not in Valkyrie: Igor, who recommends adventures and tells the news, for Mansions (igor/Igor.tsx) */}
+      {/* Not in Valkyrie: Igor, who recommends adventures and tells the news, for Mansions, and Gorm for Descent (igor/Igor.tsx) */}
       <IgorButton
         go={(key) => {
           openScenarioWhenListed(key);

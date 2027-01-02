@@ -1,9 +1,10 @@
-// The scenario guide: what the app knows about each scenario of Valkyrie's store for Mansions beyond the store itself
-// (MoM.json), for the list's category filter, the +18 badge and Igor. It is made and kept as docs/guia-escenarios.md
-// says (herramientas/guia-escenarios). Only Mansions has one; DooM's and Descent's lists go without. Not in Valkyrie.
+// The scenario guide: what the app knows about each scenario of Valkyrie's store beyond the store itself (MoM.json for
+// Mansions, D2E.json for Descent), for the list's category filter, the +18 badge, Igor and Gorm. It is made and kept as docs/guia-escenarios.md
+// says (herramientas/guia-escenarios). DooM's list goes without. Not in Valkyrie.
 import { Game, ValkyrieConstants } from '@universalis/engine';
 import { playingDoom } from '../screens/doom.ts';
-import data from './MoM.json';
+import d2e from './D2E.json';
+import mom from './MoM.json';
 
 /** The tags a scenario can have: by rules over its numbers ("computed") or read by a person ("judged"). */
 export type GuideTag =
@@ -28,10 +29,15 @@ export type GuideTag =
   | 'escapeRoom'
   | 'humour'
   | 'fixedInvestigator'
-  | 'adult';
+  | 'adult'
+  // Descent's alone: an Act I and Act II pair, and a murder or mystery to look into
+  | 'twoParts'
+  | 'investigation';
 
 /** Where a scenario mostly takes place. */
-export type GuideSetting = 'mansion' | 'city' | 'town' | 'building' | 'coast' | 'ship' | 'forest' | 'jungle' | 'train' | 'otherWorld' | 'various';
+export type GuideSetting =
+  | 'castle' | 'cave' | 'crypt' | 'desert' | 'island' | 'mountain' | 'prison' | 'ruins' | 'swamp' | 'temple' | 'village'
+  | 'mansion' | 'city' | 'town' | 'building' | 'coast' | 'ship' | 'forest' | 'jungle' | 'train' | 'otherWorld' | 'various';
 
 export interface GuideScenario {
   /** The store's key, as the store lists the package (its identifier in any case). */
@@ -53,9 +59,9 @@ export interface GuideScenario {
     url: string;
     image: string;
   };
-  files: { languages: string[]; quests: number; events: number; tiles: number; spawns: number; puzzles: number; words: number } | null;
+  files: { languages: string[]; quests: number; events: number; tiles: number; spawns: number; puzzles: number; words: number; story?: number } | null;
   computed: GuideTag[];
-  judged: { setting: GuideSetting | null; tags: GuideTag[]; remove?: GuideTag[]; idealPlayers: string | null; notes: string };
+  judged: { setting: GuideSetting | null; tags: GuideTag[]; remove?: GuideTag[]; idealPlayers: string | null; notes: string; pitch?: Record<string, string>; needsAny?: string[] };
   review: { reviewed: boolean; comments: string };
   /** Its tags, all told: by rules, plus the judged ones, less those a reviewer took away. */
   tags: Set<GuideTag>;
@@ -64,29 +70,39 @@ export interface GuideScenario {
 /** The categories of the list's filter, in their order there (chosen by kozka, 23 October 2026). */
 export const CATEGORIES: readonly GuideTag[] = ['beginners', 'short', 'narrative', 'combat', 'campaign', 'replayable'];
 
-const scenarios = new Map<string, GuideScenario>();
-for (const [key, raw] of Object.entries(data.scenarios as unknown as Record<string, Omit<GuideScenario, 'key' | 'tags'>>)) {
-  const judged = raw.judged;
-  const tags = new Set<GuideTag>([...raw.computed, ...judged.tags]);
-  for (const t of judged.remove ?? []) tags.delete(t);
-  // Combat said by the author wins over few spawns counted
-  if (tags.has('combat')) tags.delete('littleCombat');
-  scenarios.set(key.toLowerCase(), { ...raw, key, tags });
+function read(data: { scenarios: unknown }): Map<string, GuideScenario> {
+  const scenarios = new Map<string, GuideScenario>();
+  for (const [key, raw] of Object.entries(data.scenarios as Record<string, Omit<GuideScenario, 'key' | 'tags'>>)) {
+    const judged = raw.judged;
+    const tags = new Set<GuideTag>([...raw.computed, ...judged.tags]);
+    for (const t of judged.remove ?? []) tags.delete(t);
+    // Combat said by the author wins over few spawns counted
+    if (tags.has('combat')) tags.delete('littleCombat');
+    scenarios.set(key.toLowerCase(), { ...raw, key, tags });
+  }
+  return scenarios;
 }
 
-/** Whether the game being played has a guide: Mansions, not Descent nor DooM. */
+const GUIDES: Record<string, Map<string, GuideScenario>> = { [ValkyrieConstants.typeMom]: read(mom), [ValkyrieConstants.typeDescent]: read(d2e) };
+
+/** The guide of the game being played, if it has one. */
+function guide(): Map<string, GuideScenario> | null {
+  return playingDoom() ? null : (GUIDES[Game.game?.gameType.typeName() ?? ''] ?? null);
+}
+
+/** Whether the game being played has a guide: Mansions and Descent, not DooM. */
 export function hasGuide(): boolean {
-  return Game.game?.gameType.typeName() === ValkyrieConstants.typeMom && !playingDoom();
+  return guide() !== null;
 }
 
 /** What the guide says of a scenario, by its identifier, or null (not in the store when the guide was made). */
 export function guideOf(identifier: string): GuideScenario | null {
-  return hasGuide() ? (scenarios.get(identifier.toLowerCase()) ?? null) : null;
+  return guide()?.get(identifier.toLowerCase()) ?? null;
 }
 
-/** Every scenario of the guide. */
+/** Every scenario of the guide of the game being played. */
 export function guideScenarios(): GuideScenario[] {
-  return [...scenarios.values()];
+  return [...(guide()?.values() ?? [])];
 }
 
 /** A scenario's name or synopsis in the player's language, else English, else what there is. */

@@ -1026,7 +1026,7 @@ export function QuestSelectionScreen() {
     if (highlight === null) return;
     const card = document.querySelector(`.quest.card[data-key="${CSS.escape(highlight)}"]`);
     if (card === null) {
-      update({ notice: uni('IGOR_FILTERED') });
+      update({ notice: uni(game.gameType.typeName() === ValkyrieConstants.typeDescent ? 'GORM_FILTERED' : 'IGOR_FILTERED') });
       setHighlight(null);
       return;
     }
